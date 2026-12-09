@@ -20,6 +20,7 @@
 package dev.sfg.orchard.mobile.download
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.util.Log
 import dev.sfg.orchard.mobile.artwork.TrackArtwork
 import dev.sfg.orchard.mobile.artwork.highResolutionArtworkUrl
@@ -55,6 +56,7 @@ class DownloadManager(
     context: Context,
     private val http: OkHttpClient,
     private val scope: CoroutineScope,
+    online: StateFlow<Boolean>,
     /** Supplied lazily: the resolver also reads finished downloads back from this manager. */
     streams: () -> dev.sfg.orchard.mobile.playback.YouTubeStreamResolver,
     private val artworkResolver: suspend (Track) -> TrackArtwork? = { null },
@@ -88,10 +90,13 @@ class DownloadManager(
         mutableDownloads.value = initial
         updateDerivedStates(initial)
         scope.launch(Dispatchers.IO) { refreshTotalBytesUsed() }
-        // Downloads from before covers were kept get theirs the next time the phone is online.
+        // Downloads from before covers were kept get theirs whenever the phone comes online.
         scope.launch(Dispatchers.IO) {
-            for (item in initial.values) {
-                if (item.status == DownloadStatus.COMPLETED && !saveCover(item.track)) break
+            online.collect { connected ->
+                if (!connected) return@collect
+                for (item in mutableDownloads.value.values) {
+                    if (item.status == DownloadStatus.COMPLETED && !saveCover(item.track)) break
+                }
             }
         }
 
@@ -272,8 +277,8 @@ class DownloadManager(
         updateItemState(result)
         if (result.status == DownloadStatus.COMPLETED) {
             store.save(result)
-            refreshTotalBytesUsed()
             withContext(Dispatchers.IO) { saveCover(result.track) }
+            refreshTotalBytesUsed()
         }
     }
 
@@ -283,16 +288,11 @@ class DownloadManager(
      * Returns false only when the network could not be reached.
      */
     private fun saveCover(track: Track): Boolean {
-        val cover = store.coverFile(track.id)
-        if (cover.isFile || track.artworkUrl.isBlank()) return true
+        if (store.coverFile(track.id).isFile || track.artworkUrl.isBlank()) return true
         return try {
             val request = Request.Builder().url(highResolutionArtworkUrl(track.artworkUrl, COVER_PX)).build()
             http.newCall(request).execute().use { response ->
-                if (response.isSuccessful) {
-                    val partial = File(cover.path + ".tmp")
-                    partial.writeBytes(response.body.bytes())
-                    if (!partial.renameTo(cover)) partial.delete()
-                }
+                if (response.isSuccessful) keepCover(track.id, response.body.bytes())
             }
             true
         } catch (error: IOException) {
@@ -303,6 +303,24 @@ class DownloadManager(
             Log.w(TAG, "No cover kept for ${track.id}", error)
             true
         }
+    }
+
+    /**
+     * Keeps [bytes] as the cover of a downloaded song, replacing any kept before. Bytes that are not
+     * a picture, such as a captive portal's page, and songs no longer downloaded keep nothing.
+     * Blocks on the disk.
+     */
+    fun keepCover(videoId: String, bytes: ByteArray) {
+        if (!isDownloaded(videoId)) return
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0) return
+        val cover = store.coverFile(videoId)
+        val partial = File(cover.path + ".tmp")
+        partial.writeBytes(bytes)
+        if (!partial.renameTo(cover)) partial.delete()
+        // Removed while the cover was on its way.
+        if (!isDownloaded(videoId)) cover.delete()
     }
 
     /** Motion-cover failures never turn a successfully downloaded song into a failed download. */

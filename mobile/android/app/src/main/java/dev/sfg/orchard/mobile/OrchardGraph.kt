@@ -109,6 +109,7 @@ class OrchardGraph(context: Context) {
         context = context,
         http = http,
         scope = applicationScope,
+        online = networkMonitor.isOnline,
         streams = { streams },
         artworkResolver = artwork::artwork,
         downloadAnimatedArtworkProvider = { settings.settings.value.downloadAnimatedArtwork },

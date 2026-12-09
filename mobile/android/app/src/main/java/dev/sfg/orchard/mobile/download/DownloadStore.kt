@@ -129,11 +129,11 @@ class DownloadStore(
         return File(trackDir(), "$safeName.tmp")
     }
 
-    /** Calculate total bytes used by downloaded tracks. */
+    /** Calculate total bytes used by downloaded tracks and their kept covers. */
     fun totalBytesUsed(): Long = synchronized(lock) {
         loadAll().values
             .filter { it.status == DownloadStatus.COMPLETED }
-            .sumOf { it.bytesDownloaded.coerceAtLeast(0L) }
+            .sumOf { it.bytesDownloaded.coerceAtLeast(0L) + coverFile(it.track.id).length() }
     }
 
     private fun trackDir(): File {

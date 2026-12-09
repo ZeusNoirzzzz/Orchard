@@ -179,18 +179,21 @@ internal class NowPlayingPublisher(
         artworkHydrationId = item.mediaId
         scope.launch {
             val bytes = runCatching {
-                val source = if (artworkUrl.startsWith("file://")) {
+                if (artworkUrl.startsWith("file://")) {
                     // A cover on this phone: other processes cannot open a file:// URI, so it travels as bytes.
-                    java.io.File(android.net.Uri.parse(artworkUrl).path.orEmpty()).readBytes()
+                    watchSizedJpeg(java.io.File(android.net.Uri.parse(artworkUrl).path.orEmpty()).readBytes())
                 } else {
                     // A download keeps its cover, so Bluetooth screens and watches get one offline too.
-                    graph.downloads.store.coverFile(item.mediaId).takeIf { it.isFile }?.readBytes()
+                    graph.downloads.store.coverFile(item.mediaId).takeIf { it.isFile }?.readBytes()?.let(::watchSizedJpeg)
                         ?: graph.http.newCall(Request.Builder().url(highResolutionArtworkUrl(artworkUrl, EMBEDDED_ARTWORK_PX)).build()).execute().use { response ->
                             if (!response.isSuccessful) return@use null
                             response.body.bytes()
+                        }?.let { fetched ->
+                            // A download still without a usable cover keeps this one for offline plays.
+                            runCatching { graph.downloads.keepCover(item.mediaId, fetched) }
+                            watchSizedJpeg(fetched)
                         }
                 }
-                source?.let(::watchSizedJpeg)
             }.getOrNull() ?: return@launch
             handler.post {
                 val player = player() ?: return@post

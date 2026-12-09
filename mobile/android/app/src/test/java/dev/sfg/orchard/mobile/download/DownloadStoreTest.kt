@@ -142,6 +142,8 @@ class DownloadStoreTest {
         store.save(DownloadItem(track = Track(id = "t2", title = "T2", artist = "A2"), status = DownloadStatus.COMPLETED, filePath = f2.absolutePath, bytesDownloaded = 2048L))
 
         assertEquals(3072L, store.totalBytesUsed())
+        store.coverFile("t1").writeBytes(ByteArray(100))
+        assertEquals(3172L, store.totalBytesUsed())
     }
 
     @Test
