@@ -66,6 +66,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.PlaybackStatus
 import dev.sfg.orchard.mobile.model.RepeatMode
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.theme.legibleOnDarkChrome
 
@@ -186,10 +188,10 @@ private fun TransportPill(
         onClick = onClick,
         enabled = enabled,
         shape = PillShape,
-        color = if (enabled) ControlSurface else ControlSurface.copy(alpha = 0.5f),
+        color = Color.Transparent,
         contentColor = Color.White.copy(alpha = if (enabled) 1f else 0.35f),
         interactionSource = interactionSource,
-        modifier = modifier.height(PILL_HEIGHT),
+        modifier = modifier.height(PILL_HEIGHT).glassPane(PillShape, GlassTone.CONTROL),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, modifier = Modifier.size(28.dp))
@@ -197,7 +199,7 @@ private fun TransportPill(
     }
 }
 
-/** Brightest fill on the screen so the primary control stays distinct from the side pills. */
+/** Glass like the side pills, with the cover tint over it so the primary control stays distinct. */
 @Composable
 private fun PlayPill(
     isPlaying: Boolean,
@@ -214,7 +216,10 @@ private fun PlayPill(
         color = Color.Transparent,
         contentColor = Color.White,
         interactionSource = interactionSource,
-        modifier = modifier.height(PILL_HEIGHT).coverFill(PillShape, COVER_FILL_ACTIVE, if (enabled) 1f else 0.5f),
+        modifier = modifier
+            .height(PILL_HEIGHT)
+            .glassPane(PillShape, GlassTone.CONTROL)
+            .coverFill(PillShape, COVER_FILL_ACTIVE, if (enabled) PLAY_TINT_ALPHA else PLAY_TINT_ALPHA / 2f),
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (isBuffering) {
@@ -245,6 +250,9 @@ private fun PlayPill(
 
 private val PillShape = RoundedCornerShape(percent = 50)
 private val PILL_HEIGHT = 56.dp
+
+// Translucent like the main dock's selected indicator, so the glass still reads through the tint.
+private const val PLAY_TINT_ALPHA = 0.42f
 private const val SIDE_WEIGHT = 1f
 private const val PLAY_WEIGHT = 1f
 private const val PRESSED_GROWTH = 1.3f

@@ -24,7 +24,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -63,9 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -79,6 +76,9 @@ import coil3.compose.AsyncImage
 import dev.sfg.orchard.mobile.app.MusicVideoState
 import dev.sfg.orchard.mobile.model.PlaybackSnapshot
 import dev.sfg.orchard.mobile.model.Track
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassBackdrop
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /** Transport callbacks shared by the portrait and fullscreen video layouts. */
@@ -157,21 +157,16 @@ private fun MusicVideoPortrait(
     actions: MusicVideoActions,
     onFullscreen: () -> Unit,
 ) {
-    val palette = rememberFullBleedPalette(track)
-    Box(Modifier.fillMaxSize().background(CanopyColors.Chrome)) {
-        // Ambient light: the cover palette bleeding out from behind the video.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .then(if (isFoldableOrWideLayout()) Modifier.fillMaxHeight(0.8f) else Modifier.height(380.dp))
-                .padding(top = 40.dp)
-                .blur(70.dp)
-                .background(Brush.verticalGradient(listOf(palette.deep, palette.accent, Color.Transparent)))
-                .background(Color.Black.copy(alpha = 0.35f)),
-        )
+    // The song player's own backdrop, the one every pane here samples; nothing is painted over it,
+    // or the panes would show a different picture than the page around them.
+    Box(Modifier.fillMaxSize().background(CanopyColors.PlayerBackdrop).glassBackdrop()) {
         val header: @Composable () -> Unit = {
+            // Overlay, not chrome: the player records no scene, so a chrome pane would fall back to solid.
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .glassPane(CircleShape, GlassTone.OVERLAY),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -271,13 +266,13 @@ private fun MusicVideoPortrait(
 
 @Composable
 private fun UpNextPeek(next: Track, onNext: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(CanopyColors.Canvas)
-            .border(1.dp, CanopyColors.Rule, RoundedCornerShape(16.dp))
+            .glassPane(shape, GlassTone.PANEL)
+            .clip(shape)
             .clickable(onClickLabel = "Play next", onClick = onNext)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,

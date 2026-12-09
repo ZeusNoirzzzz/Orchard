@@ -5,6 +5,7 @@
 
 package dev.sfg.orchard.mobile.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +37,7 @@ import dev.sfg.orchard.mobile.model.LoadState
 import dev.sfg.orchard.mobile.model.LyricLine
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.model.visibleLyricsProviders
+import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 @Composable
 internal fun PlayerLyrics(
@@ -83,7 +85,12 @@ private fun LyricsSourcePicker(trackId: String, accent: Color) {
         TextButton(onClick = { expanded = true }) {
             Text("Lyrics source: ${selected?.label ?: automatic}", color = accent)
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
+        ) {
             DropdownMenuItem(
                 text = { Text("Automatic (saved provider order)") },
                 onClick = { graph.lyrics.selectProvider(trackId, null); expanded = false },

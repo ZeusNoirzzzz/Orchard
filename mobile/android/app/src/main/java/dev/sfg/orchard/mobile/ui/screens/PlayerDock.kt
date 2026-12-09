@@ -58,17 +58,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.RepeatMode
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 
 internal val DockHeight = 56.dp
 private val DockInset = 4.dp
-/** Resting fill for the player's transport and dock controls. */
-internal val ControlSurface = Color(0xFF2D2A25)
 internal val DockContent = Color(0xFF14110E)
 internal val DockHighlight = Color.White.copy(alpha = 0.92f)
 
 /**
  * Bottom dock: one capsule that switches between lyrics, the cover and the queue, plus a button
- * that opens the playback modes tray. The highlight follows the open panel.
+ * that opens the playback modes tray. The highlight follows the open panel. Both wear the modes
+ * tray's glass, so the tray and the row it opens from read as one material.
  */
 @Composable
 internal fun PlayerDock(
@@ -114,10 +115,8 @@ internal fun PlayerDock(
         Box(
             modifier = Modifier
                 .size(DockHeight)
-                .then(
-                    if (trayOpen) Modifier.coverFill(CircleShape, COVER_FILL_ACTIVE)
-                    else Modifier.clip(CircleShape).background(ControlSurface),
-                )
+                .glassPane(CircleShape, GlassTone.OVERLAY)
+                .then(if (trayOpen) Modifier.coverFill(CircleShape, COVER_FILL_ACTIVE) else Modifier)
                 .clip(CircleShape)
                 .selectable(selected = trayOpen, role = Role.Button, onClick = onToggleTray)
                 .semantics { contentDescription = "Playback modes" },
@@ -156,8 +155,8 @@ private fun DockTabs(
     BoxWithConstraints(
         modifier = modifier
             .height(DockHeight)
+            .glassPane(CircleShape, GlassTone.OVERLAY)
             .clip(CircleShape)
-            .background(ControlSurface)
             .padding(DockInset),
     ) {
         val slot = maxWidth / 3
