@@ -155,7 +155,7 @@ private fun NpuCompilingDialog(brand: String) {
     NpuDialog(Icons.Rounded.Memory, pulse = true, onDismiss = null) {
         DialogTitle("Optimizing for your NPU")
         Spacer(Modifier.height(10.dp))
-        DialogBody("Orchard is preparing Adaptive Mix's models for your $brand NPU. This only happens once.")
+        DialogBody("SooFye is preparing Adaptive Mix's models for your $brand NPU. This only happens once.")
         Spacer(Modifier.height(18.dp))
         LinearProgressIndicator(
             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),

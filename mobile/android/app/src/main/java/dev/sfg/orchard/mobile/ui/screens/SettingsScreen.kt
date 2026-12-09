@@ -140,7 +140,7 @@ fun SettingsScreen(
     val summaries = SettingsSummaries(
         connectedCount = statuses.values.count { it.connected },
         storage = "${CacheManager.formatStorageSize(cacheSizeBytes)} cached",
-        about = "Orchard ${BuildConfig.VERSION_NAME} · " + when {
+        about = "SooFye ${BuildConfig.VERSION_NAME} · " + when {
             availableUpdate != null -> "Update available"
             !BuildConfig.UPDATER_ENABLED -> "Updates disabled"
             else -> "Up to date"

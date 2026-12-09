@@ -38,7 +38,7 @@ internal enum class SettingsPage(val title: String, val blurb: String, val icon:
     Appearance("Appearance", "Colours, background, Home and the player.", Icons.Rounded.Palette),
     Artwork("Artwork", "Animated covers, quality and sources.", Icons.Rounded.Image),
     Lyrics("Lyrics", "Motion, providers and translation.", Icons.Rounded.Lyrics),
-    Connections("Connections", "Connect Orchard to other apps.", Icons.Rounded.Link),
+    Connections("Connections", "Connect SooFye to other apps.", Icons.Rounded.Link),
     Storage("Storage", "Cache and downloads.", Icons.Rounded.Storage),
     About("About", "Version and updates.", Icons.Rounded.Info),
 }
@@ -87,7 +87,7 @@ private val entries = listOf(
     SettingsEntry("Clear cache", "Free temporary audio and artwork", SettingsPage.Storage, "storage delete"),
     SettingsEntry("Check for updates", "Look for newer releases", SettingsPage.About, "version upgrade"),
     SettingsEntry("Release notes", "What changed in this version", SettingsPage.About, "changelog"),
-    SettingsEntry("Community", "Join the Orchard Discord", SettingsPage.About, "discord server chat help"),
+    SettingsEntry("Licencia y código fuente", "Basado en Orchard, AGPL-3.0-or-later", SettingsPage.About, "license licencia source codigo orchard agpl"),
     SettingsEntry("Beta channel", "Get beta builds from GitHub", SettingsPage.About),
     SettingsEntry("Skip non-music parts", "Talking intros, skits and applause", SettingsPage.Mixing, "sponsorblock intro skit"),
     SettingsEntry("AI-generated music", "Label or skip AI songs", SettingsPage.Mixing, "slop ai"),

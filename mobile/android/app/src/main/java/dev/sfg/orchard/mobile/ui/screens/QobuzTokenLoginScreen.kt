@@ -85,7 +85,7 @@ fun QobuzTokenLoginScreen(
         )
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(
-                "Orchard ships no Qobuz app. Enter the app ID and secret Qobuz issued to you, then a user ID and auth token from that app.",
+                "SooFye ships no Qobuz app. Enter the app ID and secret Qobuz issued to you, then a user ID and auth token from that app.",
                 style = MaterialTheme.typography.bodySmall,
                 color = CanopyColors.Muted,
                 lineHeight = 18.sp,

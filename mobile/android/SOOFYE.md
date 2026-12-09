@@ -1,0 +1,20 @@
+# SooFye para Android
+
+Esta rama (`soofye-android`) es una versión modificada de Orchard Mobile, de SFG545 y los
+colaboradores de Orchard (https://github.com/SFG5453/Orchard). Se distribuye bajo la
+GNU AGPL-3.0-or-later (ver `../LICENSE`); el motor de mezcla adaptativa sigue bajo la
+PolyForm Shield License 1.0.0 (ver `../../LICENSE-POLYFORM-SHIELD`) y la excepción de
+`../../LICENSE-EXCEPTION.md`.
+
+Código fuente exacto: https://github.com/ZeusNoirzzzz/Orchard/tree/soofye-android
+
+Cambios respecto de Orchard (diciembre de 2026):
+
+- Nombre visible "SooFye", identificador `dev.soofye.mobile` e iconos (lanzador, adaptativo,
+  monocromo, notificación, widget) hechos con el logo de SooFye.
+- Sin buscar actualizaciones de Orchard (`UPDATER_ENABLED` apagado en todas las variantes).
+- Sin oferta de los complementos NPU de Snapdragon (van firmados con la llave de Orchard).
+- Sin enlaces a la comunidad de Orchard ni envío de reportes de errores a Orchard.
+- "Acerca de" muestra la licencia, el crédito a Orchard y el enlace a este código fuente.
+- El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
+  identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.

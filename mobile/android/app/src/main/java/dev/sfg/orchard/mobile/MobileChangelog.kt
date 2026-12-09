@@ -31,20 +31,11 @@ object MobileChangelog {
     const val CURRENT_VERSION = BuildConfig.VERSION_NAME
     const val CURRENT_CODENAME = BuildConfig.CODENAME
 
-    val CURRENT_CALLOUT: ReleaseCallout? = ReleaseCallout(
-        title = "Orchard has a Discord",
-        text = "Follow Orchard 2.1 and Mobile v2 for Android and iOS, with a new base and Adaptive Mix v2, before release.",
-        action = "Join Discord",
-        url = DISCORD_INVITE_URL,
-    )
+    // SooFye build: no callout pointing users to Orchard's community.
+    val CURRENT_CALLOUT: ReleaseCallout? = null
 
     val CURRENT_RELEASE_NOTES =
         """
-        ### Community
-
-        - **Orchard has a Discord**: Follow Orchard 2.1 and Mobile v2 for Android and iOS, with a new base and Adaptive Mix v2, before release. Join at https://discord.com/invite/bBSrkYu4yV or from Settings, About.
-        - **What's new after updates**: Release notes open once after an update.
-
         ### Library
 
         - **Local albums**: Local music groups into albums from file tags. Songs without an album artist group by folder, so compilations and CD subfolders stay whole.

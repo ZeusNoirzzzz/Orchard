@@ -39,7 +39,7 @@ import dev.sfg.orchard.connect.R
 @Composable
 fun OrchardMark(
     modifier: Modifier = Modifier,
-    contentDescription: String? = "Orchard",
+    contentDescription: String? = "SooFye",
     tint: Color? = null,
 ) {
     Image(
@@ -58,6 +58,6 @@ fun OrchardWordmark(modifier: Modifier = Modifier) {
     Row(modifier) {
         OrchardMark(Modifier.size(28.dp))
         Spacer(Modifier.width(9.dp))
-        Text("Orchard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+        Text("SooFye", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
     }
 }

@@ -80,7 +80,7 @@ internal fun NewPlaylistSheet(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                if (local) "Songs stay where they are on your phone. Orchard only remembers the list."
+                if (local) "Songs stay where they are on your phone. SooFye only remembers the list."
                 else "Created on $service, private until you share it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = CanopyColors.Muted,

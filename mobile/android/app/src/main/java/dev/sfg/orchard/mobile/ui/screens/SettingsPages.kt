@@ -127,14 +127,14 @@ internal fun PlaybackPage(
     SettingsPanel(index = 9) {
         ToggleRow(
             title = "Save plays to YouTube Music history",
-            subtitle = "Add songs you play in Orchard to your YouTube Music history",
+            subtitle = "Add songs you play in SooFye to your YouTube Music history",
             icon = Icons.Rounded.History,
             checked = settings.sendYouTubeHistory,
             onChecked = { onSettings(settings.copy(sendYouTubeHistory = it)) },
         )
         ToggleRow(
             title = "Save plays to Apple Music history",
-            subtitle = "Songs you play in Orchard appear in Recently Played on your other Apple Music devices",
+            subtitle = "Songs you play in SooFye appear in Recently Played on your other Apple Music devices",
             icon = Icons.Rounded.History,
             checked = settings.sendAppleMusicHistory,
             onChecked = { onSettings(settings.copy(sendAppleMusicHistory = it)) },
@@ -217,12 +217,12 @@ private fun ColourSourceRow(settings: OrchardSettings, onSettings: (OrchardSetti
             RowIcon(Icons.Rounded.Palette)
             Column {
                 RowTitle("Colour source")
-                RowSubtitle(if (system) "Match your wallpaper" else "The Orchard green palette")
+                RowSubtitle(if (system) "Match your wallpaper" else "The SooFye green palette")
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 14.dp)) {
             SettingsSegmented(
-                options = listOf(false to "Orchard green", true to "System colours"),
+                options = listOf(false to "SooFye green", true to "System colours"),
                 selected = system,
                 onSelect = { onSettings(settings.copy(useSystemColors = it)) },
             )

@@ -4,7 +4,7 @@
     overriding this file alone. All build types share the GTA VI week palette.
 -->
 <resources>
-    <color name="ic_launcher_background">#1A0B2E</color>
+    <color name="ic_launcher_background">#121212</color>
     <color name="ic_launcher_gradient_start">#FFB648</color>
     <color name="ic_launcher_gradient_center">#FF4D8D</color>
     <color name="ic_launcher_gradient_end">#8E44D6</color>

@@ -174,7 +174,7 @@ internal fun shareCollection(context: Context, detail: BrowseDetail, onShare: ((
     val artistName = collectionArtistName(detail)
     val target = if (artistName.isNotBlank()) "${detail.title} by $artistName" else detail.title
     val intent = Intent(Intent.ACTION_SEND).apply {
-        putExtra(Intent.EXTRA_TEXT, "Listen to $target on Orchard")
+        putExtra(Intent.EXTRA_TEXT, "Listen to $target on SooFye")
         type = "text/plain"
     }
     context.startActivity(Intent.createChooser(intent, "Share ${detail.title}"))

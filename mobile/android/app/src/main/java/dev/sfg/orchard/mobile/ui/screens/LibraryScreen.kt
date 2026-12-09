@@ -187,7 +187,7 @@ fun LibraryScreen(
                 songs(
                     "recent", values, countLabel(values.size, "song played recently", "songs played recently"), sortable = false,
                     empty = if (searching) ShelfEmpty(Icons.Rounded.History, "No matching recent tracks", "No recently played tracks matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.History, "Nothing played yet", "Start a song and Orchard will remember it here."),
+                    else ShelfEmpty(Icons.Rounded.History, "Nothing played yet", "Start a song and SooFye will remember it here."),
                 )
             }
             LibraryFilter.LOCAL -> {

@@ -41,7 +41,7 @@ internal class SignInRequired(message: String) : Exception(message)
 
 /** Extras that give a car error screen a button opening the app. */
 internal fun resolutionExtras(sessionActivity: PendingIntent): Bundle = Bundle().apply {
-    putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, "Open Orchard")
+    putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, "Open SooFye")
     putParcelable(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_INTENT_COMPAT, sessionActivity)
 }
 

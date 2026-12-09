@@ -128,7 +128,7 @@ internal fun WelcomeHeroHeader() {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Welcome to Orchard",
+            text = "Welcome to SooFye",
             style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 28.sp,

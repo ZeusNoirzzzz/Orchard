@@ -23,9 +23,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.connect.BuildConfig
-import dev.sfg.orchard.mobile.DISCORD_INVITE_URL
 import dev.sfg.orchard.mobile.MobileUpdateMetadata
 import dev.sfg.orchard.mobile.UpdateState
 import dev.sfg.orchard.mobile.model.OrchardSettings
@@ -103,7 +104,7 @@ internal fun AboutPage(
 ) {
     Column(Modifier.fillMaxWidth().padding(start = 6.dp, top = 20.dp)) {
         Text(
-            "Orchard ${BuildConfig.VERSION_NAME}",
+            "SooFye ${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
             color = SettingsStyle.Title,
         )
@@ -157,17 +158,36 @@ internal fun AboutPage(
     }
 
     val uriHandler = LocalUriHandler.current
-    SectionLabel("Community", 3)
+    // AGPL-3.0 section 13: the build must tell its users where its exact source is.
+    SectionLabel("Licencia y código fuente", 3)
     SettingsPanel(index = 4) {
         ActionRow(
-            title = "Orchard Discord",
-            subtitle = "Previews, help and release news",
-            icon = Icons.Rounded.Groups,
+            title = "Código fuente de SooFye",
+            subtitle = "SooFye para Android es una versión modificada de Orchard. Licencia GNU AGPL-3.0-or-later.",
+            icon = Icons.Rounded.Code,
             // openUri throws when no app handles the link.
-            onClick = { runCatching { uriHandler.openUri(DISCORD_INVITE_URL) } },
+            onClick = { runCatching { uriHandler.openUri(SOOFYE_SOURCE_URL) } },
+        )
+        PanelDivider()
+        ActionRow(
+            title = "Basado en Orchard",
+            subtitle = "Creado por SFG545 y los colaboradores de Orchard. El motor de mezcla adaptativa usa la licencia PolyForm Shield 1.0.0.",
+            icon = Icons.Rounded.Gavel,
+            onClick = { runCatching { uriHandler.openUri(ORCHARD_UPSTREAM_URL) } },
+        )
+        PanelDivider()
+        ActionRow(
+            title = "SooFye para escritorio",
+            subtitle = "El programa de escritorio de SooFye",
+            icon = Icons.Rounded.Computer,
+            onClick = { runCatching { uriHandler.openUri(SOOFYE_DESKTOP_URL) } },
         )
     }
 }
+
+internal const val SOOFYE_SOURCE_URL = "https://github.com/ZeusNoirzzzz/Orchard/tree/soofye-android"
+internal const val ORCHARD_UPSTREAM_URL = "https://github.com/SFG5453/Orchard"
+internal const val SOOFYE_DESKTOP_URL = "https://github.com/ZeusNoirzzzz/Orchard-Spoti"
 
 private fun updateSubtitle(settings: OrchardSettings): String = when {
     !BuildConfig.UPDATER_ENABLED -> "Updates disabled"

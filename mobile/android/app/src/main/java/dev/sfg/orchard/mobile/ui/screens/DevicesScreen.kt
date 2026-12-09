@@ -286,7 +286,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
 // Frosted UI Components
 // ──────────────────────────────────────────────────────────────────────────────
 
-internal fun copyToClipboard(context: Context, text: String, label: String = "Orchard") {
+internal fun copyToClipboard(context: Context, text: String, label: String = "SooFye") {
     val clipboard =
         context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))

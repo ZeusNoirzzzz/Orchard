@@ -145,7 +145,7 @@ class DiscordPresenceCoordinator(
         artistImageUrl: String?,
     ) {
         val title = trimDiscordText(track.title, fallback = "Music")
-        val artist = trimDiscordText(track.artist, fallback = "Orchard")
+        val artist = trimDiscordText(track.artist, fallback = "SooFye")
         val album = trimDiscordText(track.album)
 
         // Timestamps follow the wall clock at send time so the enhanced update stays aligned.
@@ -158,7 +158,7 @@ class DiscordPresenceCoordinator(
             } else {
                 songLinks.trackUrl(track)?.takeIf(String::isNotBlank)?.let { add("Listen on YouTube Music" to it) }
             }
-            add("View the Orchard Project" to DISCORD_ORCHARD_PROJECT_URL)
+            add("View SooFye" to DISCORD_ORCHARD_PROJECT_URL)
         }
 
         DiscordNative.setPresence(

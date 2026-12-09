@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Image
@@ -66,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import dev.sfg.orchard.mobile.auth.AuthState
 import dev.sfg.orchard.mobile.model.APPLE_MUSIC_SOURCE
@@ -133,7 +131,7 @@ internal fun SettingsHub(
 
     SectionLabel("Look & feel", 6)
     SettingsPanel(index = 7) {
-        PageRow(SettingsPage.Appearance, if (settings.useSystemColors) "System colours" else "Orchard green", onOpen)
+        PageRow(SettingsPage.Appearance, if (settings.useSystemColors) "System colours" else "SooFye green", onOpen)
         PanelDivider()
         PageRow(SettingsPage.Artwork, if (settings.animatedArtwork) "Animated" else "Still", onOpen)
         PanelDivider()
@@ -156,18 +154,6 @@ internal fun SettingsHub(
 
     Column(Modifier.padding(top = 16.dp)) {
         SettingsPanel(index = 10) {
-            val support = dev.sfg.orchard.mobile.ui.support.LocalSupportUi.current
-            if (support != null) {
-                val unread = support.service.state.collectAsStateWithLifecycle().value.unread
-                ActionRow(
-                    title = "Report a bug",
-                    subtitle = if (unread > 0) "Your reports have news" else "Send a bug, idea or feedback with a screenshot",
-                    icon = Icons.Rounded.BugReport,
-                    value = unread.takeIf { it > 0 }?.toString(),
-                    onClick = support::open,
-                )
-                PanelDivider()
-            }
             ActionRow(
                 title = "Welcome & setup walkthrough",
                 subtitle = "Revisit the initial setup guide",

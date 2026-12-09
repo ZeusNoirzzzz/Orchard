@@ -211,7 +211,7 @@ fun ReleaseNotesDialog(
                                 color = CanopyColors.Text,
                             )
                             Text(
-                                if (codename.isNotBlank()) "Orchard $version \"$codename\"" else "Orchard $version",
+                                if (codename.isNotBlank()) "SooFye $version \"$codename\"" else "SooFye $version",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = CanopyColors.Muted,
                             )

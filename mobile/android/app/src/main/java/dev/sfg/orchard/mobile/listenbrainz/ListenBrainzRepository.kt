@@ -154,7 +154,7 @@ class ListenBrainzRepository(
         if (remaining > 0) delay(remaining)
 
         val additionalInfo = JSONObject()
-            .put("media_player", "Orchard Mobile")
+            .put("media_player", "SooFye")
             .put("submission_client", "Orchard Mobile")
             .put("music_service", "music.youtube.com")
             .put("origin_url", "https://music.youtube.com/watch?v=${track.id}")

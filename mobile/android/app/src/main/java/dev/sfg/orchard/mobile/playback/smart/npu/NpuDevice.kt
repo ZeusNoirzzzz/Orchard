@@ -33,16 +33,6 @@ data class NpuDevice(
 }
 
 internal object NpuDetector {
-    /** Hexagon generation per Snapdragon part number; one add-on APK serves each generation. */
-    private val HEXAGON = mapOf(
-        "SM8350" to "v68", "SM7325" to "v68", "SM7350" to "v68",
-        "SM8450" to "v69", "SM8475" to "v69", "SM7450" to "v69", "SM7475" to "v69",
-        "SM8550" to "v73", "SM7550" to "v73", "SM8635" to "v73", "SM7675" to "v73",
-        "SM8650" to "v75",
-        "SM8750" to "v79", "SM8735" to "v79",
-        "SM8850" to "v81", "SM8845" to "v81",
-    )
-
     /** Null when the SoC is neither vendor. Neuron detection loads the phone's adapter; run it off the main thread. */
     fun detect(context: Context, graphs: () -> Pair<File, File>): NpuDevice? {
         val maker = Build.SOC_MANUFACTURER.lowercase()
@@ -54,15 +44,10 @@ internal object NpuDetector {
         }
     }
 
-    private fun snapdragon(soc: String): NpuDevice {
-        val arch = HEXAGON[soc.take(6)]
-        return when {
-            arch == null -> NpuDevice(NpuVendor.QUALCOMM, soc, "", false, "No Orchard NPU add-on for $soc")
-            // The DSP RPC library the QNN stub talks through; absent on parts with the NPU locked away.
-            !File("/vendor/lib64/libcdsprpc.so").isFile -> NpuDevice(NpuVendor.QUALCOMM, soc, arch, false, "No DSP RPC library")
-            else -> NpuDevice(NpuVendor.QUALCOMM, soc, arch, true, "Hexagon ${arch.uppercase()}")
-        }
-    }
+    // SooFye build: Orchard's Snapdragon add-on APKs are signed with Orchard's key, which
+    // NpuAddon.installed() checks, so one could never load here. Never offer the download.
+    private fun snapdragon(soc: String): NpuDevice =
+        NpuDevice(NpuVendor.QUALCOMM, soc, "", false, "No SooFye NPU add-on for $soc")
 
     private fun mediatek(soc: String, graphs: () -> Pair<File, File>): NpuDevice {
         if (!NpuNative.available) return NpuDevice(NpuVendor.MEDIATEK, soc, "", false, "NPU library unavailable")

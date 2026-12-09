@@ -55,11 +55,11 @@ internal class AppleMusicStreams(
                 AppleMusicStream.parse(reply, STREAM_LIFETIME_MS)
             } catch (error: Exception) {
                 Log.w(TAG, "Unusable stream for $sourceId", error)
-                throw AppleMusicPlaybackException("Apple Music returned a stream Orchard cannot play.", error)
+                throw AppleMusicPlaybackException("Apple Music returned a stream SooFye cannot play.", error)
             }
             stream.standard = wantStandard
             stream.head = stream.buildHead(init(stream))
-                ?: throw AppleMusicPlaybackException("Apple Music returned a stream Orchard cannot play.")
+                ?: throw AppleMusicPlaybackException("Apple Music returned a stream SooFye cannot play.")
             Log.i(TAG, "Resolved $sourceId (${reply.optString("flavor")}, ${stream.bitrateKbps} kbps)")
             streams[sourceId] = stream
             return stream

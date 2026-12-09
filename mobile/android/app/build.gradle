@@ -82,16 +82,16 @@ android {
     }
 
     defaultConfig {
-        applicationId = 'dev.sfg.orchard.mobile'
+        // SooFye build: its own application id, so it never collides with an installed Orchard.
+        applicationId = 'dev.soofye.mobile'
         minSdk = orchardMinSdk
         targetSdk = 36
         versionCode = 20011
         versionName = '2.0.0-beta.12'
         buildConfigField 'String', 'CODENAME', '"Macros Reattempts"'
-        // Only the build that is actually published may offer updates. Every other
-        // build has its own applicationId, so the published APK is neither an
-        // upgrade nor installable over it.
-        buildConfigField 'boolean', 'UPDATER_ENABLED', 'true'
+        // SooFye build: Orchard's published APK is neither an upgrade nor installable over
+        // this applicationId, so no build type checks Orchard's update feed.
+        buildConfigField 'boolean', 'UPDATER_ENABLED', 'false'
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
     }
 
@@ -145,7 +145,7 @@ android {
             // reads `context.packageName`.
             applicationIdSuffix = '.debug'
             versionNameSuffix = '-debug'
-            resValue 'string', 'app_name', 'Orchard Debug'
+            resValue 'string', 'app_name', 'SooFye Debug'
             buildConfigField 'boolean', 'UPDATER_ENABLED', 'false'
             ndk {
                 abiFilters += orchardDebugAbis
@@ -188,7 +188,7 @@ android {
             versionNameSuffix = '-canary-x86'
             // A generated value takes priority over Canary's source-set label without
             // replacing an inherited build-type value (which AGP warns about).
-            resValue 'string', 'app_name', 'Orchard Canary x86_64'
+            resValue 'string', 'app_name', 'SooFye Canary x86_64'
             ndk {
                 abiFilters.clear()
                 abiFilters += ['x86_64']
@@ -199,7 +199,7 @@ android {
             initWith canaryFast
             applicationIdSuffix = '.canaryx86'
             versionNameSuffix = '-canary-fast-x86'
-            resValue 'string', 'app_name', 'Orchard Canary Fast x86_64'
+            resValue 'string', 'app_name', 'SooFye Canary Fast x86_64'
             matchingFallbacks = ['release']
             ndk {
                 abiFilters.clear()

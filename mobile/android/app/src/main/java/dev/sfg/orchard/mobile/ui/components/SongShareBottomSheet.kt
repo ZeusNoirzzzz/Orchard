@@ -133,7 +133,7 @@ fun SongShareBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = state.title.ifBlank { "Orchard Music" },
+                                text = state.title.ifBlank { "SooFye" },
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = CanopyColors.Text,
                                 maxLines = 1,
@@ -246,7 +246,7 @@ private fun launchShareIntent(context: Context, title: String, subtitle: String,
 
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, title.ifBlank { "Orchard Music" })
+        putExtra(Intent.EXTRA_SUBJECT, title.ifBlank { "SooFye" })
         putExtra(Intent.EXTRA_TEXT, shareText)
     }
     val chooser = Intent.createChooser(intent, "Share via")
@@ -256,7 +256,7 @@ private fun launchShareIntent(context: Context, title: String, subtitle: String,
 
 private fun copyToClipboard(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    val clip = ClipData.newPlainText("Orchard Link", text)
+    val clip = ClipData.newPlainText("SooFye link", text)
     clipboard.setPrimaryClip(clip)
     Toast.makeText(context, "Copied link to clipboard", Toast.LENGTH_SHORT).show()
 }

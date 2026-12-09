@@ -56,11 +56,11 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
     // Album and playlist folders from search, which browsers may re-request by id.
     private val servedFolders = java.util.concurrent.ConcurrentHashMap<String, MediaItem>()
 
-    fun root(): MediaItem = browsable(ROOT, "Orchard")
+    fun root(): MediaItem = browsable(ROOT, "SooFye")
 
     suspend fun children(parentId: String): List<MediaItem> {
         if (parentId in LIBRARY_LISTS && appleSource() && !graph.appleLibrary.active) {
-            throw SignInRequired("Connect Apple Music in Orchard to see your library.")
+            throw SignInRequired("Connect Apple Music in SooFye to see your library.")
         }
         return listing(parentId)
     }
