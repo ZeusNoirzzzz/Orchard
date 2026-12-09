@@ -24,6 +24,7 @@
 #include <QHash>
 #include <QMediaDevices>
 #include <QObject>
+#include <QStringList>
 #include <QThread>
 #include <QVariantList>
 
@@ -79,6 +80,7 @@ public:
   double pitchSemitones() const { return m_pitchSemitones; }
   bool pitchFollowsSpeed() const { return m_pitchFollowsSpeed; }
   QString activePreset() const;
+  static QStringList presetNames();
   QString outputDeviceId() const { return m_outputDeviceId; }
   QVariantList outputDevices() const;
   QVariantList autoGains() const;

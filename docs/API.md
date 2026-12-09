@@ -80,6 +80,8 @@ Connections close after each HTTP response. Bodies are limited to 1 MiB.
 | `mix.configure` | Optional `crossfadeEnabled`, `gaplessEnabled`, integer `duration` (1–12 seconds), `mode` (`standard`/`adaptive`). Applies desktop settings. |
 | `mix.best` | Start/cancel Best Mix or restore queue order, matching the app button. Requires local playback. |
 | `connect` | Connect state, role, peer, and discovered devices. |
+| `eq.get` | Audio engine equalizer: `engine` (boolean), `mode` (`off`/`manual`/`auto`), `preset` (name matching the current bands, else null), `bands` (10 gains in dB), `frequencies` (Hz), `preamp` (dB), and `presets` (names). |
+| `eq.set` | Optional `engine` (boolean), `mode` (`off`/`manual`/`auto`), `preset` (a name from `presets`; switches to manual), `bands` (10 numbers), `band` (`{index, gain}`), `preamp` (-12–6 dB). Gains clamp to -12–12 dB and round to 0.5. Turning the engine on, a manual/auto mode, or a preset fails with `adaptive_mix` (409) while the engine is off and adaptive mix is on. Applies live and persists like Settings; returns the `eq.get` result. |
 
 Controls return a current state snapshot unless the method documents another result.
 An accepted playback command can still fail later during stream resolution; monitor

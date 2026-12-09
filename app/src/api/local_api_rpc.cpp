@@ -25,6 +25,7 @@
 
 #include <QJsonArray>
 #include <QPointer>
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -58,9 +59,58 @@ void LocalApi::dispatch(const QString &method, const QJsonObject &params, Reply 
   else if (method == "history") reply(200, success(QJsonArray::fromVariantList(PlaybackController::sanitizeTrackList(m_playback->shownHistory()))));
   else if (method == "connect") reply(200, success(QJsonObject{{"state", m_connect->state()}, {"role", m_connect->role()},
       {"peer", QJsonObject::fromVariantMap(m_connect->peer())}, {"devices", QJsonArray::fromVariantList(m_connect->devices())}}));
+  else if (method == "eq.get") reply(200, success(eqState()));
+  else if (method == "eq.set") equalizer(params, reply);
   else if (method == "request") songRequest(params, reply);
   else if (!control(method, params, reply) && !catalog(method, params, reply))
     reply(404, failure("unknown_method", "Unknown API method: " + method));
+}
+
+QJsonObject LocalApi::eqState() const {
+  const auto *engine = m_playback->audioEngine();
+  const QString preset = engine->activePreset();
+  return {{"engine", engine->enabled()},
+          {"mode", engine->autoEqEnabled() ? "auto" : engine->eqEnabled() ? "manual" : "off"},
+          {"preset", preset == "custom" ? QJsonValue() : QJsonValue(preset)},
+          {"bands", QJsonArray::fromVariantList(engine->gains())},
+          {"frequencies", QJsonArray{31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000}},
+          {"preamp", engine->preampDb()}, {"presets", QJsonArray::fromStringList(AudioEngineOutput::presetNames())}};
+}
+
+// Uses the same setters as Settings, so changes apply live and persist.
+void LocalApi::equalizer(const QJsonObject &p, const Reply &reply) {
+  const auto bad = [&](const QString &message) { reply(400, failure("invalid_params", message)); };
+  const auto gain = [](const QJsonValue &value) { return value.isDouble() && std::isfinite(value.toDouble()); };
+  const auto snap = [](double value) { return std::round(std::clamp(value, -12.0, 12.0) * 2.0) / 2.0; };
+  auto *engine = m_playback->audioEngine();
+  const QString mode = p.value("mode").toString();
+  const QString preset = p.value("preset").toString();
+  const auto bands = p.value("bands").toArray();
+  const auto band = p.value("band").toObject();
+  if (p.contains("engine") && !p.value("engine").isBool()) return bad("engine must be a boolean");
+  if (p.contains("mode") && mode != "off" && mode != "manual" && mode != "auto") return bad("mode must be off, manual or auto");
+  if (p.contains("preset") && !AudioEngineOutput::presetNames().contains(preset)) return bad("preset must be one of the listed presets");
+  if (p.contains("bands") && (!p.value("bands").isArray() || bands.size() != 10 || !std::all_of(bands.begin(), bands.end(), gain)))
+    return bad("bands must contain 10 numbers in dB");
+  if (p.contains("band") && (!p.value("band").isObject() || !index(band, "index", 10) || !gain(band.value("gain"))))
+    return bad("band must contain an index from 0 to 9 and a numeric gain");
+  if (p.contains("preamp") && !number(p, "preamp", -12, 6)) return bad("preamp must be between -12 and 6 dB");
+  const bool turnsOn = p.value("engine").toBool() || mode == "manual" || mode == "auto" || p.contains("preset");
+  if (p.contains("engine") && !p.value("engine").toBool() && turnsOn) return bad("engine false conflicts with mode or preset");
+  // Settings disables the engine switch while adaptive mix runs; mirror that here.
+  if (turnsOn && !engine->enabled() && m_playback->crossfadeEnabled() && m_playback->adaptiveMix()->mode() == "adaptive") {
+    reply(409, failure("adaptive_mix", "The audio engine is unavailable while adaptive mix is on; set mix.configure mode to standard"));
+    return;
+  }
+  if (p.contains("engine")) engine->setEnabled(p.value("engine").toBool());
+  if (p.contains("preset")) engine->applyPreset(preset);
+  if (mode == "off") { engine->setEqEnabled(false); engine->setAutoEqEnabled(false); }
+  else if (mode == "manual") engine->setEqEnabled(true);
+  else if (mode == "auto") engine->setAutoEqEnabled(true);
+  for (qsizetype i = 0; i < bands.size(); ++i) engine->setBandGain(int(i), snap(bands.at(i).toDouble()));
+  if (p.contains("band")) engine->setBandGain(band.value("index").toInt(), snap(band.value("gain").toDouble()));
+  if (p.contains("preamp")) engine->setPreampDb(p.value("preamp").toDouble());
+  reply(200, success(eqState()));
 }
 
 bool LocalApi::control(const QString &method, const QJsonObject &p, const Reply &reply) {

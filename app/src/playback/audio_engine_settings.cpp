@@ -63,6 +63,13 @@ QString AudioEngineOutput::activePreset() const {
   return QStringLiteral("custom");
 }
 
+QStringList AudioEngineOutput::presetNames() {
+  QStringList names;
+  for (const auto &preset : kPresets)
+    names.append(QString::fromLatin1(preset.name));
+  return names;
+}
+
 void AudioEngineOutput::setEnabled(bool enabled) {
   if (m_enabled == enabled)
     return;

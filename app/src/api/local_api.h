@@ -78,10 +78,12 @@ private:
   bool catalog(const QString &method, const QJsonObject &params, const Reply &reply);
   void providerCall(const QString &method, QJsonObject params, Reply reply);
   void songRequest(const QJsonObject &params, Reply reply);
+  void equalizer(const QJsonObject &params, const Reply &reply);
   QString trackUnavailable(const QJsonObject &track) const;
   void publish();
   QJsonObject state() const;
   QJsonObject mixState() const;
+  QJsonObject eqState() const;
   QJsonObject description() const;
   double volume() const;
   void setVolume(double volume);
