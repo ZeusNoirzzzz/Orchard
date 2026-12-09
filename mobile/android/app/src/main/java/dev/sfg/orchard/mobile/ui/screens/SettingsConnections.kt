@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.connect.BuildConfig
@@ -45,6 +46,8 @@ import dev.sfg.orchard.mobile.listenbrainz.ListenBrainzState
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.qobuz.QobuzQuality
 import dev.sfg.orchard.mobile.qobuz.QobuzStatus
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 
 /** Services listed under Connections; each opens its own detail page. */
 internal enum class ConnectionService(val title: String, val blurb: String) {
@@ -181,9 +184,9 @@ internal fun ConnectionChip(status: ConnectionStatus, modifier: Modifier = Modif
     val lit = status.connected
     Surface(
         shape = CircleShape,
-        color = if (lit) SettingsStyle.Sage.copy(alpha = 0.18f) else SettingsStyle.ButtonFill,
+        color = if (lit) SettingsStyle.Sage.copy(alpha = 0.18f) else Color.Transparent,
         border = BorderStroke(1.dp, if (lit) SettingsStyle.Sage.copy(alpha = 0.3f) else SettingsStyle.ButtonBorder),
-        modifier = modifier,
+        modifier = modifier.then(if (lit) Modifier else Modifier.glassPane(CircleShape, GlassTone.CONTROL)),
     ) {
         Box(Modifier.defaultMinSize(minHeight = 28.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text(

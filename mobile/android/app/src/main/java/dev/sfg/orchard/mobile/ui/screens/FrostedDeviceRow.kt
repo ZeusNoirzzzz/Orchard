@@ -83,7 +83,7 @@ internal fun FrostedDeviceRow(
                 modifier =
                     Modifier.size(40.dp)
                         .clip(CircleShape)
-                        .background(CanopyColors.Canvas)
+                        .background(CanopyColors.FrostCard)
                         .border(1.dp, CanopyColors.Rule, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {

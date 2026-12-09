@@ -82,7 +82,7 @@ fun SongShareBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = CanopyColors.Chrome,
+        containerColor = CanopyColors.Frost,
         dragHandle = { GlassSheetHandle() },
     ) {
         Column(
@@ -115,7 +115,7 @@ fun SongShareBottomSheet(
             // Media Preview Card
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = CanopyColors.Surface.copy(alpha = 0.65f),
+                color = CanopyColors.FrostCard,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
@@ -196,7 +196,7 @@ fun SongShareBottomSheet(
                                 .height(46.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = CanopyColors.SurfaceHover,
+                                containerColor = Color.White.copy(alpha = 0.12f),
                                 contentColor = CanopyColors.Text,
                             ),
                         ) {

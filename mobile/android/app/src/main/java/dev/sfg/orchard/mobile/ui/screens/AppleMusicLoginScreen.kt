@@ -44,6 +44,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -53,6 +55,8 @@ import dev.sfg.orchard.mobile.applemusic.AppleMusicSignInException
 import dev.sfg.orchard.mobile.applemusic.AppleMusicSignInWindows
 import dev.sfg.orchard.mobile.applemusic.AppleMusicWebSession
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
@@ -106,10 +110,11 @@ fun AppleMusicLoginScreen(onDone: () -> Unit) {
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = CanopyColors.Canvas,
+                containerColor = Color.Transparent,
                 titleContentColor = CanopyColors.Text,
                 navigationIconContentColor = CanopyColors.Text,
             ),
+            modifier = Modifier.glassPane(RectangleShape, GlassTone.OVERLAY),
         )
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (developerToken.isNotEmpty()) {
@@ -134,7 +139,7 @@ fun AppleMusicLoginScreen(onDone: () -> Unit) {
                 )
             }
             if (error.isNotBlank()) {
-                Surface(color = CanopyColors.Surface, modifier = Modifier.fillMaxSize().padding(24.dp)) {
+                Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize().padding(24.dp).glassPane(RectangleShape)) {
                     Column(Modifier.padding(16.dp)) {
                         Text(
                             "Apple Music sign-in failed",

@@ -63,6 +63,7 @@ import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.components.CatalogCard
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyRow as LazyRow
 import dev.sfg.orchard.mobile.ui.screens.offlineBannerText
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 
@@ -187,9 +188,10 @@ internal fun FoldableSectionHeader(title: String, onSeeAll: () -> Unit) {
 internal fun FoldableOfflineBanner(downloadedCount: Int, loadError: String? = null) {
     val (title, detail) = offlineBannerText(downloadedCount, loadError)
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)
+            .glassPane(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        color = CanopyColors.Surface,
+        color = Color.Transparent,
         border = BorderStroke(1.dp, LocalAccent.current.copy(alpha = 0.35f)),
     ) {
         Row(

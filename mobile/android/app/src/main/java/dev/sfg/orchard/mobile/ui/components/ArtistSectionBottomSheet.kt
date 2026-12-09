@@ -117,7 +117,7 @@ fun ArtistSectionBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = CanopyColors.Chrome,
+        containerColor = CanopyColors.Frost,
         dragHandle = { GlassSheetHandle() },
     ) {
         Column(

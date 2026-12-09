@@ -95,7 +95,7 @@ internal fun LibraryCreateSheet(
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = CanopyColors.Surface,
+            containerColor = CanopyColors.Frost,
             dragHandle = { GlassSheetHandle() },
         ) {
             Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 28.dp)) {

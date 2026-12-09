@@ -19,7 +19,6 @@
 
 package dev.sfg.orchard.mobile.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +58,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.model.SearchResults
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 
 /** Result groups the filter chips switch between. */
 internal enum class SearchScope(val label: String) {
@@ -135,8 +136,8 @@ internal fun BrowseTiles(onOpen: (String) -> Unit) {
                 Modifier
                     .weight(1f)
                     .height(84.dp)
+                    .glassPane(shape, GlassTone.SECONDARY)
                     .clip(shape)
-                    .background(SettingsStyle.Tile, shape)
                     .border(1.dp, SettingsStyle.TileBorder, shape)
                     .clickable { onOpen(entry.id) }
                     .padding(12.dp),

@@ -199,8 +199,8 @@ private fun NpuDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = CanopyColors.Surface,
-            border = BorderStroke(1.dp, CanopyColors.RuleStrong),
+            color = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).widthIn(max = 400.dp),
         ) {
             Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {

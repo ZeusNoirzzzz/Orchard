@@ -25,8 +25,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -117,7 +119,8 @@ fun SpotifySettingsCard(
                     Text("Cancel", color = CanopyColors.Muted)
                 }
             },
-            containerColor = CanopyColors.Surface,
+            containerColor = CanopyColors.Frost,
+            modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
         )
     }
 }

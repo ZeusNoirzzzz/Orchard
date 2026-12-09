@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.model.Playlist
 import dev.sfg.orchard.mobile.model.Track
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import java.text.Normalizer
@@ -165,10 +167,11 @@ fun CollectionTopSearchBar(
         Surface(
             onClick = onClose,
             shape = CircleShape,
-            color = Color.White.copy(alpha = 0.16f),
+            color = Color.Transparent,
             modifier = Modifier.size(38.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            // Glass on the content: the surface pads itself out to a 48dp touch target.
+            Box(Modifier.glassPane(CircleShape, GlassTone.CONTROL), contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Exit search",
@@ -181,10 +184,11 @@ fun CollectionTopSearchBar(
         // Frosted Search input container
         Surface(
             shape = RoundedCornerShape(22.dp),
-            color = Color.White.copy(alpha = 0.14f),
+            color = Color.Transparent,
             modifier = Modifier
                 .weight(1f)
-                .height(42.dp),
+                .height(42.dp)
+                .glassPane(RoundedCornerShape(22.dp), GlassTone.CONTROL),
         ) {
             Row(
                 modifier = Modifier

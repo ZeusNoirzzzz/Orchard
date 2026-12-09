@@ -84,8 +84,8 @@ internal fun UpdateDownloadingDialog(state: UpdateState.Downloading, onDismiss: 
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = CanopyColors.Surface,
-            border = BorderStroke(1.dp, CanopyColors.RuleStrong),
+            color = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
@@ -174,8 +174,8 @@ internal fun UpdateFailedDialog(state: UpdateState.Failed, onDismiss: () -> Unit
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = CanopyColors.Surface,
-            border = BorderStroke(1.dp, CanopyColors.RuleStrong),
+            color = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
@@ -211,7 +211,7 @@ internal fun UpdateFailedDialog(state: UpdateState.Failed, onDismiss: () -> Unit
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = CanopyColors.Canvas,
+                    color = CanopyColors.FrostCard,
                     border = BorderStroke(1.dp, CanopyColors.Danger.copy(alpha = 0.2f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -254,8 +254,8 @@ internal fun UpdateReadyDialog(state: UpdateState.ReadyToInstall, onDismiss: () 
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = CanopyColors.Surface,
-            border = BorderStroke(1.dp, CanopyColors.RuleStrong),
+            color = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)

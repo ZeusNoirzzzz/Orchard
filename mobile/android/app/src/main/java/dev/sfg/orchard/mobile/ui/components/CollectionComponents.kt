@@ -19,7 +19,7 @@
 
 package dev.sfg.orchard.mobile.ui.components
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -37,8 +37,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.Track
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 
@@ -94,7 +97,7 @@ fun CollectionTopBar(
             onQueryChange = onSearchQueryChange,
             onClose = onCloseSearch,
             placeholder = searchPlaceholder,
-            modifier = modifier.background(Color.Black.copy(alpha = 0.55f)),
+            modifier = modifier.glassPane(RectangleShape, GlassTone.OVERLAY),
         )
         return
     }
@@ -119,7 +122,12 @@ fun CollectionTopBar(
         }
         Box {
             ChromeAction(Icons.Rounded.MoreHoriz, "More options", { menuOpen = true })
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+                containerColor = CanopyColors.Frost,
+                border = BorderStroke(1.dp, CanopyColors.FrostRim),
+            ) {
                 if (onDownload != null) {
                     DropdownMenuItem(
                         text = { Text(if (isDownloaded) "Remove download" else "Download $noun") },

@@ -71,6 +71,7 @@ import dev.sfg.orchard.mobile.model.LocalQobuzLinked
 import dev.sfg.orchard.mobile.model.audioQualityOptions
 import dev.sfg.orchard.mobile.model.visibleAudioQuality
 import dev.sfg.orchard.mobile.model.NonMusicSkipMode
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.popOnChange
 import dev.sfg.orchard.mobile.ui.motion.riseIn
@@ -250,7 +251,7 @@ internal fun <T> SettingsSegmented(
     Row(
         modifier
             .fillMaxWidth()
-            .background(SettingsStyle.Panel, SegmentShape)
+            .glassPane(SegmentShape, GlassTone.CONTROL)
             .border(1.dp, SettingsStyle.TileBorder, SegmentShape)
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -291,11 +292,12 @@ internal fun SettingsPill(
     Surface(
         onClick = onClick,
         shape = SegmentShape,
-        color = SettingsStyle.ButtonFill,
+        color = Color.Transparent,
         border = BorderStroke(1.dp, SettingsStyle.ButtonBorder),
         modifier = modifier.defaultMinSize(minHeight = 40.dp),
     ) {
-        Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+        // Glass on the content: the surface pads itself out to a 48dp touch target.
+        Box(Modifier.glassPane(SegmentShape, GlassTone.CONTROL).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),

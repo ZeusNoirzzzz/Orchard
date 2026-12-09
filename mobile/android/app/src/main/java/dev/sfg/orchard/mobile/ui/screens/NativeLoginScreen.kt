@@ -53,11 +53,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.sfg.orchard.mobile.auth.AuthState
 import dev.sfg.orchard.mobile.auth.YouTubeSession
 import dev.sfg.orchard.mobile.auth.YouTubeSessionAuth
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.OrchardColors
 import org.json.JSONArray
 import org.json.JSONObject
@@ -167,10 +171,11 @@ fun NativeLoginScreen(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = OrchardColors.Night,
+                containerColor = Color.Transparent,
                 titleContentColor = OrchardColors.Cream,
                 navigationIconContentColor = OrchardColors.Cream,
             ),
+            modifier = Modifier.glassPane(RectangleShape, GlassTone.OVERLAY),
         )
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AndroidView(

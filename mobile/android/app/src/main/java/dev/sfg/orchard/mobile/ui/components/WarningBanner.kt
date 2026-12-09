@@ -49,6 +49,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /**
@@ -75,7 +77,7 @@ fun WarningBanner(
                 .padding(horizontal = 16.dp, vertical = 6.dp),
         ) {
             Surface(
-                color = Color(0xFF281E12),
+                color = Color.Transparent,
                 shape = RoundedCornerShape(16.dp),
                 shadowElevation = 8.dp,
                 modifier = Modifier
@@ -83,9 +85,12 @@ fun WarningBanner(
                     .clip(RoundedCornerShape(16.dp))
                     .clickable(onClick = onDismiss),
             ) {
+                // Glass inside the surface so it covers the shadow; a faint amber keeps it a warning.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .glassPane(RoundedCornerShape(16.dp), GlassTone.OVERLAY)
+                        .background(CanopyColors.Warning.copy(alpha = 0.08f))
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

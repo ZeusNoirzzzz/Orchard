@@ -85,7 +85,9 @@ import dev.sfg.orchard.mobile.shazam.IdentifySongButton
 import dev.sfg.orchard.mobile.ui.components.HomeBackdrop
 import dev.sfg.orchard.mobile.ui.components.TrackRow
 import dev.sfg.orchard.mobile.ui.components.TrackRowShimmer
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassBackdrop
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyColumn as LazyColumn
 
 // Opaque enough that the screen underneath does not compete with results.
@@ -94,13 +96,13 @@ private val PageFill = Color(0xFF14110E)
 private val PageVeil = Color(0x9914110E)
 // Desktop SidebarSearch palette.
 private val BoxShape = RoundedCornerShape(12.dp)
-private val BoxIdle = Color(0x10FFFFFF)
 private val BoxFocused = Color(0x1AFFFFFF)
 private val BoxBorder = Color(0x24FFFFFF)
 private val BoxIcon = Color(0xFFB4ABA0)
 private val BoxPlaceholder = Color(0xFF9E958A)
 private val BoxText = Color(0xFFF1EEE7)
 private val BoxClear = Color(0x26FFFFFF)
+private val ResultsShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
 private const val PanelMaxWidthDp = 640
 private const val SongsOnAll = 4
 private const val OthersOnAll = 3
@@ -193,8 +195,9 @@ private fun SearchBar(query: String, actions: SearchActions, focus: FocusRequest
             Modifier
                 .weight(1f)
                 .height(48.dp)
+                .glassPane(BoxShape, GlassTone.CONTROL)
                 .clip(BoxShape)
-                .background(if (focused) BoxFocused else BoxIdle)
+                .background(if (focused) BoxFocused else Color.Transparent)
                 .border(1.dp, if (focused) SettingsStyle.Sage.copy(alpha = 0.6f) else BoxBorder, BoxShape)
                 .padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -252,7 +255,9 @@ private fun SearchPanel(
     modifier: Modifier,
 ) {
     var scope by rememberSaveable { mutableStateOf(SearchScope.All) }
-    Column(modifier.fillMaxWidth()) {
+    // One pane behind the whole panel: its rows stay clear, so a long result list is one glass draw.
+    // Overlay weight keeps muted result text as dark-backed as the old veil did.
+    Column(modifier.fillMaxWidth().glassPane(ResultsShape, GlassTone.OVERLAY).clip(ResultsShape)) {
         // Pinned so the filter stays reachable while results scroll.
         if (state is LoadState.Content) ScopeChips(scope) { scope = it }
         LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp)) {

@@ -71,7 +71,7 @@ internal fun ReleaseNoteSectionCard(section: ReleaseNoteSection) {
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = CanopyColors.Canvas.copy(alpha = 0.65f),
+        color = CanopyColors.FrostCard,
         border = BorderStroke(1.dp, CanopyColors.Rule),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -108,7 +108,7 @@ internal fun ReleaseNoteSectionCard(section: ReleaseNoteSection) {
                     )
                 }
                 Surface(
-                    color = CanopyColors.Surface,
+                    color = CanopyColors.FrostCard,
                     shape = CircleShape,
                 ) {
                     Text(
@@ -169,8 +169,8 @@ fun ReleaseNotesDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = CanopyColors.Surface,
-            border = BorderStroke(1.dp, CanopyColors.RuleStrong),
+            color = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 24.dp)
@@ -235,7 +235,7 @@ fun ReleaseNotesDialog(
                 // Current version card
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = CanopyColors.Canvas,
+                    color = CanopyColors.FrostCard,
                     border = BorderStroke(1.dp, CanopyColors.Rule),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -300,7 +300,7 @@ fun ReleaseNotesDialog(
                     )
                     if (totalChanges > 0) {
                         Surface(
-                            color = CanopyColors.Canvas,
+                            color = CanopyColors.FrostCard,
                             shape = CircleShape,
                         ) {
                             Text(
@@ -334,7 +334,7 @@ fun ReleaseNotesDialog(
                     } else {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = CanopyColors.Canvas.copy(alpha = 0.6f),
+                            color = CanopyColors.FrostCard,
                             border = BorderStroke(1.dp, CanopyColors.Rule),
                             modifier = Modifier.fillMaxWidth(),
                         ) {

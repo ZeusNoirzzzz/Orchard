@@ -81,8 +81,6 @@ import dev.sfg.orchard.mobile.model.PlaybackDevice
 import dev.sfg.orchard.mobile.model.PlaybackTarget
 import dev.sfg.orchard.mobile.model.PlaybackTargetState
 import dev.sfg.orchard.mobile.social.PartyState
-import dev.sfg.orchard.mobile.ui.glass.GlassTone
-import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
@@ -112,7 +110,7 @@ fun DevicesSheet(
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = CanopyColors.Surface,
+            containerColor = CanopyColors.Frost,
             dragHandle = { GlassSheetHandle() },
         ) {
             FrostedDevicesScreenContent(
@@ -140,14 +138,14 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
     val shape = RoundedCornerShape(24.dp)
     val hasCustomName = device.customName.isNotBlank()
 
+    // A dialog is its own window: no pane here can see the backdrop, so it wears the frost instead.
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = shape,
-            color = Color.Transparent,
+            color = CanopyColors.Frost,
             modifier =
                 Modifier.fillMaxWidth()
-                    .glassPane(shape, GlassTone.PANEL)
-                    .border(1.dp, CanopyColors.RuleStrong, shape),
+                    .border(1.dp, CanopyColors.FrostRim, shape),
         ) {
             Column(
                 modifier = Modifier.padding(22.dp),
@@ -158,7 +156,6 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                         Modifier.size(48.dp)
                             .clip(CircleShape)
                             .background(accent.copy(alpha = 0.18f))
-                            .glassPane(CircleShape, GlassTone.CONTROL)
                             .border(1.dp, accent.copy(alpha = 0.35f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -197,8 +194,8 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                     shape = CircleShape,
                     colors =
                         TextFieldDefaults.colors(
-                            focusedContainerColor = CanopyColors.Canvas,
-                            unfocusedContainerColor = CanopyColors.Canvas,
+                            focusedContainerColor = CanopyColors.FrostCard,
+                            unfocusedContainerColor = CanopyColors.FrostCard,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                             focusedTextColor = CanopyColors.Text,
@@ -255,7 +252,6 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                         modifier =
                             Modifier.weight(1f)
                                 .height(44.dp)
-                                .glassPane(CircleShape, GlassTone.CONTROL)
                                 .border(1.dp, CanopyColors.Rule, CircleShape),
                     ) {
                         Text("Cancel", fontWeight = FontWeight.SemiBold, color = CanopyColors.Text)

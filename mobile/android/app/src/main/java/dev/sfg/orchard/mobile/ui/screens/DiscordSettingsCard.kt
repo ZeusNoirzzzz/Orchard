@@ -116,7 +116,7 @@ private fun DiscordToggleRow(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .background(CanopyColors.Canvas, RoundedCornerShape(10.dp)),
+                .background(SettingsStyle.Tile, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

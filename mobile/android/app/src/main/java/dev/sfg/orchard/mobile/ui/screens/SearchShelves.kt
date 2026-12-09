@@ -54,12 +54,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 
-// Desktop SearchView colours: light pill for the active filter, faint glass for cards.
+// Desktop SearchView colours: light pill for the active filter; idle chips and cards are glass.
 private val PillOn = Color(0xFFF1F0EC)
 private val PillOnText = Color(0xFF1A1612)
-private val PillOff = Color(0x14FFFFFF)
-private val CardFill = Color(0x10FFFFFF)
 private val CardBorder = Color(0x14FFFFFF)
 private val CardShape = RoundedCornerShape(16.dp)
 private const val CoverDp = 140
@@ -108,7 +108,7 @@ internal fun ScopeChips(selected: SearchScope, onSelect: (SearchScope) -> Unit) 
                 modifier = Modifier
                     .height(36.dp)
                     .clip(CircleShape)
-                    .background(if (on) PillOn else PillOff)
+                    .then(if (on) Modifier.background(PillOn) else Modifier.glassPane(CircleShape, GlassTone.CONTROL))
                     .clickable { onSelect(scope) }
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -124,8 +124,8 @@ internal fun TopResultCard(item: CatalogItem, onOpen: () -> Unit, onPlay: () -> 
         Modifier
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
+            .glassPane(CardShape, GlassTone.SECONDARY)
             .clip(CardShape)
-            .background(CardFill)
             .border(1.dp, CardBorder, CardShape)
             .clickable(onClick = if (isSong) onPlay else onOpen)
             .padding(14.dp),

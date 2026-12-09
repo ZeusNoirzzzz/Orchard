@@ -101,7 +101,7 @@ internal fun TrackActionsPopup(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = CanopyColors.Surface,
+        containerColor = CanopyColors.Frost,
         dragHandle = { GlassSheetHandle() },
     ) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {

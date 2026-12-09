@@ -69,6 +69,8 @@ import dev.sfg.orchard.mobile.model.BrowseDetail
 import dev.sfg.orchard.mobile.model.LocalBestMixJob
 import dev.sfg.orchard.mobile.model.CatalogKind
 import dev.sfg.orchard.mobile.model.Track
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
@@ -200,7 +202,7 @@ internal fun BestMixButton(isSorting: Boolean, statusText: String, onClick: () -
         onClick = onClick,
         enabled = !isSorting,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.White.copy(alpha = 0.10f),
+            containerColor = Color.Transparent,
             contentColor = Color.White,
             disabledContainerColor = Color.White.copy(alpha = 0.16f),
             disabledContentColor = Color.White,
@@ -210,6 +212,7 @@ internal fun BestMixButton(isSorting: Boolean, statusText: String, onClick: () -
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
             .height(42.dp)
+            .glassPane(RoundedCornerShape(20.dp), GlassTone.CONTROL)
             .border(
                 width = 1.dp,
                 brush = Brush.horizontalGradient(
@@ -306,6 +309,7 @@ internal fun BestMixDownloadPrompt(
             }
         },
         shape = RoundedCornerShape(20.dp),
-        containerColor = CanopyColors.Surface,
+        containerColor = CanopyColors.Frost,
+        modifier = Modifier.border(1.dp, CanopyColors.FrostRim, RoundedCornerShape(20.dp)),
     )
 }

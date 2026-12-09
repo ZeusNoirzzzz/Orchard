@@ -19,6 +19,7 @@
 
 package dev.sfg.orchard.mobile.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,7 +73,12 @@ internal fun VideoQualityButton(state: MusicVideoState, onSelect: (Int) -> Unit,
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = CanopyColors.Surface) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
+        ) {
             QualityItem("Best available", state.maxHeight == 0) { open = false; onSelect(0) }
             // Before the stream resolves there is no list yet; offer the common steps.
             state.heights.ifEmpty { CommonHeights }.distinct().sortedDescending().forEach { height ->

@@ -19,6 +19,7 @@
 
 package dev.sfg.orchard.mobile.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -82,6 +83,21 @@ object CanopyColors {
     /** Glass rims: white hairlines, brighter where the light catches them. */
     val GlassBorder = Color(0xFFFFFFFF).copy(alpha = 0.14f)
     val GlassBorderHighlight = Color(0xFFFFFFFF).copy(alpha = 0.32f)
+
+    /**
+     * Sheets, dialogs and menus open in their own window, where no pane can blur what is behind
+     * them: they take this translucent warm fill under a [FrostRim], and cards inside them a thin
+     * [FrostCard] film.
+     */
+    val Frost = Color(0xE6221D18)
+    val FrostCard = Color(0x0FFFFFFF)
+
+    /** White rim of a frosted window, lit along the top edge like the glass panes. */
+    val FrostRim: Brush = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.36f),
+        0.5f to Color.White.copy(alpha = 0.14f),
+        1f to Color.White.copy(alpha = 0.08f),
+    )
 
     val Warning = Color(0xFFFFC46B)
     val Danger = Color(0xFFFF746D)

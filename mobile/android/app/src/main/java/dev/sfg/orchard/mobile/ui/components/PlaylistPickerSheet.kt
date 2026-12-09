@@ -77,7 +77,7 @@ internal fun PlaylistPickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = CanopyColors.Surface,
+        containerColor = CanopyColors.Frost,
         dragHandle = { GlassSheetHandle() },
     ) {
         Column(

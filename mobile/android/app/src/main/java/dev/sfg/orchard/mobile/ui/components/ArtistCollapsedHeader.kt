@@ -123,14 +123,18 @@ fun ArtistCollapsedHeader(
                     Surface(
                         onClick = { onJump(anchor) },
                         shape = CircleShape,
-                        color = if (selected) CanopyColors.Text else Color.White.copy(alpha = 0.08f),
+                        color = if (selected) CanopyColors.Text else Color.Transparent,
                         contentColor = if (selected) CanopyColors.Chrome else CanopyColors.MutedStrong,
                         modifier = Modifier.height(36.dp),
                     ) {
+                        // Glass on the content: the surface pads itself out to a 48dp touch target.
                         Text(
                             text = anchor.label,
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            modifier = Modifier.padding(horizontal = 14.dp).wrapContentHeight(),
+                            modifier = Modifier
+                                .then(if (selected) Modifier else Modifier.glassPane(CircleShape, GlassTone.CONTROL))
+                                .padding(horizontal = 14.dp)
+                                .wrapContentHeight(),
                         )
                     }
                 }

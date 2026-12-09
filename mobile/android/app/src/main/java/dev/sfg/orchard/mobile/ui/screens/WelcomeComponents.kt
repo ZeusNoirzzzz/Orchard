@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 
@@ -70,9 +71,9 @@ internal fun WelcomeSectionCard(
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
         Surface(
-            color = CanopyColors.Surface,
+            color = Color.Transparent,
             shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glassPane(RoundedCornerShape(18.dp)),
         ) {
             Column {
                 content()

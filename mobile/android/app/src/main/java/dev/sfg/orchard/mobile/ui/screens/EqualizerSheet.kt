@@ -2,6 +2,7 @@ package dev.sfg.orchard.mobile.ui.screens
 
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +57,7 @@ internal fun EqualizerRow(settings: OrchardSettings, onSettings: (OrchardSetting
     if (showSheet) {
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
-            containerColor = CanopyColors.Surface,
+            containerColor = CanopyColors.Frost,
             dragHandle = { GlassSheetHandle() },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ) {
@@ -106,7 +107,9 @@ private fun EqualizerContent(config: EqualizerConfig, onConfigChange: (Equalizer
             )
             ExposedDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { expanded = false }
+                onDismissRequest = { expanded = false },
+                containerColor = CanopyColors.Frost,
+                border = BorderStroke(1.dp, CanopyColors.FrostRim),
             ) {
                 EQ_PRESETS.forEach { preset ->
                     DropdownMenuItem(

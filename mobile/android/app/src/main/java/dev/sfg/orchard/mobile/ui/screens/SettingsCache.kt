@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -231,8 +232,9 @@ internal fun ClearCacheRow(
                     Text("Cancel", color = CanopyColors.Muted)
                 }
             },
-            containerColor = CanopyColors.Surface,
+            containerColor = CanopyColors.Frost,
             shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.border(1.dp, CanopyColors.FrostRim, RoundedCornerShape(16.dp)),
         )
     }
 }

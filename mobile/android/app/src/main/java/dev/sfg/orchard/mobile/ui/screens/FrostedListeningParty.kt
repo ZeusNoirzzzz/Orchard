@@ -182,8 +182,8 @@ private fun FrostedInactiveParty(
         shape = CircleShape,
         colors =
             TextFieldDefaults.colors(
-                focusedContainerColor = CanopyColors.Canvas,
-                unfocusedContainerColor = CanopyColors.Canvas,
+                focusedContainerColor = CanopyColors.FrostCard,
+                unfocusedContainerColor = CanopyColors.FrostCard,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
                 focusedTextColor = CanopyColors.Text,

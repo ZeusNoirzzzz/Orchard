@@ -20,12 +20,14 @@
 package dev.sfg.orchard.mobile.ui.screens
 
 import android.net.Uri
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +44,7 @@ import dev.sfg.orchard.mobile.local.LocalLibraryRepository
 import dev.sfg.orchard.mobile.ui.components.rememberCoverPicker
 import dev.sfg.orchard.mobile.ui.components.rememberFolderPicker
 import dev.sfg.orchard.mobile.ui.components.rememberSongPicker
+import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /** What a playlist kept on this phone can do beyond what an online one can. */
 class LocalPlaylistEdit(
@@ -123,6 +126,8 @@ internal fun PlaylistEditBar(
                 TextButton(enabled = name.isNotBlank(), onClick = { local.onRename(name); renaming = false }) { Text("Rename") }
             },
             dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+            containerColor = CanopyColors.Frost,
+            modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
         )
     }
     if (local != null && confirmingDelete) {
@@ -132,6 +137,8 @@ internal fun PlaylistEditBar(
             text = { Text("Your songs stay on your phone. Only the playlist goes away.") },
             confirmButton = { TextButton(onClick = { confirmingDelete = false; local.onDelete() }) { Text("Delete") } },
             dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") } },
+            containerColor = CanopyColors.Frost,
+            modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
         )
     }
 }

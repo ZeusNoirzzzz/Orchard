@@ -83,6 +83,8 @@ import dev.sfg.orchard.mobile.model.LocalQobuzLinked
 import dev.sfg.orchard.mobile.model.audioQualityOptions
 import dev.sfg.orchard.mobile.model.visibleAudioQuality
 import dev.sfg.orchard.mobile.model.OrchardSettings
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
@@ -332,7 +334,7 @@ internal fun WelcomeCrossfadeSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(CanopyColors.Canvas, RoundedCornerShape(12.dp))
+                        .glassPane(RoundedCornerShape(12.dp), GlassTone.CONTROL)
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -402,7 +404,7 @@ internal fun WelcomeQualityAndStorageSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(CanopyColors.Canvas, CircleShape)
+                    .glassPane(CircleShape, GlassTone.CONTROL)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {

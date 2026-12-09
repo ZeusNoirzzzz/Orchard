@@ -70,6 +70,8 @@ import dev.sfg.orchard.mobile.auth.AuthState
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.model.LocalQobuzLinked
 import dev.sfg.orchard.mobile.model.visibleAudioQuality
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /** Live values the category rows summarise. Built once by the screen so the hub stays dumb. */
@@ -194,7 +196,7 @@ private fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .background(SettingsStyle.Panel, shape)
+                    .glassPane(shape, GlassTone.CONTROL)
                     .border(1.dp, SettingsStyle.PanelBorder, shape)
                     .padding(start = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,

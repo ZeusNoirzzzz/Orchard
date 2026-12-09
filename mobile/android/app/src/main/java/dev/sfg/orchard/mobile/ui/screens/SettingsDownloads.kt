@@ -22,6 +22,7 @@ package dev.sfg.orchard.mobile.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -113,8 +114,9 @@ internal fun DeleteDownloadsRow(downloadedBytes: Long, onDelete: () -> Unit) {
                     Text("Cancel", color = CanopyColors.Muted)
                 }
             },
-            containerColor = CanopyColors.Surface,
+            containerColor = CanopyColors.Frost,
             shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.border(1.dp, CanopyColors.FrostRim, RoundedCornerShape(16.dp)),
         )
     }
 }

@@ -63,6 +63,8 @@ import dev.sfg.orchard.mobile.model.BrowseDetail
 import dev.sfg.orchard.mobile.model.CatalogKind
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.model.CatalogItem
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.components.ArtistSectionBottomSheet
 import dev.sfg.orchard.mobile.ui.components.ArtistSelectionDialog
@@ -218,13 +220,16 @@ internal fun CollectionDetailContent(
                         Surface(
                             onClick = { searchQuery = "" },
                             shape = RoundedCornerShape(12.dp),
-                            color = Color.White.copy(alpha = 0.12f),
+                            color = Color.Transparent,
                         ) {
+                            // Glass on the content: the surface pads itself out to a 48dp touch target.
                             Text(
                                 text = "Clear",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier
+                                    .glassPane(RoundedCornerShape(12.dp), GlassTone.CONTROL)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
                             )
                         }
                     }

@@ -19,6 +19,8 @@
 
 package dev.sfg.orchard.mobile.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +56,7 @@ import dev.sfg.orchard.mobile.model.LyricTranslationQuality
 import dev.sfg.orchard.mobile.model.LyricTranslationProvider
 import dev.sfg.orchard.mobile.model.LyricTranslationLanguage
 import dev.sfg.orchard.mobile.model.OrchardSettings
+import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.delay
 
 /** Lyric translation source, API credentials, and the models already on this phone. */
@@ -100,7 +104,12 @@ internal fun LyricTranslationSection(
                 val label = if (!settings.translateLyrics) "Off" else
                     (if (provider == LyricTranslationProvider.LOCAL) LyricTranslationLanguage.ENGLISH else settings.lyricTranslationLanguage).label
                 SettingsPill("$label ▾", onClick = { languageMenu = true })
-                DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
+                DropdownMenu(
+                    expanded = languageMenu,
+                    onDismissRequest = { languageMenu = false },
+                    containerColor = CanopyColors.Frost,
+                    border = BorderStroke(1.dp, CanopyColors.FrostRim),
+                ) {
                     DropdownMenuItem(text = { Text("Off") }, onClick = {
                         onSettings(settings.copy(translateLyrics = false))
                         languageMenu = false
@@ -228,5 +237,7 @@ internal fun LyricTranslationSection(
             }
         },
         confirmButton = { TextButton(onClick = { sourceDialog = false }) { Text("Close") } },
+        containerColor = CanopyColors.Frost,
+        modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
     )
 }

@@ -372,9 +372,11 @@ fun FeaturedReleaseCard(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        color = Color.Black.copy(alpha = 0.2f),
+        color = Color.Transparent,
         interactionSource = source,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).riseIn().pressScale(source, 0.96f),
+        // Glass outside the lift, so it crops its backdrop where it rests.
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            .glassPane(RoundedCornerShape(16.dp)).riseIn().pressScale(source, 0.96f),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             ArtworkTile(item.artworkUrl, item.title, Modifier.size(80.dp), radius = 8)

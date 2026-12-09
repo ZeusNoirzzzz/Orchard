@@ -19,6 +19,7 @@
 
 package dev.sfg.orchard.mobile.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
+import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 internal enum class LibrarySort(val label: String) {
     ADDED("Recently added"),
@@ -117,7 +119,12 @@ private fun SortButton(sort: LibrarySort, onSort: (LibrarySort) -> Unit) {
             Icon(Icons.AutoMirrored.Rounded.Sort, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
             Text(sort.label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = CanopyColors.Frost,
+            border = BorderStroke(1.dp, CanopyColors.FrostRim),
+        ) {
             LibrarySort.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label) },
@@ -131,8 +138,9 @@ private fun SortButton(sort: LibrarySort, onSort: (LibrarySort) -> Unit) {
 
 @Composable
 private fun ViewToggle(grid: Boolean, onGrid: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
     Row(
-        Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(2.dp),
+        Modifier.glassPane(shape, GlassTone.CONTROL).clip(shape).padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         ToggleSegment(Icons.Rounded.GridView, "Grid view", grid) { onGrid(true) }
