@@ -80,6 +80,14 @@ class ProviderModelsTest {
         assertNull(JSONObject("""{"id":null,"browseId":null,"title":"Nothing"}""").providerItem())
     }
 
+    @Test fun `mood buttons become categories with their stripe colour`() {
+        val mood = JSONObject("""{"id":null,"browseId":"FEmusic_moods_and_genres_category","type":"category",
+            "browsePayload":{"browseId":"FEmusic_moods_and_genres_category","params":"chill"},
+            "title":"Chill","color":4282664004}""").providerItem() as CatalogItem.Category
+        assertEquals("FEmusic_moods_and_genres_category:chill", mood.stableId)
+        assertEquals(4282664004L, mood.stripeColor)
+    }
+
     @Test fun `library playlist tiles keep the provider track count`() {
         fun tile(subtitle: String, itemCount: String) = JSONObject("""{"browseId":"VLPLx","type":"playlist","title":"T",
             "subtitle":"$subtitle","itemCount":"$itemCount"}""").providerItem() as CatalogItem.Collection

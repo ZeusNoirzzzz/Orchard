@@ -62,6 +62,7 @@ fun HomeScreen(data: HomeData) {
     val offline = data.offline
     val spotlight = data.spotlight
     val downloadedTracks = data.downloadedTracks
+    val charts = rememberHomeCharts(data)
 
     // Card style shared by several rails.
     val collectionCard: @Composable (CatalogItem) -> Unit = { item ->
@@ -241,6 +242,8 @@ fun HomeScreen(data: HomeData) {
                     }
                 }
             }
+
+            if (!offline) homeCharts(charts, data)
 
             item {
                 Box(

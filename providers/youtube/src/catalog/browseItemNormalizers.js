@@ -207,9 +207,26 @@ export function createBrowseItemNormalizers({
     };
   }
 
+  // Mood and genre buttons: a title and stripe colour over the category page they open.
+  function normalizeRawNavigationButton(item) {
+    const renderer = item.musicNavigationButtonRenderer;
+    const browsePayload = renderer?.clickCommand?.browseEndpoint;
+    if (!browsePayload?.browseId) return null;
+    const color = renderer.solid?.leftStripeColor;
+    return {
+      id: null,
+      browseId: browsePayload.browseId,
+      browsePayload: { ...browsePayload },
+      type: 'category',
+      title: asText(renderer.buttonText) || 'Untitled',
+      color: Number.isFinite(color) ? color : null
+    };
+  }
+
   function normalizeRawBrowseItem(item, index = 0) {
     if (item?.musicResponsiveListItemRenderer) return normalizeRawResponsiveListItem(item, index);
     if (item?.musicTwoRowItemRenderer) return normalizeRawTwoRowItem(item, index);
+    if (item?.musicNavigationButtonRenderer) return normalizeRawNavigationButton(item);
     return null;
   }
 

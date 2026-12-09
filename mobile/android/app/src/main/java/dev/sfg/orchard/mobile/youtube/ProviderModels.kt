@@ -132,7 +132,8 @@ fun JSONObject.providerItem(): CatalogItem? {
         type == "playlist" || browseId.startsWith("VL") || browseId.startsWith("RD") ->
             CatalogItem.Collection(Playlist(browseId, title, credit.ifEmpty { "YouTube Music" }, art,
                 explicit = optBoolean("explicit"), trackCount = itemCountOf(text("itemCount"))))
-        else -> CatalogItem.Category(browseId, title, params = params)
+        // Mood and genre buttons carry an ARGB stripe colour; 0 means none was sent.
+        else -> CatalogItem.Category(browseId, title, stripeColor = optLong("color").takeIf { it != 0L }, params = params)
     }
 }
 

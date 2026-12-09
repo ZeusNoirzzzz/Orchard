@@ -22,7 +22,7 @@ import test from 'node:test';
 import { createBrowseItemNormalizers } from '../src/catalog/browseItemNormalizers.js';
 import { asText, bestThumbnail, findDurationText, hasExplicitBadge, textParts } from '../src/catalog/musicText.js';
 
-const { normalizeRawTwoRowItem, normalizeRawResponsiveListItem } = createBrowseItemNormalizers({
+const { normalizeRawBrowseItem, normalizeRawTwoRowItem, normalizeRawResponsiveListItem } = createBrowseItemNormalizers({
   asText, bestThumbnail, findDurationText, hasExplicitBadge, textParts
 });
 
@@ -125,4 +125,21 @@ test('song rows keep an artist credit that has no channel link', () => {
 
   const uncredited = normalizeRawResponsiveListItem(songRow([album, { text: ' • ' }, { text: '4:25' }]));
   assert.equal(uncredited.artist, '');
+});
+
+test('mood and genre buttons become categories with their stripe colour', () => {
+  const button = (clickCommand, solid) => ({ musicNavigationButtonRenderer: {
+    buttonText: { runs: [{ text: 'Chill' }] }, solid, clickCommand
+  } });
+  const chill = normalizeRawBrowseItem(button(
+    { browseEndpoint: { browseId: 'FEmusic_moods_and_genres_category', params: 'chill-params' } },
+    { leftStripeColor: 4282664004 }
+  ));
+  assert.equal(chill.type, 'category');
+  assert.equal(chill.title, 'Chill');
+  assert.equal(chill.browseId, 'FEmusic_moods_and_genres_category');
+  assert.equal(chill.browsePayload.params, 'chill-params');
+  assert.equal(chill.color, 4282664004);
+  assert.equal(normalizeRawBrowseItem(button({ browseEndpoint: { browseId: 'x' } }, null)).color, null);
+  assert.equal(normalizeRawBrowseItem(button({}, null)), null);
 });

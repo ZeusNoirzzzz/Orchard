@@ -35,6 +35,8 @@ import dev.sfg.orchard.mobile.model.LoadState
 import dev.sfg.orchard.mobile.ui.components.HomeSectionShimmer
 import dev.sfg.orchard.mobile.ui.screens.HomeData
 import dev.sfg.orchard.mobile.ui.screens.HomeSectionSheet
+import dev.sfg.orchard.mobile.ui.screens.homeCharts
+import dev.sfg.orchard.mobile.ui.screens.rememberHomeCharts
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyColumn as LazyColumn
 
 internal fun catalogItemSubtitle(item: CatalogItem): String =
@@ -71,6 +73,7 @@ fun FoldableHomeScreen(data: HomeData) {
     val offline = data.offline
     val openCatalogItem: (CatalogItem) -> Unit = data::open
     val picks = remember(data.sections, data.playlists) { topPicks(data) }
+    val charts = rememberHomeCharts(data)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val available = maxWidth
@@ -169,6 +172,8 @@ fun FoldableHomeScreen(data: HomeData) {
                     }
                 }
             }
+
+            if (!offline) homeCharts(charts, data)
         }
     }
 }
