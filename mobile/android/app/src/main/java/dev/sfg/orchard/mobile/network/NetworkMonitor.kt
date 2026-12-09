@@ -46,6 +46,13 @@ class NetworkMonitor(context: Context) {
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
+    /** Whether Android has confirmed the default network reaches the internet; false behind a captive portal. */
+    fun checkIsValidated(): Boolean {
+        val cm = connectivityManager ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
     private val _isMetered = MutableStateFlow(connectivityManager?.isActiveNetworkMetered == true)
 
     /** True while the default network is cellular or otherwise metered. */

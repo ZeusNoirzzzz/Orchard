@@ -173,11 +173,12 @@ internal fun LazyListScope.tracks(
 internal fun LazyListScope.downloadsList(
     downloads: List<DownloadItem>,
     totalBytesUsed: Long,
-    onPlay: (Track) -> Unit,
     onPlayAll: (tracks: List<Track>, shuffle: Boolean) -> Unit,
+    onPlayFrom: (tracks: List<Track>, index: Int) -> Unit,
     onRemoveDownload: (String) -> Unit,
 ) {
     val completed = downloads.filter { it.status == DownloadStatus.COMPLETED }
+    val tracks = completed.map { it.track }
     val active = downloads.filter { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED }
     val failed = downloads.filter { it.status == DownloadStatus.FAILED }
 
@@ -190,7 +191,6 @@ internal fun LazyListScope.downloadsList(
     }
 
     if (completed.isNotEmpty()) {
-        val tracks = completed.map { it.track }
         item(key = "downloads:play") { LibraryPlayButtons({ onPlayAll(tracks, false) }, { onPlayAll(tracks, true) }) }
     }
 
@@ -205,11 +205,12 @@ internal fun LazyListScope.downloadsList(
         item(key = "downloads:completed") {
             LibraryLabel("Downloaded (${completed.size}) · ${formatStorageSize(totalBytesUsed)} used")
         }
-        items(completed, key = { "completed_${it.track.id}" }) { item ->
+        itemsIndexed(completed, key = { _, item -> "completed_${item.track.id}" }) { index, item ->
             DownloadedTrackRow(
                 modifier = Modifier.animateItem(),
                 item = item,
-                onPlay = { onPlay(item.track) },
+                // The downloads below follow it in the player's own queue, which needs no network or screen.
+                onPlay = { onPlayFrom(tracks, index) },
                 onDelete = { onRemoveDownload(item.track.id) },
             )
         }

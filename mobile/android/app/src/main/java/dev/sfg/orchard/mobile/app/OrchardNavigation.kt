@@ -170,6 +170,7 @@ internal fun OrchardNavigation(
                     if (shuffle) viewModel.shuffleAll(tracks, libraryFilter.sourceTitle())
                     else viewModel.playAll(tracks, contextTitle = libraryFilter.sourceTitle())
                 },
+                onPlayFrom = { tracks, index -> viewModel.playAll(tracks, startIndex = index, contextTitle = libraryFilter.sourceTitle()) },
                 onPlayNext = if (canControlQueue) viewModel::playNext else null,
                 onAddToQueue = if (canControlQueue) viewModel::addToQueue else null,
                 onOpenDetail = { id -> viewModel.openDetail(id); nav.navigate(Routes.detail(id)) },

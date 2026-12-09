@@ -181,15 +181,18 @@ internal class AutoplayController(
      */
     private fun appendDownloads() {
         val snapshot = playback.value
+        val queued = (snapshot.queue + listOfNotNull(snapshot.currentTrack)).mapTo(HashSet(), Track::id)
         val onDisk = graph.downloads.downloadedTrackIds.value
-        val downloads = graph.downloads.downloads.value.values
-            .filter { it.track.id in onDisk }
+        // Ids only, on the main thread: appendUpcoming already drops other cuts of queued songs.
+        val additions = graph.downloads.downloads.value.values
             .map { it.track }
+            .filter { it.id in onDisk && it.id !in queued }
             .shuffled()
-        val additions = AutoplayRecommendations
-            .select(snapshot.queue + listOfNotNull(snapshot.currentTrack), downloads, QUEUE_LIMIT)
+            .take(QUEUE_LIMIT)
             .map { it.copy(autoplayGenerated = true) }
-        if (additions.isNotEmpty()) local.appendUpcoming(additions, TOTAL_LIMIT)
+        if (additions.isEmpty()) return
+        mutableError.value = ""
+        local.appendUpcoming(additions, TOTAL_LIMIT)
     }
 
     private companion object {

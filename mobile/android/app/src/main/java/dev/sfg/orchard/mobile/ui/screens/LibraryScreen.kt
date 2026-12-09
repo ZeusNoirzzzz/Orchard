@@ -67,6 +67,7 @@ fun LibraryScreen(
     totalBytesUsed: Long = 0L,
     onPlay: (Track) -> Unit,
     onPlayAll: (tracks: List<Track>, shuffle: Boolean) -> Unit,
+    onPlayFrom: (tracks: List<Track>, index: Int) -> Unit,
     onPlayNext: ((Track) -> Unit)?,
     onAddToQueue: ((Track) -> Unit)?,
     onOpenDetail: (String) -> Unit,
@@ -225,8 +226,8 @@ fun LibraryScreen(
                 downloadsList(
                     downloads = filtered,
                     totalBytesUsed = totalBytesUsed,
-                    onPlay = onPlay,
                     onPlayAll = onPlayAll,
+                    onPlayFrom = onPlayFrom,
                     onRemoveDownload = { id -> onRemoveDownloadTrack?.invoke(id) },
                 )
             }

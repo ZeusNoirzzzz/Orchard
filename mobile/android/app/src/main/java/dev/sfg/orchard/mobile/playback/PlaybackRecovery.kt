@@ -20,9 +20,12 @@
 package dev.sfg.orchard.mobile.playback
 
 import android.util.Log
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import dev.sfg.orchard.mobile.OrchardGraph
 import dev.sfg.orchard.mobile.catalog.isAppleMusicId
 
 /** Answers a failed load on the session player: refresh the stream, fall back, or give up. */
@@ -30,16 +33,15 @@ import dev.sfg.orchard.mobile.catalog.isAppleMusicId
 internal class PlaybackRecovery(
     private val resolver: YouTubeStreamResolver,
     private val streams: PlayerStreams,
-    private val postWarning: (String) -> Unit,
-    private val evictCached: (android.net.Uri) -> Unit,
-    private val online: () -> Boolean,
+    private val graph: OrchardGraph,
+    private val cache: StreamCache,
 ) {
     /** Stream refreshes already spent per media id, cleared when the queue moves on. */
     private val retried = mutableMapOf<String, Int>()
 
     /**
-     * Songs skipped in a row because they could not load offline, capped so a dead queue stops, and
-     * the song the last skip moved to: a failure anywhere else starts a new run.
+     * Songs skipped in a row for want of a connection, capped so a queue of songs that all fail
+     * stops, and the song the last skip moved to: a failure anywhere else starts a new run.
      */
     private var skippedOffline = 0
     private var skippedTo = ""
@@ -63,13 +65,13 @@ internal class PlaybackRecovery(
             streams.forget(failedUri.toString())
             Log.w(TAG, "Video playback failed; continuing with album audio", error)
             replace(player, MediaItemMapper.asAudio(failedItem), position, play = player.playWhenReady)
-            postWarning("Video unavailable. Continuing with audio.")
+            graph.postWarning("Video unavailable. Continuing with audio.")
             return
         }
         if (streams.selectedAppleAtmos(failedUri)) {
             Log.w(TAG, "Atmos playback failed; continuing in stereo", error)
             replace(player, MediaItemMapper.asAppleStereoFallback(failedItem), player.currentPosition.coerceAtLeast(0), player.playWhenReady)
-            postWarning("Atmos unavailable. Continuing in stereo.")
+            graph.postWarning("Atmos unavailable. Continuing in stereo.")
             return
         }
         // Unparseable bytes usually come from the disk cache, which a cache hit serves without
@@ -77,7 +79,7 @@ internal class PlaybackRecovery(
         if (error.errorCode in UNREADABLE_MEDIA) {
             streams.forget(failedUri.toString())
             resolver.resetForRetry(sourceId)
-            evictCached(failedUri)
+            cache.evict(failedUri)
             val attempts = retried.getOrDefault(mediaId, 0)
             if (attempts >= 1) {
                 Log.e(TAG, "Media still unreadable after refetching it", error)
@@ -107,12 +109,16 @@ internal class PlaybackRecovery(
         // Resolution failed outright. Retrying on its own only extends the spinner; an
         // explicit Play tap makes a fresh attempt.
         if (resolvedStream == null) {
-            // Offline, a song that was never downloaded cannot load; move on to one that can.
+            // Without a working connection only songs on the phone load: carry on with the next one,
+            // or stop here so the queue keeps its place. A phone can report a network that carries
+            // nothing, so the error counts too.
             if (mediaId != skippedTo) skippedOffline = 0
-            if (!online() && skippedOffline < player.mediaItemCount && player.hasNextMediaItem()) {
+            val unreachable = !graph.networkMonitor.checkIsValidated() || isConnectionFailure(error)
+            val next = if (unreachable) nextOnPhone(player) else C.INDEX_UNSET
+            if (next != C.INDEX_UNSET && skippedOffline < player.mediaItemCount) {
                 skippedOffline++
-                Log.w(TAG, "Offline and not downloaded; skipping to the next song", error)
-                player.seekToNextMediaItem()
+                Log.w(TAG, "No connection; skipping to the next song on the phone", error)
+                player.seekTo(next, 0)
                 skippedTo = player.currentMediaItem?.mediaId.orEmpty()
                 player.prepare()
                 player.play()
@@ -153,6 +159,35 @@ internal class PlaybackRecovery(
             UNRECOVERABLE.any { message.contains(it, ignoreCase = true) }
         }
 
+    /** The next queue entry, in playback order, that plays without a connection, or [C.INDEX_UNSET]. */
+    private fun nextOnPhone(player: Player): Int {
+        val timeline = player.currentTimeline
+        val repeat = if (player.repeatMode == Player.REPEAT_MODE_ALL) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+        val start = player.currentMediaItemIndex
+        var index = start
+        while (true) {
+            index = timeline.getNextWindowIndex(index, repeat, player.shuffleModeEnabled)
+            if (index == C.INDEX_UNSET || index == start) return C.INDEX_UNSET
+            if (onPhone(player.getMediaItemAt(index))) return index
+        }
+    }
+
+    private fun onPhone(item: MediaItem): Boolean {
+        val uri = item.localConfiguration?.uri ?: return false
+        return uri.scheme == "file" || uri.scheme == "content" ||
+            graph.downloads.isDownloaded(item.mediaId) || cache.isFullyCached(uri)
+    }
+
+    /** The connection itself failed: no DNS, no route, or no answer in time. */
+    private fun isConnectionFailure(error: Throwable): Boolean =
+        generateSequence(error) { it.cause }.any { cause ->
+            val message = cause.message.orEmpty()
+            cause is java.net.UnknownHostException || cause is java.net.SocketException ||
+                cause is java.io.InterruptedIOException || cause is kotlinx.coroutines.TimeoutCancellationException ||
+                // The YouTube provider passes OkHttp's failure on as text alone.
+                CONNECTION_FAILURES.any { message.contains(it, ignoreCase = true) }
+        }
+
     private companion object {
         const val TAG = "OrchardPlayback"
 
@@ -175,6 +210,14 @@ internal class PlaybackRecovery(
             "private",
             "not available in your country",
             "removed",
+        )
+
+        val CONNECTION_FAILURES = listOf(
+            "unable to resolve host",
+            "failed to connect",
+            "timeout",
+            "timed out",
+            "connection reset",
         )
     }
 }
