@@ -26,7 +26,6 @@
 
 package dev.sfg.orchard.mobile.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,13 +52,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.BrowseDetail
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /** A section the collapsed artist header can jump to. */
@@ -83,7 +84,7 @@ fun ArtistCollapsedHeader(
     Column(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(palette.deep.copy(alpha = 0.96f), CanopyColors.Canvas.copy(alpha = 0.96f))))
+            .glassPane(RectangleShape, GlassTone.OVERLAY)
             .statusBarsPadding(),
     ) {
         Row(

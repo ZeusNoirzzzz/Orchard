@@ -19,7 +19,6 @@
 
 package dev.sfg.orchard.mobile.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -61,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.LibraryFilter
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 
 /** Text and icons drawn on a [SettingsStyle.Sage] or [SettingsStyle.SageSoft] fill. */
@@ -191,8 +191,8 @@ internal fun LibraryEmpty(
     onAction: () -> Unit = {},
 ) {
     Column(
-        Modifier.padding(horizontal = LibraryGutter).padding(top = 16.dp).fillMaxWidth().clip(SettingsStyle.PanelShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant, SettingsStyle.PanelShape)
+        Modifier.padding(horizontal = LibraryGutter).padding(top = 16.dp).fillMaxWidth()
+            .glassPane(SettingsStyle.PanelShape).clip(SettingsStyle.PanelShape)
             .padding(horizontal = 24.dp, vertical = 32.dp)
             .riseIn(),
         horizontalAlignment = Alignment.CenterHorizontally,

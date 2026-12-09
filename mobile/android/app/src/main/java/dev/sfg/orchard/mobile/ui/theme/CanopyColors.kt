@@ -64,6 +64,9 @@ object CanopyColors {
 
     /** Overlays and backdrop colors. */
     val Overlay = Color(0x40000000)
+
+    /** Warm black veil over the backdrop behind page content: ribbons show, text stays legible. */
+    val Veil = Color(0x6614110E)
     val PlayerBackdrop = Color(0xFF120F0C)
 
     /**

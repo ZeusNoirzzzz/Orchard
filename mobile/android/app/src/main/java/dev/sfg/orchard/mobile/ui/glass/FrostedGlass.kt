@@ -42,8 +42,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireGraphicsContext
@@ -95,7 +97,7 @@ private class GlassPaneNode(
     private var tone: GlassTone,
     private var style: GlassStyle,
     private var scene: GlassScene?,
-) : Modifier.Node(), DrawModifierNode {
+) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
 
     /** So that two panes of the same size do not land on pixel-identical grain. */
     private val seed = SEEDS[System.identityHashCode(this).mod(SEEDS.size)]
@@ -117,6 +119,18 @@ private class GlassPaneNode(
 
     /** Top-left, top-right, bottom-right, bottom-left, in pixels. */
     private val corners = FloatArray(4)
+
+    private var lastPosition = Offset.Unspecified
+
+    // The backdrop crop is taken at draw time, and scrolling or sliding moves a pane without
+    // redrawing it.
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val position = coordinates.positionInWindow()
+        if (position != lastPosition) {
+            lastPosition = position
+            invalidateDraw()
+        }
+    }
 
     fun update(shape: Shape, tone: GlassTone, style: GlassStyle, scene: GlassScene?) {
         if (this.tone != tone) {
@@ -249,6 +263,7 @@ private class GlassPaneNode(
         outlineSize = Size.Unspecified
         outlineDirection = null
         clip = null
+        lastPosition = Offset.Unspecified
     }
 }
 

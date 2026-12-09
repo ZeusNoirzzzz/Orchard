@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -168,6 +169,13 @@ fun rememberGlassScene(
  */
 fun Modifier.glassWashSource(scene: GlassScene?): Modifier =
     if (scene == null) this else this.recordInto(scene, wash = true)
+
+/** Paints the recorded backdrop, for full-screen overlays drawn above the scene. */
+@Composable
+fun Modifier.glassBackdrop(): Modifier {
+    val scene = LocalGlassScene.current ?: return this
+    return drawBehind { if (scene.isRecorded(chrome = false)) drawLayer(scene.wash) }
+}
 
 /** Records the backdrop and the screen together, for the chrome that floats over both. */
 fun Modifier.glassSceneSource(scene: GlassScene?): Modifier =

@@ -343,8 +343,9 @@ fun MessagePanel(title: String, message: String, actionLabel: String? = null, on
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .riseIn()
+            // Glass outside the lift, so it crops its backdrop where it rests.
             .glassPane(shape)
+            .riseIn()
     ) {
         Column(Modifier.padding(20.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = CanopyColors.Text)

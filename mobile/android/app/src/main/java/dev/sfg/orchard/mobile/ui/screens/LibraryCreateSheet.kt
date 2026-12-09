@@ -36,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.CreateNewFolder
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,7 @@ import dev.sfg.orchard.mobile.ui.components.NewPlaylistSheet
 import dev.sfg.orchard.mobile.ui.components.rememberFolderPicker
 import dev.sfg.orchard.mobile.ui.components.rememberSongPicker
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
 
 private enum class CreateStep { NONE, MENU, PLAYLIST }
 
@@ -96,7 +96,7 @@ internal fun LibraryCreateSheet(
             onDismissRequest = onDismiss,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = CanopyColors.Surface,
-            dragHandle = { BottomSheetDefaults.DragHandle(color = CanopyColors.Muted.copy(alpha = 0.4f)) },
+            dragHandle = { GlassSheetHandle() },
         ) {
             Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 28.dp)) {
                 Text(

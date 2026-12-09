@@ -55,9 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -163,18 +161,11 @@ internal fun CollectionDetailContent(
         }
     }
 
+    // The hero art fades into the same veil the list sits on, over the app's backdrop.
     Box(
         Modifier
             .fillMaxSize()
-            .background(
-                // Phones continue the hero band, so the list sits on one flat tint.
-                if (wide) Brush.verticalGradient(
-                    0f to palette.top.copy(alpha = 0.70f),
-                    0.25f to palette.bottom.copy(alpha = 0.45f),
-                    0.55f to palette.deep,
-                    1f to palette.deep,
-                ) else SolidColor(palette.edge),
-            ),
+            .background(CanopyColors.Veil),
     ) {
         val hero: @Composable () -> Unit = {
             CollectionHero(

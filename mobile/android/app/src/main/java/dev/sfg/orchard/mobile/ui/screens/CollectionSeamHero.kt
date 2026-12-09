@@ -64,10 +64,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import dev.sfg.orchard.mobile.ui.components.AnimatedArtworkVideo
-import dev.sfg.orchard.mobile.ui.components.ArtworkPalette
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.motion.riseIn
+import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /** Hero art for a collection page: a square motion loop over the still cover. */
 data class HeroArt(val animatedUrl: String = "")
@@ -75,9 +75,9 @@ data class HeroArt(val animatedUrl: String = "")
 /** Band fill and the text colours drawn on it. */
 internal data class SeamColors(val band: Color, val text: Color, val secondaryText: Color)
 
-/** The band is the page's own tint, taken from the art's bottom edge, so band and list read as one surface. */
-internal fun seamColors(palette: ArtworkPalette): SeamColors =
-    SeamColors(palette.edge, Color.White, Color.White.copy(alpha = 0.72f))
+/** The band is the page veil over the warm black backdrop, so text is checked against warm black. */
+internal fun seamColors(): SeamColors =
+    SeamColors(CanopyColors.Chrome, Color.White, Color.White.copy(alpha = 0.72f))
 
 /** [preferred] when it holds 3:1 against [background], else [fallback]. */
 internal fun legibleOn(background: Color, preferred: Color, fallback: Color): Color {

@@ -74,6 +74,7 @@ import dev.sfg.orchard.mobile.ui.scroll.OrchardScrollPhysics
 import dev.sfg.orchard.mobile.model.artworkQuality
 import dev.sfg.orchard.mobile.ui.components.LocalAnimatedArtworkQuality
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import kotlinx.coroutines.delay
 
 @Composable
 fun OrchardApp(viewModel: OrchardViewModel) {
@@ -173,6 +174,11 @@ fun OrchardApp(viewModel: OrchardViewModel) {
     )
     val glass = rememberGlassStyle(glassTint)
     val glassScene = rememberGlassScene()
+    // Screen transitions scale panes in a layer, which moves them without a redraw.
+    LaunchedEffect(route, searchOpen) {
+        delay(600)
+        glassScene.refresh()
+    }
     val effectiveAccent = glassTint.value
     val localLibraryUi = dev.sfg.orchard.mobile.ui.components.rememberLocalLibraryUi(viewModel.localLibrary)
     // Bug reports float above navigation so a capture can wander off and come back.

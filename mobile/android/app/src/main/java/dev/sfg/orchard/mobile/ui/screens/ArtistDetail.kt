@@ -54,17 +54,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.BrowseDetail
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.model.CatalogSection
 import dev.sfg.orchard.mobile.model.Track
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.components.ArtistAnchor
 import dev.sfg.orchard.mobile.ui.components.ArtistCollapsedHeader
 import dev.sfg.orchard.mobile.ui.components.ArtistHero
-import dev.sfg.orchard.mobile.ui.components.ArtworkPalette
 import dev.sfg.orchard.mobile.ui.components.HeroAbout
 import dev.sfg.orchard.mobile.ui.components.hasRichDescription
 import dev.sfg.orchard.mobile.ui.components.ArtistSectionBottomSheet
@@ -194,14 +193,7 @@ internal fun ArtistDetailContent(
     Box(
         Modifier
             .fillMaxSize()
-            .background(
-                // Portrait tint holds through the hero, then eases into the app chrome.
-                Brush.verticalGradient(
-                    0f to palette.top.copy(alpha = 0.6f),
-                    0.4f to palette.deep,
-                    1f to CanopyColors.Chrome,
-                ),
-            ),
+            .background(CanopyColors.Veil),
     ) {
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 128.dp)) {
             items(rows, key = { it.key }) { row ->
@@ -237,7 +229,7 @@ internal fun ArtistDetailContent(
                         compact = true,
                     )
                     is ArtistRow.Rail -> CatalogRail(row.items, row.title, onPlayTrack, onOpen)
-                    ArtistRow.About -> ArtistAboutCard(detail, palette, onOpen)
+                    ArtistRow.About -> ArtistAboutCard(detail, onOpen)
                 }
             }
         }
@@ -266,9 +258,10 @@ internal fun ArtistDetailContent(
     }
 }
 
-/** The bio in a tinted card, four lines until it is opened. */
+/** The bio in a glass card, four lines until it is opened. */
 @Composable
-private fun ArtistAboutCard(detail: BrowseDetail, palette: ArtworkPalette, onOpen: (String) -> Unit) {
+private fun ArtistAboutCard(detail: BrowseDetail, onOpen: (String) -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
     HeroAbout(
         title = "About",
         text = detail.description,
@@ -277,8 +270,8 @@ private fun ArtistAboutCard(detail: BrowseDetail, palette: ArtworkPalette, onOpe
         onLink = onOpen,
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp, top = 28.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.verticalGradient(listOf(palette.top.copy(alpha = 0.35f), CanopyColors.Surface)))
+            .glassPane(shape)
+            .clip(shape)
             .padding(vertical = 20.dp),
     )
 }

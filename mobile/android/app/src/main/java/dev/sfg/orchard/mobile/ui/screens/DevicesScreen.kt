@@ -44,7 +44,6 @@ import androidx.compose.material.icons.rounded.DevicesFold
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.TabletMac
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -86,6 +85,7 @@ import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
 
 /** Room codes the listening party worker generates are always 6 characters. */
 internal const val ROOM_CODE_LENGTH = 6
@@ -113,7 +113,7 @@ fun DevicesSheet(
             onDismissRequest = onDismiss,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = CanopyColors.Surface,
-            dragHandle = { BottomSheetDefaults.DragHandle(color = CanopyColors.Muted.copy(alpha = 0.4f)) },
+            dragHandle = { GlassSheetHandle() },
         ) {
             FrostedDevicesScreenContent(
                 targets = targets,

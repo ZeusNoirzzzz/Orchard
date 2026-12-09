@@ -85,11 +85,13 @@ import dev.sfg.orchard.mobile.shazam.IdentifySongButton
 import dev.sfg.orchard.mobile.ui.components.HomeBackdrop
 import dev.sfg.orchard.mobile.ui.components.TrackRow
 import dev.sfg.orchard.mobile.ui.components.TrackRowShimmer
+import dev.sfg.orchard.mobile.ui.glass.glassBackdrop
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyColumn as LazyColumn
 
 // Opaque enough that the screen underneath does not compete with results.
 private val PageScrim = Color(0xD914110E)
 private val PageFill = Color(0xFF14110E)
+private val PageVeil = Color(0x9914110E)
 // Desktop SidebarSearch palette.
 private val BoxShape = RoundedCornerShape(12.dp)
 private val BoxIdle = Color(0x10FFFFFF)
@@ -154,8 +156,13 @@ internal fun SearchOverlay(
         DisposableEffect(Unit) { onDispose { keyboard?.hide() } }
 
         Box(Modifier.fillMaxSize()) {
-            if (showBackdrop) HomeBackdrop(true, backdropArtworkUrl, backdropPlaying)
-            Box(Modifier.fillMaxSize().background(if (showBackdrop) PageScrim else PageFill))
+            if (showBackdrop) {
+                HomeBackdrop(true, backdropArtworkUrl, backdropPlaying)
+                Box(Modifier.fillMaxSize().background(PageScrim))
+            } else {
+                // The app's own backdrop, ribbons and bubbles included; nothing on it competes with results.
+                Box(Modifier.fillMaxSize().background(PageFill).glassBackdrop().background(PageVeil))
+            }
             Column(
                 Modifier
                     .align(Alignment.TopCenter)

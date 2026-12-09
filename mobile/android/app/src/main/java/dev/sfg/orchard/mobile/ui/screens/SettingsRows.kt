@@ -71,6 +71,7 @@ import dev.sfg.orchard.mobile.model.LocalQobuzLinked
 import dev.sfg.orchard.mobile.model.audioQualityOptions
 import dev.sfg.orchard.mobile.model.visibleAudioQuality
 import dev.sfg.orchard.mobile.model.NonMusicSkipMode
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.popOnChange
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
@@ -92,14 +93,15 @@ internal fun SectionLabel(value: String, index: Int = 0) {
     )
 }
 
-/** Translucent panel; rows inside separate themselves with [PanelDivider]. */
+/** Glass panel; rows inside separate themselves with [PanelDivider]. */
 @Composable
 internal fun SettingsPanel(index: Int = 0, content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        color = SettingsStyle.Panel,
+        color = Color.Transparent,
         shape = SettingsStyle.PanelShape,
         border = BorderStroke(1.dp, SettingsStyle.PanelBorder),
-        modifier = Modifier.fillMaxWidth().riseIn(index),
+        // Glass outside the lift, so it crops its backdrop where it rests.
+        modifier = Modifier.fillMaxWidth().glassPane(SettingsStyle.PanelShape).riseIn(index),
     ) {
         Column(content = content)
     }

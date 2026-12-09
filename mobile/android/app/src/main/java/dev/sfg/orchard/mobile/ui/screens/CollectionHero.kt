@@ -140,7 +140,7 @@ internal fun CollectionHero(
         value = if (isAlbum && detail.tracks.isNotEmpty()) loadAlbumQuality?.invoke(detail) else null
     }
     val wide = isFoldableOrWideLayout()
-    val seam = remember(palette) { seamColors(palette) }
+    val seam = seamColors()
     val textColor = if (wide) CanopyColors.Text else seam.text
     val explicit = remember(detail.tracks) { detail.tracks.any { it.explicit } }
 

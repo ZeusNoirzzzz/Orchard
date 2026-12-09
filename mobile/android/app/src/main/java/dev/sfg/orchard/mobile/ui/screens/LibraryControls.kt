@@ -66,6 +66,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 
 internal enum class LibrarySort(val label: String) {
     ADDED("Recently added"),
@@ -207,8 +209,8 @@ private fun ShortcutTile(
     Row(
         modifier
             .height(60.dp)
+            .glassPane(shape, GlassTone.SECONDARY)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 8.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

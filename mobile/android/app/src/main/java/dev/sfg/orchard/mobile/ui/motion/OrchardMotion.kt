@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.sfg.orchard.mobile.ui.glass.LocalGlassScene
 import java.util.WeakHashMap
 import kotlinx.coroutines.delay
 
@@ -93,6 +94,7 @@ fun Modifier.riseIn(
     var played by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (played) 1f else 0f) }
     val distancePx = with(LocalDensity.current) { distance.dp.toPx() }
+    val glassScene = LocalGlassScene.current
 
     LaunchedEffect(Unit) {
         if (played) return@LaunchedEffect
@@ -111,6 +113,8 @@ fun Modifier.riseIn(
             ),
         )
         played = true
+        // Glass inside the lift cropped its backdrop where it started; repaint it where it landed.
+        glassScene?.refresh()
     }
 
     return graphicsLayer {

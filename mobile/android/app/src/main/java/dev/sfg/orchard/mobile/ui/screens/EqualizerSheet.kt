@@ -23,6 +23,7 @@ import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
+import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +57,7 @@ internal fun EqualizerRow(settings: OrchardSettings, onSettings: (OrchardSetting
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
             containerColor = CanopyColors.Surface,
+            dragHandle = { GlassSheetHandle() },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ) {
             EqualizerContent(
