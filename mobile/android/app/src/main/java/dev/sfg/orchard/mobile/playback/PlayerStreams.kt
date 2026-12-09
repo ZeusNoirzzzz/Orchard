@@ -76,7 +76,7 @@ internal class PlayerStreams(
         blocked = {
             when {
                 graph.settings.settings.value.homeSource != APPLE_MUSIC_SOURCE ->
-                    "Choose Apple Music as the music source in Settings to play Apple Music songs."
+                    "SooFye plays YouTube Music only."
                 !graph.appleMusic.signedIn() -> "Connect Apple Music in Settings to play this song."
                 else -> null
             }
@@ -89,7 +89,7 @@ internal class PlayerStreams(
     val appleVideos = AppleMusicVideos(graph.appleMusic, graph.http, {
         when {
             graph.settings.settings.value.homeSource != APPLE_MUSIC_SOURCE ->
-                "Choose Apple Music as the music source in Settings to play Apple Music videos."
+                "SooFye plays YouTube Music only."
             !graph.appleMusic.signedIn() -> "Connect Apple Music in Settings to play this video."
             else -> null
         }

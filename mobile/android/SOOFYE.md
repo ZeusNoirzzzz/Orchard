@@ -21,13 +21,14 @@ Cambios respecto de Orchard (diciembre de 2026):
 - Tema de cristal líquido: fondo negro cálido, cristal de blanco transparente con bordes
   brillantes y esquinas más redondas; los colores de acento quedan solo para estados.
 - Fondo de cintas de seda negra con burbujas de cristal: se apartan del dedo, la más cercana
-  late con un toque y vuelven a su sitio con un rebote; quietas si Android tiene las
-  animaciones apagadas. La portada deformada detrás de Inicio, Ajustes y Biblioteca solo
-  aparece con "Animated background".
-- Sin conexión, la reproducción automática sigue con otras canciones descargadas en vez de
-  parar al final de la canción, la cola salta las canciones que no están descargadas y la
-  lista de descargas tiene "Play" y "Shuffle".
+  late con un toque y vuelven a su sitio con un rebote; solo se mueven cuando un toque las
+  alcanza y quietas si Android tiene las animaciones apagadas. La portada deformada detrás
+  de Inicio, Ajustes y Biblioteca solo aparece con "Animated background".
+- Al tocar una canción en la lista de descargas, las descargas que siguen quedan en la cola,
+  así que la música continúa sin red y sin la pantalla abierta. Sin conexión (o con una red
+  que no responde) la reproducción automática sigue con otras descargas y la cola pasa a la
+  siguiente canción guardada en el teléfono. La lista de descargas tiene "Play" y "Shuffle".
 - Cada descarga guarda su portada, así que el estéreo del coche, el reloj y la pantalla de
-  bloqueo la muestran también sin conexión.
+  bloqueo la muestran también sin conexión; las descargas anteriores la reciben cuando hay red.
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.
