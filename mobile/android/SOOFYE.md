@@ -25,7 +25,8 @@ Cambios respecto de Orchard (diciembre de 2026):
   animaciones apagadas. La portada deformada detrás de Inicio, Ajustes y Biblioteca solo
   aparece con "Animated background".
 - Sin conexión, la reproducción automática sigue con otras canciones descargadas en vez de
-  parar al final de la canción, y la lista de descargas tiene "Play" y "Shuffle".
+  parar al final de la canción, la cola salta las canciones que no están descargadas y la
+  lista de descargas tiene "Play" y "Shuffle".
 - Cada descarga guarda su portada, así que el estéreo del coche, el reloj y la pantalla de
   bloqueo la muestran también sin conexión.
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,

@@ -32,9 +32,17 @@ internal class PlaybackRecovery(
     private val streams: PlayerStreams,
     private val postWarning: (String) -> Unit,
     private val evictCached: (android.net.Uri) -> Unit,
+    private val online: () -> Boolean,
 ) {
     /** Stream refreshes already spent per media id, cleared when the queue moves on. */
     private val retried = mutableMapOf<String, Int>()
+
+    /**
+     * Songs skipped in a row because they could not load offline, capped so a dead queue stops, and
+     * the song the last skip moved to: a failure anywhere else starts a new run.
+     */
+    private var skippedOffline = 0
+    private var skippedTo = ""
 
     fun onMediaItemTransition() = retried.clear()
 
@@ -99,6 +107,17 @@ internal class PlaybackRecovery(
         // Resolution failed outright. Retrying on its own only extends the spinner; an
         // explicit Play tap makes a fresh attempt.
         if (resolvedStream == null) {
+            // Offline, a song that was never downloaded cannot load; move on to one that can.
+            if (mediaId != skippedTo) skippedOffline = 0
+            if (!online() && skippedOffline < player.mediaItemCount && player.hasNextMediaItem()) {
+                skippedOffline++
+                Log.w(TAG, "Offline and not downloaded; skipping to the next song", error)
+                player.seekToNextMediaItem()
+                skippedTo = player.currentMediaItem?.mediaId.orEmpty()
+                player.prepare()
+                player.play()
+                return
+            }
             Log.e(TAG, "Playback stopped after stream resolution exhausted its fallbacks", error)
             return
         }
