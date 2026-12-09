@@ -94,6 +94,8 @@ import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private val MiniPlayerShape = CircleShape
 
@@ -260,7 +262,7 @@ fun MiniPlayer(
                     ) { playing ->
                         Icon(
                             imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (playing) "Pause" else "Play",
+                            contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
                             tint = Color.White,
                             modifier = Modifier.size(30.dp),
                         )

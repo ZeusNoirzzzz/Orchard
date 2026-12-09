@@ -58,25 +58,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Returns a human-friendly description for the Adaptive mix transition style.
  */
+@Composable
 fun transitionStyleLabel(style: String): String {
     return when (style.lowercase().trim()) {
-        "dj_blend" -> "Beat Matched"
-        "dj_filter" -> "Filtered Blend"
-        "equal_power" -> "Equal Power"
-        "gapless" -> "Seamless Handoff"
-        "tempo_matched" -> "Tempo Matched"
-        "bass_first" -> "Bass Swap"
-        "smart" -> "Adaptive Mix"
+        "dj_blend" -> stringResource(R.string.player_mix_beat_matched)
+        "dj_filter" -> stringResource(R.string.player_mix_filtered)
+        "equal_power" -> stringResource(R.string.player_mix_equal_power)
+        "gapless" -> stringResource(R.string.player_mix_seamless)
+        "tempo_matched" -> stringResource(R.string.player_mix_tempo_matched)
+        "bass_first" -> stringResource(R.string.player_mix_bass_swap)
+        "smart" -> stringResource(R.string.player_mix_adaptive)
         else -> if (style.isNotBlank()) {
             style.replace('_', ' ')
                 .split(' ')
                 .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
         } else {
-            "Adaptive Mix"
+            stringResource(R.string.player_mix_adaptive)
         }
     }
 }
@@ -212,7 +215,7 @@ fun SmartCrossfadeBadge(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (progress >= 0.5f) "From previous track" else "Into $incomingTitle",
+                        text = if (progress >= 0.5f) stringResource(R.string.player_mix_from_previous) else stringResource(R.string.player_mix_into, incomingTitle),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Normal,

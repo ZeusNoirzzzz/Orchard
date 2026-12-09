@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private val ActionShape = RoundedCornerShape(6.dp)
 
@@ -66,7 +68,7 @@ internal fun CollectionPanelActions(
             Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = playInk, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Play", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = playInk)
+                Text(stringResource(R.string.play), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = playInk)
             }
         }
         actions()

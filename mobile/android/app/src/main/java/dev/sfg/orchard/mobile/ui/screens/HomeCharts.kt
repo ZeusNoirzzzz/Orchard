@@ -55,11 +55,12 @@ import dev.sfg.orchard.mobile.ui.motion.bounceClickable
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.CancellationException
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 internal const val CHARTS_BROWSE_ID = "FEmusic_charts"
 internal const val MOODS_BROWSE_ID = "FEmusic_moods_and_genres"
-private const val TOP_SONGS_TITLE = "Canciones más escuchadas"
-private const val GENRES_TITLE = "Géneros y estados de ánimo"
+
 private const val TOP_SONGS_ON_HOME = 5
 private const val GENRES_ON_HOME = 8
 // Charts move once a day; a few hours spares Home a fetch on every visit.
@@ -123,7 +124,8 @@ internal fun LazyListScope.homeCharts(charts: HomeCharts, data: HomeData) {
     if (songs.isNotEmpty()) {
         item(key = "charts:songs:head") {
             Box(Modifier.riseIn(distance = 16f)) {
-                HomeSectionHeader(title = TOP_SONGS_TITLE, onSeeAll = data.seeAll(TOP_SONGS_TITLE, songs))
+                val title = stringResource(R.string.home_top_songs)
+                HomeSectionHeader(title = title, onSeeAll = data.seeAll(title, songs))
             }
         }
         item(key = "charts:songs") {
@@ -151,7 +153,8 @@ internal fun LazyListScope.homeCharts(charts: HomeCharts, data: HomeData) {
     if (genres.isNotEmpty()) {
         item(key = "charts:genres:head") {
             Box(Modifier.riseIn(distance = 16f)) {
-                HomeSectionHeader(title = GENRES_TITLE, onSeeAll = data.seeAll(GENRES_TITLE, genres))
+                val title = stringResource(R.string.home_genres)
+                HomeSectionHeader(title = title, onSeeAll = data.seeAll(title, genres))
             }
         }
         item(key = "charts:genres") {

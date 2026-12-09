@@ -76,6 +76,8 @@ import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.popOnChange
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Small caps caption above a panel. */
 @Composable
@@ -313,7 +315,7 @@ internal fun QualityRow(
     stored: AudioQuality,
     onChange: (AudioQuality) -> Unit,
     atmosAvailable: Boolean = false,
-    title: String = "Wi-Fi quality",
+    title: String = stringResource(R.string.settings_wifi_quality),
     icon: ImageVector = Icons.Rounded.Headphones,
 ) {
     val linked = LocalQobuzLinked.current
@@ -324,7 +326,7 @@ internal fun QualityRow(
             Column {
                 RowTitle(title)
                 RowSubtitle(
-                    value.description + if (!linked) ". Max needs a linked Qobuz account." else "",
+                    if (!linked) stringResource(R.string.settings_quality_max_needs_qobuz, value.description) else value.description,
                 )
             }
         }
@@ -345,22 +347,27 @@ internal fun NonMusicSkipRow(value: NonMusicSkipMode, onChange: (NonMusicSkipMod
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             RowIcon(Icons.Rounded.SkipNext)
             Column {
-                RowTitle("Non-music parts")
+                RowTitle(stringResource(R.string.settings_non_music_title))
                 RowSubtitle(
-                    when (value) {
-                        NonMusicSkipMode.OFF -> "Songs play through, talking and all"
-                        NonMusicSkipMode.BUTTON -> "Show a Skip button over talking intros, skits and applause"
-                        NonMusicSkipMode.AUTO -> "Skip talking intros, skits and applause automatically"
-                    } + ". Sections come from SponsorBlock volunteers; lyrics stay in sync because skipping just seeks.",
+                    stringResource(
+                        R.string.settings_non_music_note,
+                        stringResource(
+                            when (value) {
+                                NonMusicSkipMode.OFF -> R.string.settings_non_music_off_sub
+                                NonMusicSkipMode.BUTTON -> R.string.settings_non_music_button_sub
+                                NonMusicSkipMode.AUTO -> R.string.settings_non_music_auto_sub
+                            },
+                        ),
+                    ),
                 )
             }
         }
         Spacer(Modifier.height(10.dp))
         SettingsSegmented(
             options = listOf(
-                NonMusicSkipMode.OFF to "Off",
-                NonMusicSkipMode.BUTTON to "Button",
-                NonMusicSkipMode.AUTO to "Auto skip",
+                NonMusicSkipMode.OFF to stringResource(R.string.common_off),
+                NonMusicSkipMode.BUTTON to stringResource(R.string.settings_non_music_button),
+                NonMusicSkipMode.AUTO to stringResource(R.string.settings_non_music_auto),
             ),
             selected = value,
             onSelect = onChange,
@@ -369,16 +376,23 @@ internal fun NonMusicSkipRow(value: NonMusicSkipMode, onChange: (NonMusicSkipMod
 }
 
 internal val AudioQuality.label: String
-    get() = when (this) {
-        AudioQuality.DATA_SAVER -> "Saver"; AudioQuality.NORMAL -> "Normal"; AudioQuality.HIGH -> "High"
-        AudioQuality.ATMOS -> "Atmos"; AudioQuality.MAX -> "Max"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            AudioQuality.DATA_SAVER -> R.string.settings_quality_saver
+            AudioQuality.NORMAL -> R.string.settings_quality_normal
+            AudioQuality.HIGH -> R.string.settings_quality_high
+            AudioQuality.ATMOS -> R.string.settings_quality_atmos
+            AudioQuality.MAX -> R.string.settings_quality_max
+        },
+    )
 
 private val AudioQuality.description: String
-    get() = when (this) {
-        AudioQuality.DATA_SAVER -> "Uses the least data"
-        AudioQuality.NORMAL -> "Balanced quality and data"
-        AudioQuality.HIGH -> "Best quality, more data"
-        AudioQuality.ATMOS -> "Dolby Atmos when available. Applies to the next song; Apple Music crossfade is off."
-        AudioQuality.MAX -> "Lossless and Hi-Res from Qobuz. Adaptive mix and the equalizer are off"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            AudioQuality.DATA_SAVER -> R.string.settings_quality_saver_sub
+            AudioQuality.NORMAL -> R.string.settings_quality_normal_sub
+            AudioQuality.HIGH -> R.string.settings_quality_high_sub
+            AudioQuality.ATMOS -> R.string.settings_quality_atmos_sub
+            AudioQuality.MAX -> R.string.settings_quality_max_sub
+        },
+    )

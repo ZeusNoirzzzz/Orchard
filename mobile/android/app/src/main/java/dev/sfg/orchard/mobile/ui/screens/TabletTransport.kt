@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.RepeatMode
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private val InkColor = Color(0xFF14110E)
 private val PrimaryInk = Color(0xFFF7F5F0)
@@ -81,13 +83,13 @@ fun TabletTransportControls(
         horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TransportGlyph(Icons.Rounded.Shuffle, "Shuffle", 40.dp, 18.dp, enabled, shuffle, accent, onShuffle)
-        TransportGlyph(Icons.Rounded.SkipPrevious, "Previous track", 52.dp, 28.dp, enabled, false, accent, onPrevious)
+        TransportGlyph(Icons.Rounded.Shuffle, stringResource(R.string.common_shuffle), 40.dp, 18.dp, enabled, shuffle, accent, onShuffle)
+        TransportGlyph(Icons.Rounded.SkipPrevious, stringResource(R.string.player_previous_track), 52.dp, 28.dp, enabled, false, accent, onPrevious)
         PlayDisc(isPlaying, enabled, onToggle)
-        TransportGlyph(Icons.Rounded.SkipNext, "Next track", 52.dp, 28.dp, enabled, false, accent, onNext)
+        TransportGlyph(Icons.Rounded.SkipNext, stringResource(R.string.player_next_track), 52.dp, 28.dp, enabled, false, accent, onNext)
         TransportGlyph(
             if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-            "Repeat", 40.dp, 18.dp, enabled, repeatMode != RepeatMode.OFF, accent, onRepeat,
+            stringResource(R.string.player_repeat), 40.dp, 18.dp, enabled, repeatMode != RepeatMode.OFF, accent, onRepeat,
         )
     }
 }
@@ -138,13 +140,13 @@ private fun PlayDisc(isPlaying: Boolean, enabled: Boolean, onClick: () -> Unit) 
             .scale(pressedScale(source))
             .clip(CircleShape)
             .background(PrimaryInk.copy(alpha = if (enabled) 1f else 0.4f))
-            .clickable(source, null, enabled = enabled, role = Role.Button, onClickLabel = if (isPlaying) "Pause" else "Play", onClick = onClick),
+            .clickable(source, null, enabled = enabled, role = Role.Button, onClickLabel = stringResource(if (isPlaying) R.string.pause else R.string.play), onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Crossfade(isPlaying, label = "PlayGlyph") { playing ->
             Icon(
                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (playing) "Pause" else "Play",
+                contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
                 tint = InkColor,
                 modifier = Modifier.size(32.dp),
             )

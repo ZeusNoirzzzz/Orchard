@@ -21,6 +21,7 @@ package dev.sfg.orchard.mobile.playback
 
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
+import dev.sfg.orchard.connect.R
 
 /**
  * Turns a playback failure into something worth showing someone.
@@ -28,37 +29,38 @@ import androidx.media3.datasource.HttpDataSource
  * The player wraps every resolver failure in a generic source error, so the useful
  * part is always somewhere down the cause chain. The chain is walked outermost first
  * so the most specific explanation wins over the retry and backoff notes stacked on
- * top of it.
+ * top of it. This is the one place engine errors become words; [text] reads them in
+ * the chosen language, and a failure that carries its own explanation keeps it.
  */
-internal fun playbackErrorMessage(error: Throwable): String {
+internal fun playbackErrorMessage(error: Throwable, text: (Int) -> String): String {
     var current: Throwable? = error
     while (current != null) {
         val msg = current.message.orEmpty()
         if (current is dev.sfg.orchard.mobile.playback.apple.AppleMusicPlaybackException && msg.isNotBlank()) return msg
         if (msg.startsWith(UNPLAYABLE_PREFIX)) {
             val reason = msg.removePrefix(UNPLAYABLE_PREFIX).trim()
-            return if (reason.isNotBlank()) reason else "This track is unavailable."
+            return if (reason.isNotBlank()) reason else text(R.string.error_track_unavailable)
         }
         if (msg.contains("inappropriate for some users", ignoreCase = true)) {
-            return "This video may be inappropriate for some users."
+            return text(R.string.error_video_inappropriate)
         }
         if (msg.contains("confirm your age", ignoreCase = true)) {
-            return "This track requires age verification on YouTube."
+            return text(R.string.error_age_verification)
         }
         if (msg.contains("age-restricted", ignoreCase = true)) {
-            return "This track is age-restricted on YouTube."
+            return text(R.string.error_age_restricted)
         }
         if (msg.contains("not a bot", ignoreCase = true)) {
-            return "YouTube bot check: sign in to play this track."
+            return text(R.string.error_bot_check)
         }
         if (msg.contains("refused this track", ignoreCase = true)) {
-            return "YouTube refused this track."
+            return text(R.string.error_youtube_refused)
         }
         if (
             current is java.net.UnknownHostException ||
                 current is java.net.SocketTimeoutException
         ) {
-            return "Network error: check your connection."
+            return text(R.string.error_network)
         }
         current = current.cause
     }
@@ -68,7 +70,7 @@ internal fun playbackErrorMessage(error: Throwable): String {
     return generateSequence(error) { it.cause }
         .mapNotNull { it.message?.trim() }
         .firstOrNull { it.isNotEmpty() && !isGenericPlayerMessage(it) }
-        ?: "Playback failed."
+        ?: text(R.string.error_playback_failed)
 }
 
 private fun isGenericPlayerMessage(message: String): Boolean =

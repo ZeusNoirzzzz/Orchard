@@ -42,6 +42,8 @@ import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.auth.AuthState
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,15 +54,15 @@ fun SettingsHomeLayout(
     onBack: () -> Unit
 ) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Online", "Offline")
+    val tabs = listOf(stringResource(R.string.settings_home_layout_online), stringResource(R.string.settings_home_layout_offline))
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Home Screen Layout") },
+                title = { Text(stringResource(R.string.settings_home_layout_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -103,7 +105,7 @@ fun SettingsHomeLayout(
             ) {
                 item {
                     Text(
-                        "Reorder and toggle sections for the Home screen.",
+                        stringResource(R.string.settings_home_layout_intro),
                         color = CanopyColors.Muted,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 12.dp)
@@ -174,10 +176,10 @@ private fun SectionItemRow(
                 )
             }
             IconButton(onClick = onMoveUp, enabled = !isFirst) {
-                Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move Up", tint = if (isFirst) CanopyColors.Muted else CanopyColors.Text)
+                Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(R.string.common_move_up_short), tint = if (isFirst) CanopyColors.Muted else CanopyColors.Text)
             }
             IconButton(onClick = onMoveDown, enabled = !isLast) {
-                Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move Down", tint = if (isLast) CanopyColors.Muted else CanopyColors.Text)
+                Icon(Icons.Rounded.ArrowDownward, contentDescription = stringResource(R.string.common_move_down_short), tint = if (isLast) CanopyColors.Muted else CanopyColors.Text)
             }
             SettingsSwitch(
                 checked = config.enabled,
@@ -187,13 +189,16 @@ private fun SectionItemRow(
     }
 }
 
-private fun BuiltInHomeSection.title(auth: AuthState): String = when (this) {
-        BuiltInHomeSection.YOUR_PLAYLISTS -> "Your Playlists"
-        BuiltInHomeSection.SUBSCRIBED_ARTISTS -> "Subscribed Artists"
-        BuiltInHomeSection.TOP_SONGS -> "Quick picks"
-        BuiltInHomeSection.RECOMMENDATIONS -> "Recommendations"
-        BuiltInHomeSection.DOWNLOADED_PLAYLISTS -> "Downloaded Playlists"
-        BuiltInHomeSection.DOWNLOADED_ARTISTS -> "Downloaded Artists"
-        BuiltInHomeSection.DOWNLOADED_ALBUMS -> "Downloaded Albums"
-        BuiltInHomeSection.DOWNLOADED_SONGS -> "Downloaded Songs"
-    }
+@Composable
+private fun BuiltInHomeSection.title(auth: AuthState): String = stringResource(
+    when (this) {
+        BuiltInHomeSection.YOUR_PLAYLISTS -> R.string.home_your_playlists
+        BuiltInHomeSection.SUBSCRIBED_ARTISTS -> R.string.home_subscribed_artists
+        BuiltInHomeSection.TOP_SONGS -> R.string.home_quick_picks
+        BuiltInHomeSection.RECOMMENDATIONS -> R.string.home_recommendations
+        BuiltInHomeSection.DOWNLOADED_PLAYLISTS -> R.string.home_downloaded_playlists
+        BuiltInHomeSection.DOWNLOADED_ARTISTS -> R.string.home_downloaded_artists
+        BuiltInHomeSection.DOWNLOADED_ALBUMS -> R.string.home_downloaded_albums
+        BuiltInHomeSection.DOWNLOADED_SONGS -> R.string.home_downloaded_songs
+    },
+)

@@ -40,6 +40,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import dev.sfg.orchard.connect.R
 
 /**
  * Gathers Best Mix features as desktop's `BestMixController` does: cached rows first, then every
@@ -70,7 +71,7 @@ internal class BestMixPreparer(private val graph: OrchardGraph, cacheRoot: File)
 
     /** Apple Music songs sort on Apple's own analysis, as on desktop; nothing is downloaded. */
     private suspend fun analyzeApple(tracks: List<Track>, onProgress: (String) -> Unit) {
-        onProgress("Reading Apple Music analysis...")
+        onProgress(graph.text(R.string.queue_best_mix_apple))
         val analyses = AppleMixAnalysis.fetch(graph, tracks.map(Track::id))
         val stored = withContext(Dispatchers.Default) {
             tracks.count { track ->
@@ -83,12 +84,12 @@ internal class BestMixPreparer(private val graph: OrchardGraph, cacheRoot: File)
     private suspend fun download(tracks: List<Track>, onProgress: (String) -> Unit): List<Pair<Track, File>> {
         val done = AtomicInteger(0)
         val slots = Semaphore(DOWNLOAD_SLOTS)
-        onProgress("Downloading tracks (0/${tracks.size})...")
+        onProgress(graph.text(R.string.queue_best_mix_downloading, 0, tracks.size))
         return coroutineScope {
             tracks.map { track ->
                 async(Dispatchers.IO) {
                     slots.withPermit {
-                        fetch(track).also { onProgress("Downloading tracks (${done.incrementAndGet()}/${tracks.size})...") }
+                        fetch(track).also { onProgress(graph.text(R.string.queue_best_mix_downloading, done.incrementAndGet(), tracks.size)) }
                     }?.let { track to it }
                 }
             }.awaitAll().filterNotNull()
@@ -153,7 +154,7 @@ internal class BestMixPreparer(private val graph: OrchardGraph, cacheRoot: File)
         val completed = AtomicInteger(0)
         // Desktop's worker count: each holds one decoded song and one core.
         val semaphore = Semaphore((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4))
-        onProgress("Analyzing audio (0/$total)...")
+        onProgress(graph.text(R.string.queue_best_mix_analyzing, 0, total))
         coroutineScope {
             files.map { (track, file) ->
                 async(Dispatchers.Default) {
@@ -161,7 +162,7 @@ internal class BestMixPreparer(private val graph: OrchardGraph, cacheRoot: File)
                         analyzeTrack(track, file)
                         // Features are what is kept; the audio would only cost the phone storage.
                         if (file.parentFile == audioDir) file.delete()
-                        onProgress("Analyzing audio (${completed.incrementAndGet()}/$total)...")
+                        onProgress(graph.text(R.string.queue_best_mix_analyzing, completed.incrementAndGet(), total))
                     }
                 }
             }.awaitAll()

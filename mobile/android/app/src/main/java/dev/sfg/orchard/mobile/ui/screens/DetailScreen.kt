@@ -68,6 +68,8 @@ import dev.sfg.orchard.mobile.ui.components.MessagePanel
 import dev.sfg.orchard.mobile.ui.components.OrchardSectionHeader
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun DetailScreen(
@@ -121,11 +123,11 @@ fun DetailScreen(
         }
         is LoadState.Error -> Column {
             DetailBackButton(onBack)
-            MessagePanel("Collection unavailable", state.message)
+            MessagePanel(stringResource(R.string.detail_unavailable), state.message)
         }
         is LoadState.Empty -> Column {
             DetailBackButton(onBack)
-            MessagePanel("Nothing here", state.message)
+            MessagePanel(stringResource(R.string.detail_nothing_here), state.message)
         }
         is LoadState.Content -> {
             val detail = state.value
@@ -268,7 +270,7 @@ private fun HubDetailContent(
                 item {
                     OrchardSectionHeader(
                         title = section.title,
-                        action = if (canViewAll) "View all" else null,
+                        action = if (canViewAll) stringResource(R.string.detail_view_all) else null,
                         onAction = if (canViewAll) {
                             {
                                 activeSectionSheet = SectionSheetState(
@@ -327,13 +329,14 @@ private fun HubDetailContent(
         } else if (detail.related.isNotEmpty()) {
             val canViewAll = detail.related.size > 3
             item {
+                val exploreTitle = stringResource(R.string.detail_explore)
                 OrchardSectionHeader(
-                    title = "Explore",
-                    action = if (canViewAll) "View all" else null,
+                    title = exploreTitle,
+                    action = if (canViewAll) stringResource(R.string.detail_view_all) else null,
                     onAction = if (canViewAll) {
                         {
                             activeSectionSheet = SectionSheetState(
-                                title = "Explore",
+                                title = exploreTitle,
                                 initialItems = detail.related,
                             )
                         }

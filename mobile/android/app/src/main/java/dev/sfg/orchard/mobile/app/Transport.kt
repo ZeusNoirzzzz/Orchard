@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import dev.sfg.orchard.connect.R
 
 /** Transport and queue commands, routed to this phone, a Connect device, or the party host. */
 internal class Transport(
@@ -73,7 +74,7 @@ internal class Transport(
 
     fun toggleMusicVideo() {
         if (targets.value.selected !is PlaybackTarget.LocalPhone) {
-            showWarning("Music videos play on this device only.")
+            showWarning(graph.text(R.string.error_video_local_only))
             return
         }
         val state = musicVideo.value
@@ -83,7 +84,7 @@ internal class Transport(
             state.playing -> local.setVideoMode(null)
             state.videoId.isNotBlank() -> local.setVideoMode(state.videoId, videoMaxHeight())
             state.checking -> Unit
-            else -> showWarning("No music video is available for this track.")
+            else -> showWarning(graph.text(R.string.error_video_missing))
         }
     }
 

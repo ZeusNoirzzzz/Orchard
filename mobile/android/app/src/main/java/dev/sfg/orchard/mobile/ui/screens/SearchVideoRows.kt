@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import dev.sfg.orchard.mobile.model.Track
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** The Videos group: wide thumbnails that open straight into the video player. */
 internal fun LazyListScope.videoResults(
@@ -62,7 +64,7 @@ internal fun LazyListScope.videoResults(
 ) {
     val all = scope == SearchScope.All
     if (videos.isEmpty() || !(all || scope == SearchScope.Videos)) return
-    item { SectionHeading("Videos", "See all".takeIf { all && videos.size > limit }) { onScope(SearchScope.Videos) } }
+    item { SectionHeading(stringResource(R.string.search_videos), stringResource(R.string.common_see_all).takeIf { all && videos.size > limit }) { onScope(SearchScope.Videos) } }
     itemsIndexed(if (all) videos.take(limit) else videos, key = { index, it -> "video:${it.id}_$index" }) { _, video ->
         VideoResultRow(video) { onPlayVideo(video) }
     }
@@ -74,7 +76,7 @@ private fun VideoResultRow(video: Track, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(68.dp)
-            .clickable(onClickLabel = "Play video", onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.video_play), onClick = onClick)
             .padding(start = 12.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

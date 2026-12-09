@@ -54,6 +54,8 @@ import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyRow as LazyRow
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Header, horizontal card rail and trailing gap. Item keys are `<keyPrefix>_<stableId>_<index>`;
@@ -116,7 +118,7 @@ internal fun LazyListScope.homeQuickPicks(
 ) {
     item(key = "head:quick_picks") {
         Box(Modifier.riseIn(distance = 16f)) {
-            HomeSectionHeader(title = "Quick picks", subtitle = "Start a mix from a song", onSeeAll = onSeeAll)
+            HomeSectionHeader(title = stringResource(R.string.home_quick_picks), subtitle = stringResource(R.string.home_quick_picks_sub), onSeeAll = onSeeAll)
         }
     }
     item(key = "pager:quick_picks") {

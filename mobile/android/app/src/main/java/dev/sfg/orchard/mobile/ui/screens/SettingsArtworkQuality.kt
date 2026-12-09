@@ -37,19 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.AnimatedArtworkQuality
 import dev.sfg.orchard.mobile.model.OrchardSettings
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun ArtworkQualityRows(settings: OrchardSettings, onSettings: (OrchardSettings) -> Unit) {
-    ArtworkQualityRow("Wi-Fi artwork quality", Icons.Rounded.Image, settings.animatedArtworkQuality) {
+    ArtworkQualityRow(stringResource(R.string.settings_artwork_quality_wifi), Icons.Rounded.Image, settings.animatedArtworkQuality) {
         onSettings(settings.copy(animatedArtworkQuality = it))
     }
     PanelDivider()
-    ArtworkQualityRow("Mobile data artwork quality", Icons.Rounded.SignalCellularAlt, settings.cellularAnimatedArtworkQuality) {
+    ArtworkQualityRow(stringResource(R.string.settings_artwork_quality_mobile), Icons.Rounded.SignalCellularAlt, settings.cellularAnimatedArtworkQuality) {
         onSettings(settings.copy(cellularAnimatedArtworkQuality = it))
     }
     Text(
-        "Quality choices apply when multiple qualities are available. Saved covers keep their downloaded quality. " +
-            "Metered Wi-Fi uses the mobile data setting.",
+        stringResource(R.string.settings_artwork_quality_note),
         color = SettingsStyle.Description,
         fontSize = 13.sp,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -68,7 +69,7 @@ private fun ArtworkQualityRow(
             RowIcon(icon)
             Column {
                 RowTitle(title)
-                RowSubtitle(value.description)
+                RowSubtitle(stringResource(value.descriptionRes))
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -76,7 +77,7 @@ private fun ArtworkQualityRow(
         AnimatedArtworkQuality.entries.chunked(2).forEachIndexed { index, qualities ->
             if (index > 0) Spacer(Modifier.height(8.dp))
             SettingsSegmented(
-                options = qualities.map { it to it.label },
+                options = qualities.map { it to stringResource(it.labelRes) },
                 selected = value,
                 onSelect = onChange,
             )

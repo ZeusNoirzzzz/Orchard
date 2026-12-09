@@ -51,6 +51,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Horizontal skip gesture whose artwork follows the finger. Same split as [PlayerCollapse]:
@@ -178,7 +180,7 @@ internal fun SwipeableCover(
             ) {
                 RemoteArtwork(
                     url = track.artworkUrl,
-                    description = "Artwork for ${track.title}",
+                    description = stringResource(R.string.common_artwork_for, track.title),
                     modifier = Modifier.matchParentSize(),
                 )
             }

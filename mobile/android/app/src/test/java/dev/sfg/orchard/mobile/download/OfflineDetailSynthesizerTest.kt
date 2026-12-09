@@ -30,8 +30,24 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import dev.sfg.orchard.connect.R
 
 class OfflineDetailSynthesizerTest {
+
+    /** The synthesizer with English stand-ins for the app's resources. */
+    private fun synthesize(id: String, seed: CatalogItem?, downloadedItems: List<DownloadItem>, library: LibrarySnapshot) =
+        OfflineDetailSynthesizer.synthesize(
+            id, seed, downloadedItems, library,
+            text = { res ->
+                when (res) {
+                    R.string.home_downloaded_music -> "Downloaded Music"
+                    R.string.offline_liked_songs -> "Liked Songs"
+                    R.string.common_artist -> "Artist"
+                    else -> "#$res"
+                }
+            },
+            songs = { count -> "$count downloaded ${if (count == 1) "song" else "songs"}" },
+        )
 
     private val track1 = Track(
         id = "t1",
@@ -108,7 +124,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `synthesizes artist with ONLY downloaded tracks`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "art_a",
             seed = CatalogItem.Performer(Artist(id = "art_a", name = "Artist A")),
             downloadedItems = downloadItems,
@@ -125,7 +141,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `synthesizes saved playlist with only completed downloaded tracks`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "pl_custom",
             seed = null,
             downloadedItems = downloadItems,
@@ -145,7 +161,7 @@ class OfflineDetailSynthesizerTest {
             savedPlaylists = listOf(Playlist(id = "pl_unknown", title = "Unknown Playlist")),
         )
 
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "pl_unknown",
             seed = CatalogItem.Collection(Playlist(id = "pl_unknown", title = "Unknown Playlist")),
             downloadedItems = downloadItems,
@@ -160,7 +176,7 @@ class OfflineDetailSynthesizerTest {
         val sparseLibrary = library.copy(
             savedPlaylists = listOf(Playlist(id = "pl_sparse", title = "Sparse Playlist")),
         )
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "pl_sparse",
             seed = CatalogItem.Collection(
                 Playlist(id = "pl_sparse", title = "Sparse Playlist", tracks = listOf(track2)),
@@ -175,7 +191,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `unknown collection id does not fall back to all downloads`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "not_cached",
             seed = null,
             downloadedItems = downloadItems,
@@ -187,7 +203,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `synthesizes album with only completed downloaded tracks`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "alb_1",
             seed = null,
             downloadedItems = downloadItems,
@@ -203,7 +219,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `synthesizes generic downloads list`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "offline_downloads",
             seed = null,
             downloadedItems = downloadItems,
@@ -217,7 +233,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `liked songs offline contains only downloaded liked membership`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "FEmusic_liked_videos",
             seed = null,
             downloadedItems = downloadItems,
@@ -230,7 +246,7 @@ class OfflineDetailSynthesizerTest {
 
     @Test
     fun `returns null when no completed downloads exist`() {
-        val result = OfflineDetailSynthesizer.synthesize(
+        val result = synthesize(
             id = "art_a",
             seed = null,
             downloadedItems = emptyList(),

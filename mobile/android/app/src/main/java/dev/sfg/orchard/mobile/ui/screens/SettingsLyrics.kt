@@ -58,6 +58,8 @@ import dev.sfg.orchard.mobile.model.LyricTranslationLanguage
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Lyric translation source, API credentials, and the models already on this phone. */
 @Composable
@@ -90,19 +92,22 @@ internal fun LyricTranslationSection(
     var endpointDraft by remember(settings.lyricTranslationEndpoint) { mutableStateOf(settings.lyricTranslationEndpoint) }
     var keyDraft by remember(provider) { mutableStateOf("") }
 
-    SectionLabel("Lyrics", labelIndex)
+    SectionLabel(stringResource(R.string.settings_section_lyrics), labelIndex)
     SettingsPanel(index = labelIndex + 1) {
         SettingsRow(
-            title = "Translate lyrics to",
+            title = stringResource(R.string.settings_translate_to),
             subtitle = if (provider == LyricTranslationProvider.LOCAL)
-                "Local models translate to English on this phone. Choose an API or Orchard Account for other target languages."
+                stringResource(R.string.settings_translate_local_sub)
             else if (provider == LyricTranslationProvider.ORCHARD)
-                "Gemma 4. ${quota?.description() ?: "Translation allowance unavailable."} Resets at 00:00 UTC. Cached songs are free."
-            else "Sends lyric lines to ${provider.label}; your provider may charge for requests.",
+                stringResource(
+                    R.string.settings_translate_orchard_sub,
+                    quota?.description(LocalContext.current) ?: stringResource(R.string.settings_translate_allowance_unavailable),
+                )
+            else stringResource(R.string.settings_translate_api_sub, stringResource(provider.labelRes)),
         ) {
             Box {
-                val label = if (!settings.translateLyrics) "Off" else
-                    (if (provider == LyricTranslationProvider.LOCAL) LyricTranslationLanguage.ENGLISH else settings.lyricTranslationLanguage).label
+                val label = if (!settings.translateLyrics) stringResource(R.string.common_off) else
+                    stringResource((if (provider == LyricTranslationProvider.LOCAL) LyricTranslationLanguage.ENGLISH else settings.lyricTranslationLanguage).displayRes)
                 SettingsPill("$label ▾", onClick = { languageMenu = true })
                 DropdownMenu(
                     expanded = languageMenu,
@@ -110,12 +115,12 @@ internal fun LyricTranslationSection(
                     containerColor = CanopyColors.Frost,
                     border = BorderStroke(1.dp, CanopyColors.FrostRim),
                 ) {
-                    DropdownMenuItem(text = { Text("Off") }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.common_off)) }, onClick = {
                         onSettings(settings.copy(translateLyrics = false))
                         languageMenu = false
                     })
                     languages.forEach { language ->
-                        DropdownMenuItem(text = { Text(language.label) }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(language.displayRes)) }, onClick = {
                             onSettings(settings.copy(translateLyrics = true, lyricTranslationLanguage = language))
                             languageMenu = false
                         })
@@ -125,23 +130,27 @@ internal fun LyricTranslationSection(
         }
         PanelDivider()
         SettingsRow(
-            title = "Translation source",
-            subtitle = "Local models are private. API translation also works with other languages.",
+            title = stringResource(R.string.settings_translation_source),
+            subtitle = stringResource(R.string.settings_translation_source_sub),
         ) {
-            SettingsPill(if (provider == LyricTranslationProvider.ORCHARD && !account.signedIn) "Choose source" else provider.label, onClick = { sourceDialog = true })
+            SettingsPill(
+                if (provider == LyricTranslationProvider.ORCHARD && !account.signedIn) stringResource(R.string.settings_translation_choose_source)
+                else stringResource(provider.labelRes),
+                onClick = { sourceDialog = true },
+            )
         }
         if (provider != LyricTranslationProvider.LOCAL && provider != LyricTranslationProvider.ORCHARD) {
             PanelDivider()
             Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-                RowTitle("Model ID")
-                RowSubtitle("Enter a model supported by ${provider.label}.")
+                RowTitle(stringResource(R.string.settings_translation_model_id))
+                RowSubtitle(stringResource(R.string.settings_translation_model_sub, stringResource(provider.labelRes)))
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = modelDraft, onValueChange = { modelDraft = it }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Model ID") }, singleLine = true,
+                    label = { Text(stringResource(R.string.settings_translation_model_id)) }, singleLine = true,
                 )
                 Spacer(Modifier.height(10.dp))
-                SettingsPill("Save model", onClick = {
+                SettingsPill(stringResource(R.string.settings_translation_save_model), onClick = {
                     onSettings(settings.copy(lyricTranslationModels = settings.lyricTranslationModels +
                         (provider.key to modelDraft.trim())))
                 })
@@ -149,39 +158,39 @@ internal fun LyricTranslationSection(
             if (provider == LyricTranslationProvider.CUSTOM) {
                 PanelDivider()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    RowTitle("API base URL")
-                    RowSubtitle("OpenAI compatible; keyless HTTP APIs and localhost are allowed.")
+                    RowTitle(stringResource(R.string.settings_translation_api_url))
+                    RowSubtitle(stringResource(R.string.settings_translation_api_url_sub))
                     Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
                         value = endpointDraft, onValueChange = { endpointDraft = it },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("https://example.com/v1") },
+                        modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.settings_translation_api_url_example)) },
                         singleLine = true,
                     )
                     Spacer(Modifier.height(10.dp))
-                    SettingsPill("Save URL", onClick = {
+                    SettingsPill(stringResource(R.string.settings_translation_save_url), onClick = {
                         onSettings(settings.copy(lyricTranslationEndpoint = endpointDraft.trim()))
                     })
                 }
             }
             PanelDivider()
             Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-                RowTitle("API key")
-                RowSubtitle(if (apiKeys.has(provider)) "Saved with Android Keystore encryption."
-                    else if (provider == LyricTranslationProvider.CUSTOM) "Optional for a keyless API."
-                    else "Required for ${provider.label}; saved with Android Keystore encryption.")
+                RowTitle(stringResource(R.string.settings_translation_api_key))
+                RowSubtitle(if (apiKeys.has(provider)) stringResource(R.string.settings_translation_key_saved)
+                    else if (provider == LyricTranslationProvider.CUSTOM) stringResource(R.string.settings_translation_key_optional)
+                    else stringResource(R.string.settings_translation_key_required, stringResource(provider.labelRes)))
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = keyDraft, onValueChange = { keyDraft = it }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(if (apiKeys.has(provider)) "Replace saved key" else "Paste API key") },
+                    label = { Text(if (apiKeys.has(provider)) stringResource(R.string.settings_translation_replace_key) else stringResource(R.string.settings_translation_paste_key)) },
                     singleLine = true, visualTransformation = PasswordVisualTransformation(),
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (keyDraft.isNotBlank()) SettingsPill("Save key", onClick = {
+                    if (keyDraft.isNotBlank()) SettingsPill(stringResource(R.string.settings_translation_save_key), onClick = {
                         translator.saveApiKey(provider, keyDraft)
                         keyDraft = ""
                     })
-                    if (apiKeys.has(provider)) SettingsPill("Remove key", destructive = true,
+                    if (apiKeys.has(provider)) SettingsPill(stringResource(R.string.settings_translation_remove_key), destructive = true,
                         onClick = { translator.removeApiKey(provider) })
                 }
                 if (apiKeys.message.isNotBlank()) {
@@ -196,18 +205,18 @@ internal fun LyricTranslationSection(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     RowIcon(Icons.Rounded.Tune)
                     Column {
-                        RowTitle("Translation quality")
+                        RowTitle(stringResource(R.string.settings_translation_quality))
                         RowSubtitle(
                             when (settings.lyricTranslationQuality) {
-                                LyricTranslationQuality.STANDARD -> "About 20 MB per language and quickest"
-                                LyricTranslationQuality.HIGH -> "About 80 MB per language, reads more naturally"
+                                LyricTranslationQuality.STANDARD -> stringResource(R.string.settings_translation_standard_sub)
+                                LyricTranslationQuality.HIGH -> stringResource(R.string.settings_translation_high_sub)
                             },
                         )
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 SettingsSegmented(
-                    options = listOf(LyricTranslationQuality.STANDARD to "Standard", LyricTranslationQuality.HIGH to "High"),
+                    options = listOf(LyricTranslationQuality.STANDARD to stringResource(R.string.settings_translation_standard), LyricTranslationQuality.HIGH to stringResource(R.string.settings_translation_high)),
                     selected = settings.lyricTranslationQuality,
                     onSelect = { onSettings(settings.copy(lyricTranslationQuality = it)) },
                 )
@@ -215,28 +224,28 @@ internal fun LyricTranslationSection(
             installed.forEach { pack ->
                 PanelDivider()
                 SettingsRow(
-                    title = pack.name + if (pack.quality == "high") " (High)" else "",
+                    title = if (pack.quality == "high") stringResource(R.string.settings_translation_pack_high, pack.name) else pack.name,
                     subtitle = "%.0f MB · %s".format(pack.bytes / 1e6, pack.credit),
                 ) {
-                    SettingsPill(label = "Remove", destructive = true, onClick = { translator.remove(pack) })
+                    SettingsPill(label = stringResource(R.string.common_remove), destructive = true, onClick = { translator.remove(pack) })
                 }
             }
         }
     }
     if (sourceDialog) AlertDialog(
         onDismissRequest = { sourceDialog = false },
-        title = { Text("Translation source") },
+        title = { Text(stringResource(R.string.settings_translation_source)) },
         text = {
             Column {
                 LyricTranslationProvider.entries.filter { it != LyricTranslationProvider.ORCHARD || account.signedIn }.forEach { choice ->
                     TextButton(onClick = {
                         onSettings(settings.copy(lyricTranslationProvider = choice))
                         sourceDialog = false
-                    }, modifier = Modifier.fillMaxWidth()) { Text(choice.label) }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(choice.labelRes)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { sourceDialog = false }) { Text("Close") } },
+        confirmButton = { TextButton(onClick = { sourceDialog = false }) { Text(stringResource(R.string.common_close)) } },
         containerColor = CanopyColors.Frost,
         modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
     )

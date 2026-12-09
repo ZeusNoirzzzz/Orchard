@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.LoadState
 import dev.sfg.orchard.mobile.model.LyricLine
 import dev.sfg.orchard.mobile.ui.components.LocalPlayerClock
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * The line being sung, under the cover. Tapping it opens the full lyrics. Recomposes per line,
@@ -78,7 +80,7 @@ internal fun LyricPeek(
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClickLabel = "Show lyrics", onClick = onOpen)
+            .clickable(onClickLabel = stringResource(R.string.lyrics_show), onClick = onOpen)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {

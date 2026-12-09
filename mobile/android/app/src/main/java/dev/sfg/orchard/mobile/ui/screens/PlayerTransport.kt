@@ -70,6 +70,8 @@ import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.theme.legibleOnDarkChrome
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Shuffle, previous, play, next, repeat. The three transport pills share the middle by weight,
@@ -109,7 +111,7 @@ fun PlayerTransportControls(
         if (showModes) {
             TransportToggleOption(
                 icon = Icons.Rounded.Shuffle,
-                description = if (shuffle) "Turn shuffle off" else "Turn shuffle on",
+                description = stringResource(if (shuffle) R.string.player_shuffle_off else R.string.player_shuffle_on),
                 active = shuffle,
                 enabled = localControls,
                 onClick = onShuffle,
@@ -123,7 +125,7 @@ fun PlayerTransportControls(
         ) {
             TransportPill(
                 icon = Icons.Rounded.SkipPrevious,
-                description = "Previous track",
+                description = stringResource(R.string.player_previous_track),
                 enabled = localControls,
                 interactionSource = previousSource,
                 onClick = onPrevious,
@@ -139,7 +141,7 @@ fun PlayerTransportControls(
             )
             TransportPill(
                 icon = Icons.Rounded.SkipNext,
-                description = "Next track",
+                description = stringResource(R.string.player_next_track),
                 enabled = localControls,
                 interactionSource = nextSource,
                 onClick = onNext,
@@ -150,11 +152,13 @@ fun PlayerTransportControls(
             Spacer(Modifier.width(10.dp))
             TransportToggleOption(
                 icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                description = when (repeatMode) {
-                    RepeatMode.OFF -> "Repeat all"
-                    RepeatMode.ALL -> "Repeat one"
-                    RepeatMode.ONE -> "Turn repeat off"
-                },
+                description = stringResource(
+                    when (repeatMode) {
+                        RepeatMode.OFF -> R.string.player_repeat_all
+                        RepeatMode.ALL -> R.string.player_repeat_one
+                        RepeatMode.ONE -> R.string.player_repeat_off
+                    },
+                ),
                 active = repeatMode != RepeatMode.OFF,
                 enabled = localControls,
                 onClick = onRepeat,
@@ -239,7 +243,7 @@ private fun PlayPill(
                 ) { playing ->
                     Icon(
                         imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (playing) "Pause" else "Play",
+                        contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
                         modifier = Modifier.size(34.dp),
                     )
                 }

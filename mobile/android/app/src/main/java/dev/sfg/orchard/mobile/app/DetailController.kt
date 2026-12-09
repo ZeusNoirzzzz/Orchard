@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dev.sfg.orchard.connect.R
 
 /** The open collection: paged loading, offline fallback, artwork, saving and playlist edits. */
 internal class DetailController(
@@ -84,7 +85,7 @@ internal class DetailController(
         job = scope.launch {
             graph.localLibrary.detailFlow(id).collect { local ->
                 mutableDetail.value = local?.let { LoadState.Content(it) }
-                    ?: LoadState.Error(if (isLocalAlbumId(id)) "This album no longer exists." else "This playlist no longer exists.")
+                    ?: LoadState.Error(graph.text(if (isLocalAlbumId(id)) R.string.error_album_gone else R.string.error_playlist_gone))
             }
         }
     }
@@ -154,7 +155,7 @@ internal class DetailController(
                 // Continuation failures are absorbed by the repository, so reaching here means
                 // the first page never arrived and there is nothing on screen to keep.
                 mutableDetail.value = offlineDetail(id, seed)?.takeIf { !graph.networkMonitor.isOnline.value }?.let { LoadState.Content(it) }
-                    ?: LoadState.Error(error.message ?: "This collection could not be loaded.")
+                    ?: LoadState.Error(error.message ?: graph.text(R.string.error_collection_load))
             } finally {
                 if (loadGeneration == generation) mutableRefreshing.value = false
             }
@@ -178,6 +179,8 @@ internal class DetailController(
             seed = seed,
             downloadedItems = graph.downloads.downloads.value.values.toList(),
             library = graph.library.library.value,
+            text = { graph.text(it) },
+            songs = { graph.plural(R.plurals.home_downloaded_song_count, it, it) },
         )
 
     fun observeArtwork() {
@@ -259,7 +262,7 @@ internal class DetailController(
         }
         val target = if (album) detail.audioPlaylistId else detail.id.removePrefix("VL")
         if (target.isBlank() || target.startsWith("MPRE")) {
-            showWarning("This album cannot be saved to your YouTube Music library.")
+            showWarning(graph.text(R.string.error_album_not_savable))
             return
         }
         setLocal(saved)
@@ -267,7 +270,7 @@ internal class DetailController(
             runCatching { withContext(Dispatchers.IO) { graph.catalog.setCollectionSaved(target, saved) } }
                 .onFailure { error ->
                     setLocal(!saved)
-                    showWarning(error.message ?: if (saved) "Could not save to your library." else "Could not remove from your library.")
+                    showWarning(error.message ?: graph.text(if (saved) R.string.error_save_library else R.string.error_remove_library))
                 }
         }
     }
@@ -275,7 +278,7 @@ internal class DetailController(
     // Apple ids its library copies separately (l./p.), so the page's own flag drives the button.
     private fun saveAppleCollection(detail: BrowseDetail, saved: Boolean) {
         if (!graph.appleMusic.signedIn()) {
-            showWarning("Connect Apple Music in Settings to save to your library.")
+            showWarning(graph.text(R.string.error_apple_connect_save))
             return
         }
         updateOpenDetail(detail.id) { it.copy(saved = saved) }
@@ -284,7 +287,7 @@ internal class DetailController(
                 .onSuccess { graph.appleLibrary.refresh() }
                 .onFailure { error ->
                     updateOpenDetail(detail.id) { it.copy(saved = !saved) }
-                    showWarning(error.message ?: if (saved) "Could not save to your library." else "Could not remove from your library.")
+                    showWarning(error.message ?: graph.text(if (saved) R.string.error_save_library else R.string.error_remove_library))
                 }
         }
     }
@@ -301,7 +304,7 @@ internal class DetailController(
             return
         }
         if (graph.auth.state.value !is AuthState.SignedIn) {
-            showWarning("Sign in to YouTube Music to follow artists.")
+            showWarning(graph.text(R.string.error_follow_sign_in))
             return
         }
         val artist = Artist(detail.id, detail.title, detail.artworkUrl, detail.subtitle)
@@ -313,8 +316,7 @@ internal class DetailController(
                 .onFailure { error ->
                     graph.library.setArtistSaved(artist, wasSubscribed)
                     showWarning(
-                        error.message ?: if (subscribe) "Could not follow this artist."
-                        else "Could not unfollow this artist.",
+                        error.message ?: graph.text(if (subscribe) R.string.error_follow else R.string.error_unfollow),
                     )
                 }
         }
@@ -331,7 +333,7 @@ internal class DetailController(
         if (graph.appleLibrary.active) {
             runCatching { withContext(Dispatchers.IO) { graph.appleLibrary.createPlaylist(title, track) } }
                 .onSuccess(onCreated)
-                .onFailure { graph.postWarning(it.message ?: "Could not create the Apple Music playlist.") }
+                .onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_apple_playlist_create)) }
             return@launch
         }
         runCatching {
@@ -339,10 +341,10 @@ internal class DetailController(
         }
             .onSuccess { id ->
                 // Shows up in the library at once; the next sign-in refresh fills in the rest.
-                graph.library.savePlaylist(Playlist(id, title.trim(), author = "You"))
+                graph.library.savePlaylist(Playlist(id, title.trim(), author = graph.text(R.string.library_playlist_author_you)))
                 onCreated(id)
             }
-            .onFailure { graph.postWarning(it.message ?: "Could not create playlist.") }
+            .onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_playlist_create)) }
     }
 
     fun addTrackToPlaylist(playlistId: String, track: Track) = scope.launch {
@@ -356,7 +358,7 @@ internal class DetailController(
                     val open = active?.takeIf { it.id == playlistId } ?: return@onSuccess
                     mutableDetail.value = LoadState.Content(open.copy(tracks = open.tracks + track))
                 }
-                .onFailure { graph.postWarning(it.message ?: "Could not add the song to the Apple Music playlist.") }
+                .onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_apple_playlist_add)) }
             return@launch
         }
         val likedMusic = PlaylistActions.isLikedMusicPlaylist(playlistId)
@@ -370,7 +372,7 @@ internal class DetailController(
             if (likedMusic) graph.library.setLiked(track, true)
             applyRefreshedPlaylist(it)
         }
-            .onFailure { graph.postWarning(it.message ?: "Could not add track to playlist.") }
+            .onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_playlist_add)) }
     }
 
     fun removeTrackFromPlaylist(playlistId: String, track: Track) = scope.launch {
@@ -384,7 +386,7 @@ internal class DetailController(
                     val open = active?.takeIf { it.id == playlistId } ?: return@onSuccess
                     mutableDetail.value = LoadState.Content(open.copy(tracks = open.tracks + track))
                 }
-                .onFailure { graph.postWarning(it.message ?: "Could not add the song to the Apple Music playlist.") }
+                .onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_apple_playlist_add)) }
             return@launch
         }
         val likedMusic = PlaylistActions.isLikedMusicPlaylist(playlistId)
@@ -393,7 +395,7 @@ internal class DetailController(
                 if (likedMusic) graph.library.setLiked(track, false)
                 applyRemovedPlaylistTrack(playlistId, track.id)
             }
-            .onFailure { graph.postWarning(it.message ?: "Could not remove track from playlist.") }
+            .onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_playlist_remove)) }
     }
 
     fun deletePlaylist(playlistId: String) = scope.launch {
@@ -404,7 +406,7 @@ internal class DetailController(
         runCatching {
             withContext(Dispatchers.IO) { graph.playlistActions.delete(playlistId) }
             graph.library.removePlaylist(playlistId)
-        }.onFailure { graph.postWarning(it.message ?: "Could not delete playlist.") }
+        }.onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_playlist_delete)) }
     }
 
     fun moveTrackInActivePlaylist(fromIndex: Int, toIndex: Int) {
@@ -424,7 +426,7 @@ internal class DetailController(
                 val updated = current.withPlaylistTrackMoved(fromIndex, toIndex)
                 mutableDetail.value = LoadState.Content(updated)
                 graph.library.refreshPlaylist(updated.asSavedPlaylist())
-            }.onFailure { graph.postWarning(it.message ?: "Could not reorder the playlist.") }
+            }.onFailure { graph.postWarning(it.message ?: graph.text(R.string.error_playlist_reorder)) }
         }
     }
 

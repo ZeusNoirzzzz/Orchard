@@ -76,6 +76,8 @@ import dev.sfg.orchard.mobile.ui.components.rememberArtworkPalette
 import dev.sfg.orchard.mobile.ui.components.rememberHeroScrimProgress
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Rows shown under "Top songs" before it is expanded. */
 private const val PopularPreviewCount = 5
@@ -155,15 +157,15 @@ internal fun ArtistDetailContent(
             val hasMore = detail.tracks.size > PopularPreviewCount
             val shown = if (showAllPopularTracks || !hasMore) detail.tracks else detail.tracks.take(PopularPreviewCount)
             add(ArtistRow.Title(
-                "Top songs",
+                stringResource(R.string.detail_top_songs),
                 if (hasMore) {{ showAllPopularTracks = !showAllPopularTracks }} else null,
-                if (showAllPopularTracks) "Show less" else null,
+                if (showAllPopularTracks) stringResource(R.string.detail_show_less) else null,
             ))
             shown.forEachIndexed { index, track -> add(ArtistRow.Song(index, track, index == shown.lastIndex)) }
         }
         val sections = detail.sections.map { it.title to it }.ifEmpty {
             if (detail.related.isEmpty()) emptyList()
-            else listOf("Fans also like" to CatalogSection(id = "related", title = "Fans also like", items = detail.related))
+            else listOf(stringResource(R.string.detail_fans_also_like) to CatalogSection(id = "related", title = stringResource(R.string.detail_fans_also_like), items = detail.related))
         }
         // The bio reads best after the music, but ahead of the similar-artists rail that closes the page.
         val similarLast = sections.lastOrNull()?.second?.items?.all { it is CatalogItem.Performer } == true
@@ -180,7 +182,7 @@ internal fun ArtistDetailContent(
     val anchors = rows.mapIndexedNotNull { index, row ->
         when (row) {
             is ArtistRow.Title -> ArtistAnchor(row.title, index)
-            ArtistRow.About -> ArtistAnchor("About", index)
+            ArtistRow.About -> ArtistAnchor(stringResource(R.string.detail_about), index)
             else -> null
         }
     }
@@ -237,7 +239,7 @@ internal fun ArtistDetailContent(
         if (!collapsed) {
             DetailFloatingChrome(onBack = onBack, scrimProgress = scrimProgress, transparent = true) {
                 if (onShareCollection != null) {
-                    ChromeAction(Icons.Rounded.IosShare, "Share artist", { onShareCollection(detail) })
+                    ChromeAction(Icons.Rounded.IosShare, stringResource(R.string.detail_share_artist), { onShareCollection(detail) })
                 }
             }
         }
@@ -263,7 +265,7 @@ internal fun ArtistDetailContent(
 private fun ArtistAboutCard(detail: BrowseDetail, onOpen: (String) -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     HeroAbout(
-        title = "About",
+        title = stringResource(R.string.detail_about),
         text = detail.description,
         collapsedLines = 4,
         html = detail.hasRichDescription(),

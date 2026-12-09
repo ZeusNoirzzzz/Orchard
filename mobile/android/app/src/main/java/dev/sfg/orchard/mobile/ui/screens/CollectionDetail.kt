@@ -78,6 +78,9 @@ import dev.sfg.orchard.mobile.ui.foldable.isFoldableOrWideLayout
 import dev.sfg.orchard.mobile.ui.components.collectionDownloadAction
 import dev.sfg.orchard.mobile.ui.components.filterTracks
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private val SidePanelWidth = 340.dp
 
@@ -213,7 +216,7 @@ internal fun CollectionDetailContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = "${filteredTracks.size} ${if (filteredTracks.size == 1) "track" else "tracks"} found",
+                            text = pluralStringResource(R.plurals.detail_tracks_found, filteredTracks.size, filteredTracks.size),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = CanopyColors.Muted,
                         )
@@ -224,7 +227,7 @@ internal fun CollectionDetailContent(
                         ) {
                             // Glass on the content: the surface pads itself out to a 48dp touch target.
                             Text(
-                                text = "Clear",
+                                text = stringResource(R.string.common_clear),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = Color.White,
                                 modifier = Modifier
@@ -238,9 +241,9 @@ internal fun CollectionDetailContent(
                 if (filteredTracks.isEmpty()) {
                     item {
                         MessagePanel(
-                            title = "No matching tracks",
-                            message = "No songs matching \"$searchQuery\" found in ${detail.title}.",
-                            actionLabel = "Clear search",
+                            title = stringResource(R.string.detail_no_matching_tracks),
+                            message = stringResource(R.string.detail_no_matching_tracks_sub, searchQuery, detail.title),
+                            actionLabel = stringResource(R.string.common_clear_search),
                             onAction = { searchQuery = "" },
                         )
                     }
@@ -309,17 +312,12 @@ internal fun CollectionDetailContent(
                         val totalSeconds = totalMs / 1000
                         val hours = totalSeconds / 3600
                         val remainingMinutes = (totalSeconds % 3600) / 60
-                        val durationSummary = buildString {
-                            if (hours > 0) {
-                                append(", $hours Hour${if (hours > 1) "s" else ""}")
-                                if (remainingMinutes > 0) {
-                                    append(" $remainingMinutes Minute${if (remainingMinutes > 1) "s" else ""}")
-                                }
-                            } else if (remainingMinutes > 0) {
-                                append(", $remainingMinutes Minute${if (remainingMinutes > 1) "s" else ""}")
-                            }
-                        }
-                        val countSummary = "${detail.tracks.size} Song${if (detail.tracks.size == 1) "" else "s"}$durationSummary"
+                        val hoursText = if (hours > 0) pluralStringResource(R.plurals.detail_hours, hours.toInt(), hours.toInt()) else ""
+                        val minutesText =
+                            if (remainingMinutes > 0) pluralStringResource(R.plurals.detail_minutes, remainingMinutes.toInt(), remainingMinutes.toInt()) else ""
+                        val durationSummary = listOf(hoursText, minutesText).filter { it.isNotEmpty() }.joinToString(" ")
+                        val songCount = pluralStringResource(R.plurals.detail_song_count, detail.tracks.size, detail.tracks.size)
+                        val countSummary = if (durationSummary.isEmpty()) songCount else "$songCount, $durationSummary"
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -327,7 +325,7 @@ internal fun CollectionDetailContent(
                         ) {
                             if (detail.year.isNotBlank()) {
                                 Text(
-                                    text = "Released ${detail.year}",
+                                    text = stringResource(R.string.detail_released, detail.year),
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                                     color = Color.White.copy(alpha = 0.50f),
                                 )
@@ -379,7 +377,7 @@ internal fun CollectionDetailContent(
                     }
                 }
             } else if ((!isSearching || searchQuery.isBlank()) && detail.related.isNotEmpty()) {
-                item { HomeSectionTitle(title = "More like this") }
+                item { HomeSectionTitle(title = stringResource(R.string.detail_more_like_this)) }
                 item {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),

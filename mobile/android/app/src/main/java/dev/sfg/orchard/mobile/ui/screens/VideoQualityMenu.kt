@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.app.MusicVideoState
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Quality chip over the picture. The menu lists the heights this video offers. */
 @Composable
@@ -61,13 +63,13 @@ internal fun VideoQualityButton(state: MusicVideoState, onSelect: (Int) -> Unit,
                 .clip(shape)
                 .background(Color.Black.copy(alpha = 0.5f))
                 .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
-                .clickable(onClickLabel = "Video quality") { open = true }
+                .clickable(onClickLabel = stringResource(R.string.video_quality)) { open = true }
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Tune, null, tint = Color.White, modifier = Modifier.padding(end = 6.dp).size(14.dp))
             Text(
-                if (state.height > 0) heightLabel(state.height) else "Quality",
+                if (state.height > 0) heightLabel(state.height) else stringResource(R.string.video_quality_short),
                 color = Color.White,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -79,7 +81,7 @@ internal fun VideoQualityButton(state: MusicVideoState, onSelect: (Int) -> Unit,
             containerColor = CanopyColors.Frost,
             border = BorderStroke(1.dp, CanopyColors.FrostRim),
         ) {
-            QualityItem("Best available", state.maxHeight == 0) { open = false; onSelect(0) }
+            QualityItem(stringResource(R.string.video_quality_best), state.maxHeight == 0) { open = false; onSelect(0) }
             // Before the stream resolves there is no list yet; offer the common steps.
             state.heights.ifEmpty { CommonHeights }.distinct().sortedDescending().forEach { height ->
                 QualityItem(heightLabel(height), state.maxHeight == height) { open = false; onSelect(height) }
@@ -92,7 +94,7 @@ internal fun VideoQualityButton(state: MusicVideoState, onSelect: (Int) -> Unit,
 private fun QualityItem(label: String, chosen: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label, color = CanopyColors.Text, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal) },
-        trailingIcon = { if (chosen) Icon(Icons.Rounded.Check, "Selected", tint = CanopyColors.Accent) },
+        trailingIcon = { if (chosen) Icon(Icons.Rounded.Check, stringResource(R.string.common_selected), tint = CanopyColors.Accent) },
         onClick = onClick,
     )
 }

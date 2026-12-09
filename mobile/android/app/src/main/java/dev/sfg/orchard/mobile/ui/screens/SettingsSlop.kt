@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.playback.slop.SlopAction
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun SlopSettingsRow(settings: OrchardSettings, onSettings: (OrchardSettings) -> Unit) {
@@ -41,29 +43,29 @@ internal fun SlopSettingsRow(settings: OrchardSettings, onSettings: (OrchardSett
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             RowIcon(Icons.Rounded.AutoAwesome)
             Column {
-                RowTitle("AI-generated music")
-                RowSubtitle("Uses the \"Made with AI\" label YouTube shows on the playing song and the next three.")
+                RowTitle(stringResource(R.string.settings_ai_music))
+                RowSubtitle(stringResource(R.string.settings_ai_music_sub))
             }
         }
         Spacer(Modifier.height(14.dp))
         SettingsSegmented(
-            options = listOf(SlopAction.OFF to "Off", SlopAction.MARK to "Mark",
-                SlopAction.SKIP to "Skip", SlopAction.REMOVE to "Remove"),
+            options = listOf(SlopAction.OFF to stringResource(R.string.common_off), SlopAction.MARK to stringResource(R.string.settings_ai_mark),
+                SlopAction.SKIP to stringResource(R.string.settings_ai_skip), SlopAction.REMOVE to stringResource(R.string.common_remove)),
             selected = settings.slopAction,
             onSelect = { onSettings(settings.copy(slopAction = it)) },
         )
         Spacer(Modifier.height(8.dp))
         RowSubtitle(when (settings.slopAction) {
-            SlopAction.OFF -> "Do not check songs."
-            SlopAction.MARK -> "Show an AI badge on flagged songs."
-            SlopAction.SKIP -> "Mark and skip flagged songs."
-            SlopAction.REMOVE -> "Mark and remove flagged songs from the queue."
+            SlopAction.OFF -> stringResource(R.string.settings_ai_off_sub)
+            SlopAction.MARK -> stringResource(R.string.settings_ai_mark_sub)
+            SlopAction.SKIP -> stringResource(R.string.settings_ai_skip_sub)
+            SlopAction.REMOVE -> stringResource(R.string.settings_ai_remove_sub)
         })
     }
     PanelDivider()
     ToggleRow(
-        title = "Audio AI analysis (deprecated)",
-        subtitle = "Also download songs and analyse the audio for AI-generation artifacts. This detector misses newer AI music.",
+        title = stringResource(R.string.settings_ai_audio_scan),
+        subtitle = stringResource(R.string.settings_ai_audio_scan_sub),
         icon = Icons.Rounded.GraphicEq,
         checked = settings.slopAudioScan,
         enabled = settings.slopAction != SlopAction.OFF,

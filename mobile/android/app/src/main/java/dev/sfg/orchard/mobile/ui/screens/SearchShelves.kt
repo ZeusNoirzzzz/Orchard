@@ -56,6 +56,8 @@ import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 // Desktop SearchView colours: light pill for the active filter; idle chips and cards are glass.
 private val PillOn = Color(0xFFF1F0EC)
@@ -102,7 +104,7 @@ internal fun ScopeChips(selected: SearchScope, onSelect: (SearchScope) -> Unit) 
         items(SearchScope.entries) { scope ->
             val on = scope == selected
             Text(
-                scope.label,
+                stringResource(scope.labelRes),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                 color = if (on) PillOnText else SettingsStyle.SegmentIdle,
                 modifier = Modifier
@@ -135,7 +137,7 @@ internal fun TopResultCard(item: CatalogItem, onOpen: () -> Unit, onPlay: () -> 
         ArtworkTile(item.artworkUrl, item.title, Modifier.size(96.dp), radius = if (artist) 48 else 10)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text("Top result", style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), color = SettingsStyle.Caption)
+            Text(stringResource(R.string.search_top_result), style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), color = SettingsStyle.Caption)
             Text(
                 item.title,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, fontWeight = FontWeight.SemiBold),
@@ -155,7 +157,7 @@ internal fun TopResultCard(item: CatalogItem, onOpen: () -> Unit, onPlay: () -> 
         }
         if (isSong) {
             IconButton(onClick = onPlay, modifier = Modifier.size(48.dp).background(PillOn, CircleShape)) {
-                Icon(Icons.Rounded.PlayArrow, "Play", tint = PillOnText, modifier = Modifier.size(26.dp))
+                Icon(Icons.Rounded.PlayArrow, stringResource(R.string.play), tint = PillOnText, modifier = Modifier.size(26.dp))
             }
         }
     }
@@ -199,10 +201,11 @@ internal fun <T : CatalogItem> CoverShelf(entries: List<T>, subtitle: (T) -> Str
     }
 }
 
+@Composable
 private fun CatalogItem.kindLabel(): String = when (this) {
-    is CatalogItem.Song -> "Song · ${track.artist}"
-    is CatalogItem.Record -> "Album · ${album.artist}"
-    is CatalogItem.Performer -> "Artist"
-    is CatalogItem.Collection -> "Playlist · ${playlist.author}"
+    is CatalogItem.Song -> "${stringResource(R.string.common_song)} · ${track.artist}"
+    is CatalogItem.Record -> "${stringResource(R.string.common_album)} · ${album.artist}"
+    is CatalogItem.Performer -> stringResource(R.string.common_artist)
+    is CatalogItem.Collection -> "${stringResource(R.string.common_playlist)} · ${playlist.author}"
     is CatalogItem.Category -> ""
 }

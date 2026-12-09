@@ -59,6 +59,8 @@ import kotlin.math.sin
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.components.AnimatedArtworkVideo
 import dev.sfg.orchard.mobile.ui.components.RemoteArtwork
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Centered square artwork card supporting intelligent dual-deck Adaptive mix
@@ -153,7 +155,7 @@ fun NowPlayingArtworkCard(
                 ) {
                     RemoteArtwork(
                         url = outTrack.artworkUrl,
-                        description = "Artwork for ${outTrack.title}",
+                        description = stringResource(R.string.common_artwork_for, outTrack.title),
                         modifier = Modifier.fillMaxSize(),
                     )
                     SquareAnimatedArtwork(
@@ -201,7 +203,7 @@ fun NowPlayingArtworkCard(
                 ) {
                     RemoteArtwork(
                         url = inTrack.artworkUrl,
-                        description = "Artwork for ${inTrack.title}",
+                        description = stringResource(R.string.common_artwork_for, inTrack.title),
                         modifier = Modifier.fillMaxSize(),
                     )
                     SquareAnimatedArtwork(
@@ -244,7 +246,7 @@ fun NowPlayingArtworkCard(
             ) {
                 RemoteArtwork(
                     url = currentTrack.artworkUrl,
-                    description = "Artwork for ${currentTrack.title}",
+                    description = stringResource(R.string.common_artwork_for, currentTrack.title),
                     modifier = Modifier.fillMaxSize(),
                 )
                 SquareAnimatedArtwork(

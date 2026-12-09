@@ -477,7 +477,7 @@ class OrchardPlaybackService : MediaLibraryService() {
     private fun updateCustomLayout() {
         if (!::mediaSession.isInitialized) return
         val source = authoritativePlayer() ?: return
-        OrchardSessionCallback.applyLayout(mediaSession, source, likedState(OrchardGraph.from(this), source.currentMediaItem))
+        OrchardSessionCallback.applyLayout(this, mediaSession, source, likedState(OrchardGraph.from(this), source.currentMediaItem))
     }
 
     private fun prefetchAround(player: Player) = prefetchAround(player, streamResolver, streamCache, streams::useAppleAtmos) { ioScope.launch { streams.warmAppleAtmos(it) } }

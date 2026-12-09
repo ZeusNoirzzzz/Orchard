@@ -74,6 +74,8 @@ import dev.sfg.orchard.mobile.ui.motion.popOnChange
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Artist hero: faded portrait, centred name (Apple's logo when it has one), then Play, shuffle and follow. */
 @Composable
@@ -167,7 +169,7 @@ private fun ArtistPlayRow(
         ArtistRoundButton(
             onClick = onShuffle,
             icon = Icons.Rounded.Shuffle,
-            contentDescription = "Shuffle",
+            contentDescription = stringResource(R.string.common_shuffle),
             enabled = shuffleEnabled,
             modifier = Modifier.riseIn(2, fromScale = 0.6f),
         )
@@ -184,7 +186,7 @@ private fun ArtistPlayRow(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = playTint, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Play",
+                    text = stringResource(R.string.play),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = playTint,
                 )
@@ -193,7 +195,7 @@ private fun ArtistPlayRow(
         ArtistRoundButton(
             onClick = onFollow,
             icon = if (isSaved) Icons.Filled.Favorite else Icons.Rounded.FavoriteBorder,
-            contentDescription = if (isSaved) "Unfollow artist" else "Follow artist",
+            contentDescription = stringResource(if (isSaved) R.string.detail_unfollow else R.string.detail_follow),
             tint = CanopyColors.Favorite,
             modifier = Modifier.riseIn(4, fromScale = 0.6f),
         )
@@ -234,6 +236,6 @@ private fun ArtistRoundButton(
 @Composable
 fun DetailBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onBack, modifier = modifier.padding(start = 8.dp, top = 8.dp)) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = CanopyColors.Text)
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = CanopyColors.Text)
     }
 }

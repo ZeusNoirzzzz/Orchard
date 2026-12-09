@@ -76,6 +76,8 @@ import dev.sfg.orchard.mobile.ui.components.TrackActionsPopup
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun ExplicitBadge(modifier: Modifier = Modifier) {
@@ -130,7 +132,7 @@ fun AnimatedFavoriteButton(liked: Boolean, onLiked: () -> Unit, modifier: Modifi
     ) {
         Icon(
             imageVector = if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-            contentDescription = if (liked) "Remove from liked songs" else "Save to liked songs",
+            contentDescription = stringResource(if (liked) R.string.player_unlike_song else R.string.player_like_song),
             tint = if (liked) CanopyColors.Favorite else Color.White.copy(alpha = 0.75f),
             modifier = Modifier.size(28.dp),
         )
@@ -163,7 +165,7 @@ fun OverflowButton(onClick: () -> Unit, modifier: Modifier = Modifier, glass: Bo
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = Icons.Filled.MoreHoriz,
-                contentDescription = "More options",
+                contentDescription = stringResource(R.string.common_more_options),
                 tint = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.size(20.dp),
             )
@@ -328,10 +330,11 @@ fun TrackInfoRow(
     }
 }
 
+@Composable
 fun PlaybackSnapshot.playingFromLabel(): String {
     val engagement =
         Regex("\\b(?:plays?|views?|listeners?|subscribers?)\\b", RegexOption.IGNORE_CASE)
     return contextTitle.takeIf { it.isNotBlank() && !engagement.containsMatchIn(it) }
         ?: currentTrack?.album?.takeIf { it.isNotBlank() && !engagement.containsMatchIn(it) }
-        ?: "Your Queue"
+        ?: stringResource(R.string.player_your_queue)
 }

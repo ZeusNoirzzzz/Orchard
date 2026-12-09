@@ -60,6 +60,8 @@ import dev.sfg.orchard.mobile.spotify.SpotifyTokenHarvester
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** In-app Spotify login screen that captures the sp_dc session cookie. */
 @SuppressLint("SetJavaScriptEnabled")
@@ -99,10 +101,10 @@ fun SpotifyLoginScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Log in to Spotify") },
+            title = { Text(stringResource(R.string.login_spotify_title)) },
             navigationIcon = {
                 IconButton(onClick = onCancel) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -147,7 +149,7 @@ fun SpotifyLoginScreen(
                                 super.onReceivedError(view, request, error)
                                 if (request.isForMainFrame) {
                                     pageError = error.description?.toString().orEmpty()
-                                        .ifBlank { "The Spotify login page could not be loaded." }
+                                        .ifBlank { context.getString(R.string.login_spotify_load_failed) }
                                 }
                             }
 
@@ -158,7 +160,7 @@ fun SpotifyLoginScreen(
                             ) {
                                 super.onReceivedHttpError(view, request, errorResponse)
                                 if (request.isForMainFrame) {
-                                    pageError = "Spotify returned an error (${errorResponse.statusCode})."
+                                    pageError = context.getString(R.string.login_spotify_http_error, errorResponse.statusCode)
                                 }
                             }
                         }
@@ -188,7 +190,7 @@ fun SpotifyLoginScreen(
                 ) {
                     Column(Modifier.padding(16.dp)) {
                         Text(
-                            "Failed to load Spotify login",
+                            stringResource(R.string.login_spotify_failed),
                             style = MaterialTheme.typography.titleMedium,
                             color = CanopyColors.Danger,
                         )
@@ -198,7 +200,7 @@ fun SpotifyLoginScreen(
                             color = CanopyColors.Muted,
                         )
                         TextButton(onClick = { webView?.reload() }) {
-                            Text("Retry")
+                            Text(stringResource(R.string.common_retry))
                         }
                     }
                 }

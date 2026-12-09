@@ -25,6 +25,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
+import dev.sfg.orchard.connect.R
 
 @UnstableApi
 class PlaybackErrorMessagesTest {
@@ -46,13 +47,16 @@ class PlaybackErrorMessagesTest {
     @Test
     fun `skips the generic source error label on either side of the readable message`() {
         val raw = IllegalStateException("Source error", IOException("Response code: 403"))
-        assertEquals("Response code: 403", playbackErrorMessage(raw))
+        assertEquals("Response code: 403", playbackErrorMessage(raw) { text(it) })
 
         val rewrapped = IllegalStateException("Response code: 403", IllegalStateException("Source error"))
-        assertEquals("Response code: 403", playbackErrorMessage(rewrapped))
+        assertEquals("Response code: 403", playbackErrorMessage(rewrapped) { text(it) })
 
-        assertEquals("Playback failed.", playbackErrorMessage(IllegalStateException("Source error", IOException())))
+        assertEquals("Playback failed.", playbackErrorMessage(IllegalStateException("Source error", IOException())) { text(it) })
     }
+
+    /** Stands in for the app's resources: only the generic fallback is spelled out. */
+    private fun text(id: Int): String = if (id == R.string.error_playback_failed) "Playback failed." else "#$id"
 
     private class CdnFailure : IOException()
 }

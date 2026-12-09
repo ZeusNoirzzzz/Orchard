@@ -48,21 +48,25 @@ import dev.sfg.orchard.mobile.qobuz.QobuzQuality
 import dev.sfg.orchard.mobile.qobuz.QobuzStatus
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Services listed under Connections; each opens its own detail page. */
-internal enum class ConnectionService(val title: String, val blurb: String) {
-    Discord("Discord", "Share what you’re listening to"),
-    Lastfm("Last.fm", "Send now-playing updates and completed listens"),
-    ListenBrainz("ListenBrainz", "Send listens with your user token"),
-    Spotify("Spotify", "Canvas videos in the player"),
-    Qobuz("Qobuz", "Lossless and Hi-Res audio"),
-    AppleMusic("Apple Music", "Connect your Apple Music subscription"),
-    Orchard("Orchard Account", "Use your account across devices"),
+internal enum class ConnectionService(@StringRes val titleRes: Int, @StringRes val blurbRes: Int) {
+    Discord(R.string.settings_connection_discord, R.string.settings_connection_discord_sub),
+    Lastfm(R.string.settings_connection_lastfm, R.string.settings_connection_lastfm_sub),
+    ListenBrainz(R.string.settings_connection_listenbrainz, R.string.settings_connection_listenbrainz_sub),
+    Spotify(R.string.settings_connection_spotify, R.string.settings_connection_spotify_sub),
+    Qobuz(R.string.settings_connection_qobuz, R.string.settings_connection_qobuz_sub),
+    AppleMusic(R.string.settings_connection_apple_music, R.string.settings_connection_apple_music_sub),
+    Orchard(R.string.settings_connection_orchard, R.string.settings_connection_orchard_sub),
 }
 
 /** One-line state for a service; [summary] doubles as the row subtitle. */
 internal data class ConnectionStatus(val connected: Boolean, val summary: String)
 
+@Composable
 internal fun connectionStatuses(
     settings: OrchardSettings,
     discordStatus: DiscordPresenceStatus,
@@ -73,39 +77,39 @@ internal fun connectionStatuses(
     appleMusicStatus: ConnectionStatus,
 ): Map<ConnectionService, ConnectionStatus> = mapOf(
     ConnectionService.Discord to when {
-        !settings.discordPresenceEnabled -> ConnectionStatus(false, "Presence off")
-        discordStatus is DiscordPresenceStatus.Sharing -> ConnectionStatus(true, "Sharing presence")
-        discordStatus is DiscordPresenceStatus.Ready -> ConnectionStatus(true, "Ready")
+        !settings.discordPresenceEnabled -> ConnectionStatus(false, stringResource(R.string.settings_discord_presence_off))
+        discordStatus is DiscordPresenceStatus.Sharing -> ConnectionStatus(true, stringResource(R.string.settings_discord_sharing))
+        discordStatus is DiscordPresenceStatus.Ready -> ConnectionStatus(true, stringResource(R.string.settings_discord_ready))
         discordStatus is DiscordPresenceStatus.Error -> ConnectionStatus(false, discordStatus.message)
-        else -> ConnectionStatus(false, "Discord app not installed")
+        else -> ConnectionStatus(false, stringResource(R.string.settings_discord_not_installed))
     },
     ConnectionService.Lastfm to when (lastfmState) {
-        is LastfmState.Connected -> ConnectionStatus(true, "Scrobbling on")
-        LastfmState.Connecting -> ConnectionStatus(false, "Starting browser authorization…")
-        is LastfmState.Pending -> ConnectionStatus(false, "Approve Orchard in your browser, then finish")
+        is LastfmState.Connected -> ConnectionStatus(true, stringResource(R.string.settings_lastfm_scrobbling))
+        LastfmState.Connecting -> ConnectionStatus(false, stringResource(R.string.settings_lastfm_starting))
+        is LastfmState.Pending -> ConnectionStatus(false, stringResource(R.string.settings_lastfm_approve))
         is LastfmState.Error -> ConnectionStatus(false, lastfmState.message)
-        LastfmState.SignedOut -> ConnectionStatus(false, ConnectionService.Lastfm.blurb)
+        LastfmState.SignedOut -> ConnectionStatus(false, stringResource(ConnectionService.Lastfm.blurbRes))
     },
     ConnectionService.ListenBrainz to when (listenBrainzState) {
-        is ListenBrainzState.Connected -> ConnectionStatus(true, "Connected as ${listenBrainzState.user}")
-        ListenBrainzState.Validating -> ConnectionStatus(false, "Checking your token…")
+        is ListenBrainzState.Connected -> ConnectionStatus(true, stringResource(R.string.settings_connected_as, listenBrainzState.user))
+        ListenBrainzState.Validating -> ConnectionStatus(false, stringResource(R.string.settings_checking_token))
         is ListenBrainzState.Error -> ConnectionStatus(false, listenBrainzState.message)
-        ListenBrainzState.SignedOut -> ConnectionStatus(false, ConnectionService.ListenBrainz.blurb)
+        ListenBrainzState.SignedOut -> ConnectionStatus(false, stringResource(ConnectionService.ListenBrainz.blurbRes))
     },
     ConnectionService.Spotify to if (settings.spotifySpdc.isNotBlank()) {
-        ConnectionStatus(true, if (settings.spotifyCanvasEnabled) "Canvas on" else "Canvas off")
+        ConnectionStatus(true, if (settings.spotifyCanvasEnabled) stringResource(R.string.settings_spotify_canvas_on) else stringResource(R.string.settings_spotify_canvas_off))
     } else {
-        ConnectionStatus(false, ConnectionService.Spotify.blurb)
+        ConnectionStatus(false, stringResource(ConnectionService.Spotify.blurbRes))
     },
     ConnectionService.Qobuz to if (qobuzStatus.isConnected) {
-        ConnectionStatus(true, if (qobuzStatus.enabled) qobuzStatus.quality.label else "Disabled")
+        ConnectionStatus(true, stringResource(if (qobuzStatus.enabled) qobuzStatus.quality.labelRes else R.string.common_disabled))
     } else {
-        ConnectionStatus(false, ConnectionService.Qobuz.blurb)
+        ConnectionStatus(false, stringResource(ConnectionService.Qobuz.blurbRes))
     },
     ConnectionService.Orchard to if (orchardEmail.isNotBlank()) {
-        ConnectionStatus(true, "Signed in as $orchardEmail")
+        ConnectionStatus(true, stringResource(R.string.settings_signed_in_as, orchardEmail))
     } else {
-        ConnectionStatus(false, ConnectionService.Orchard.blurb)
+        ConnectionStatus(false, stringResource(ConnectionService.Orchard.blurbRes))
     },
     ConnectionService.AppleMusic to appleMusicStatus,
 )
@@ -121,7 +125,7 @@ internal fun ConnectionsList(
         .filter { it != ConnectionService.AppleMusic }
         .partition { statuses[it]?.connected == true }
     if (connected.isNotEmpty()) {
-        SectionLabel("Connected")
+        SectionLabel(stringResource(R.string.settings_section_connected))
         SettingsPanel(index = 1) {
             connected.forEachIndexed { index, service ->
                 if (index > 0) PanelDivider()
@@ -130,7 +134,7 @@ internal fun ConnectionsList(
         }
     }
     if (available.isNotEmpty()) {
-        SectionLabel("Available", 2)
+        SectionLabel(stringResource(R.string.settings_section_available), 2)
         SettingsPanel(index = 3) {
             available.forEachIndexed { index, service ->
                 if (index > 0) PanelDivider()
@@ -147,7 +151,7 @@ private fun ConnectionRow(
     onOpen: (ConnectionService) -> Unit,
 ) {
     SettingsRow(
-        title = service.title,
+        title = stringResource(service.titleRes),
         subtitle = status.summary,
         leading = if (service == ConnectionService.AppleMusic && BuildConfig.APPLE_MUSIC_LOGO) {
             { AppleMusicLogo(Modifier.size(36.dp)) }
@@ -168,7 +172,7 @@ private fun ConnectionRow(
                 border = BorderStroke(1.dp, SettingsStyle.ButtonBorder),
             ) {
                 Text(
-                    "Connect",
+                    stringResource(R.string.common_connect),
                     style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                     color = SettingsStyle.Title,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -190,7 +194,7 @@ internal fun ConnectionChip(status: ConnectionStatus, modifier: Modifier = Modif
     ) {
         Box(Modifier.defaultMinSize(minHeight = 28.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text(
-                if (lit) "Connected" else "Not connected",
+                stringResource(if (lit) R.string.settings_chip_connected else R.string.settings_chip_not_connected),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
                 color = if (lit) SettingsStyle.SageSoft else SettingsStyle.Description,
             )

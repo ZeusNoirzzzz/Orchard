@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** 0 over the hero art, 1 once the list has scrolled 300dp past it. */
 @Composable
@@ -111,7 +113,7 @@ fun DetailFloatingChrome(
             HeroCircleButton(
                 onClick = onBack,
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.common_back),
                 size = 44.dp,
                 glass = !transparent,
             )

@@ -62,6 +62,8 @@ import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 internal val HomeCardWidth = 156.dp
 
@@ -140,7 +142,7 @@ internal fun CircularArtistCard(item: CatalogItem, onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            text = catalogSubtitle(item).ifBlank { "Artist" },
+            text = catalogSubtitle(item).ifBlank { stringResource(R.string.common_artist) },
             style = MaterialTheme.typography.bodySmall.copy(
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Medium,

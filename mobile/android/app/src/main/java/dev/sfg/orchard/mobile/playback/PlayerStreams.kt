@@ -52,6 +52,7 @@ import dev.sfg.orchard.mobile.playback.apple.AppleMusicVideos
 import dev.sfg.orchard.mobile.playback.apple.LicensedMediaDataSource
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.ConcurrentHashMap
+import dev.sfg.orchard.connect.R
 
 /**
  * Turns stable `orchard://` URIs into fetchable streams for both players. Resolution runs on
@@ -76,8 +77,8 @@ internal class PlayerStreams(
         blocked = {
             when {
                 graph.settings.settings.value.homeSource != APPLE_MUSIC_SOURCE ->
-                    "SooFye plays YouTube Music only."
-                !graph.appleMusic.signedIn() -> "Connect Apple Music in Settings to play this song."
+                    graph.text(R.string.error_youtube_only)
+                !graph.appleMusic.signedIn() -> graph.text(R.string.error_apple_connect_play)
                 else -> null
             }
         },
@@ -89,8 +90,8 @@ internal class PlayerStreams(
     val appleVideos = AppleMusicVideos(graph.appleMusic, graph.http, {
         when {
             graph.settings.settings.value.homeSource != APPLE_MUSIC_SOURCE ->
-                "SooFye plays YouTube Music only."
-            !graph.appleMusic.signedIn() -> "Connect Apple Music in Settings to play this video."
+                graph.text(R.string.error_youtube_only)
+            !graph.appleMusic.signedIn() -> graph.text(R.string.error_apple_connect_video)
             else -> null
         }
     }) { graph.settings.settings.value.videoMaxHeight }

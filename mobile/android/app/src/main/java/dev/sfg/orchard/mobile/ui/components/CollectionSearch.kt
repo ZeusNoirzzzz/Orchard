@@ -66,6 +66,8 @@ import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import java.text.Normalizer
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Normalizes input string for search comparisons by stripping diacritics / accents
@@ -146,7 +148,7 @@ fun CollectionTopSearchBar(
     onQueryChange: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Find in playlist",
+    placeholder: String = stringResource(R.string.detail_find_in_playlist),
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -174,7 +176,7 @@ fun CollectionTopSearchBar(
             Box(Modifier.glassPane(CircleShape, GlassTone.CONTROL), contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Exit search",
+                    contentDescription = stringResource(R.string.detail_exit_search),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp),
                 )
@@ -248,7 +250,7 @@ fun CollectionTopSearchBar(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Rounded.Close,
-                                contentDescription = "Clear search",
+                                contentDescription = stringResource(R.string.common_clear_search),
                                 tint = Color.White,
                                 modifier = Modifier.size(14.dp),
                             )

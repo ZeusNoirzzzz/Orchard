@@ -36,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.ArtworkSource
 import dev.sfg.orchard.mobile.model.OrchardSettings
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Rows of the order list; signed in to Apple Music, m8tec and boidu share one Apple row. */
 private fun artworkRows(order: List<ArtworkSource>, apple: Boolean): List<List<ArtworkSource>> {
@@ -60,10 +62,10 @@ internal fun ArtworkSourceOrder(settings: OrchardSettings, onSettings: (OrchardS
         onSettings(settings.copy(artworkSourceOrder = reordered.flatten()))
     }
     Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-        RowTitle("Artwork source order")
+        RowTitle(stringResource(R.string.settings_artwork_order))
         RowSubtitle(
-            if (apple) "Try sources from top to bottom for moving artwork. Apple Music replaces m8tec and boidu while you're signed in"
-            else "Try sources from top to bottom for moving artwork",
+            if (apple) stringResource(R.string.settings_artwork_order_apple_sub)
+            else stringResource(R.string.settings_artwork_order_sub),
         )
         Column(Modifier.padding(top = 8.dp)) {
             rows.forEachIndexed { index, row ->
@@ -72,10 +74,10 @@ internal fun ArtworkSourceOrder(settings: OrchardSettings, onSettings: (OrchardS
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(label, color = SettingsStyle.Title, modifier = Modifier.weight(1f))
                     IconButton(onClick = { move(index, index - 1) }, enabled = index > 0) {
-                        Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move $label up")
+                        Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(R.string.common_move_up, label))
                     }
                     IconButton(onClick = { move(index, index + 1) }, enabled = index < rows.lastIndex) {
-                        Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move $label down")
+                        Icon(Icons.Rounded.ArrowDownward, contentDescription = stringResource(R.string.common_move_down, label))
                     }
                 }
             }

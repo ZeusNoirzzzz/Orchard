@@ -48,6 +48,8 @@ import okhttp3.OkHttpClient
 import org.json.JSONObject
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /** What the lyrics view shows; [translations] is index-aligned with [lines] when they match. */
 data class LyricTranslationState(
@@ -77,6 +79,7 @@ class LyricTranslator(
     /** Apple's translation of a song's lyrics as `{line key: text}` for a BCP 47 tag; empty when it has none. */
     private val appleTranslation: suspend (songId: String, language: String) -> Map<String, String> = { _, _ -> emptyMap() },
 ) {
+    private val appContext = context.applicationContext
     val packs = TranslationPacks(context.applicationContext, http)
     private val store = TranslationStore(context.applicationContext)
     private val apiKeys = TranslationApiKeys(context.applicationContext)
@@ -245,13 +248,13 @@ class LyricTranslator(
         val pack = packs.resolve(source, config.quality)
         if (pack == null || pack.baseUrl.isEmpty()) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.UNSUPPORTED,
-                message = "$sourceName lyrics can't be translated yet.")
+                message = AppLanguage.text(appContext, R.string.lyrics_translate_unsupported, sourceName))
             return
         }
         activePack = pack.id
         if (removed?.let { it.first == pack.id && it.second === lines } == true) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = "The $sourceName model was removed.")
+                message = AppLanguage.text(appContext, R.string.lyrics_translate_model_removed, sourceName))
             return
         }
 
@@ -262,7 +265,7 @@ class LyricTranslator(
         val results = arrayOfNulls<String>(lines.size)
         val cached = withContext(Dispatchers.IO) { store.lookup(pack.revision, pending.keys) }
         cached.forEach { (text, translation) -> pending.remove(text)?.forEach { results[it] = shown(text, translation) } }
-        val ready = base.copy(status = LyricTranslationState.Status.READY, message = "Translated from $sourceName")
+        val ready = base.copy(status = LyricTranslationState.Status.READY, message = AppLanguage.text(appContext, R.string.lyrics_translated_from, sourceName))
         if (pending.isEmpty()) {
             mutableState.value = ready.copy(translations = results.toList())
             return
@@ -271,7 +274,7 @@ class LyricTranslator(
         try {
             if (!packs.installed(pack)) {
                 mutableState.value = base.copy(status = LyricTranslationState.Status.DOWNLOADING,
-                    message = "Downloading the $sourceName model", translations = results.toList())
+                    message = AppLanguage.text(appContext, R.string.lyrics_translate_downloading, sourceName), translations = results.toList())
                 packs.download(pack) { fraction ->
                     // Whole percents only; a 20 MB download would otherwise recompose the lyrics thousands of times.
                     mutableState.update { if ((it.progress * 100).toInt() == (fraction * 100).toInt()) it else it.copy(progress = fraction) }
@@ -279,7 +282,7 @@ class LyricTranslator(
                 mutableInstalled.value = withContext(Dispatchers.IO) { packs.installedPacks() }
             }
             mutableState.value = base.copy(status = LyricTranslationState.Status.TRANSLATING,
-                message = "Translating from $sourceName", translations = results.toList())
+                message = AppLanguage.text(appContext, R.string.lyrics_translating_from, sourceName), translations = results.toList())
             val job = generation.get()
             withContext(modelThread) {
                 unload?.cancel()
@@ -307,7 +310,7 @@ class LyricTranslator(
             throw cancelled
         } catch (error: Throwable) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = error.message ?: "Translation failed", translations = results.toList())
+                message = error.message ?: AppLanguage.text(appContext, R.string.lyrics_translation_failed), translations = results.toList())
         }
     }
 
@@ -317,7 +320,7 @@ class LyricTranslator(
         val language = appleLanguage(target)
         if (lines.all { it.key == null }) return false
         mutableState.value = LyricTranslationState(LyricTranslationState.Status.TRANSLATING,
-            message = "Checking Apple Music for a translation", lines = lines, translations = List(lines.size) { null })
+            message = AppLanguage.text(appContext, R.string.lyrics_checking_apple), lines = lines, translations = List(lines.size) { null })
         val found = try {
             appleTranslation(songId, language)
         } catch (cancelled: CancellationException) {
@@ -327,7 +330,7 @@ class LyricTranslator(
         }
         if (found.isEmpty()) return false
         mutableState.value = LyricTranslationState(LyricTranslationState.Status.READY,
-            message = "Translated by Apple Music", lines = lines,
+            message = AppLanguage.text(appContext, R.string.lyrics_translated_apple), lines = lines,
             translations = lines.map { line -> line.key?.let(found::get)?.let { shown(lineText(line), it) } })
         return true
     }
@@ -343,25 +346,25 @@ class LyricTranslator(
         }
         val results = arrayOfNulls<String>(lines.size)
         if (pending.isEmpty()) {
-            mutableState.value = base.copy(message = "Lyrics are already in the selected language")
+            mutableState.value = base.copy(message = AppLanguage.text(appContext, R.string.lyrics_already_in_language))
             return
         }
         try {
-            if (config.model.isBlank()) error("Enter a translation model in Settings.")
+            if (config.model.isBlank()) error(AppLanguage.text(appContext, R.string.lyrics_translate_need_model))
             val key = withContext(Dispatchers.IO) { apiKeys.load(config.provider) }
-            if (config.provider != LyricTranslationProvider.CUSTOM && key.isBlank()) error("Add an API key in Settings.")
+            if (config.provider != LyricTranslationProvider.CUSTOM && key.isBlank()) error(AppLanguage.text(appContext, R.string.lyrics_translate_need_key))
             RemoteLyricTranslation.endpoint(config.provider, config.endpoint, key)
             val revision = RemoteLyricTranslation.cacheRevision(config.provider, config.model, config.endpoint, config.target)
             val cached = withContext(Dispatchers.IO) { store.lookup(revision, pending.keys) }
             cached.forEach { (text, translation) -> pending.remove(text)?.forEach { results[it] = shown(text, translation) } }
             val ready = base.copy(status = LyricTranslationState.Status.READY,
-                message = "Translated with ${config.provider.label}")
+                message = AppLanguage.text(appContext, R.string.lyrics_translated_with, AppLanguage.text(appContext, config.provider.labelRes)))
             if (pending.isEmpty()) {
                 mutableState.value = ready.copy(translations = results.toList())
                 return
             }
             mutableState.value = base.copy(status = LyricTranslationState.Status.TRANSLATING,
-                message = "Translating with ${config.provider.label}", translations = results.toList())
+                message = AppLanguage.text(appContext, R.string.lyrics_translating_with, AppLanguage.text(appContext, config.provider.labelRes)), translations = results.toList())
             // Twenty-four lines fit comfortably in a response without losing chorus alignment.
             pending.keys.toList().chunked(RemoteLyricTranslation.BATCH_SIZE).forEach { batch ->
                 val output = remote.translate(config.provider, config.model, config.endpoint, key, batch, config.target)
@@ -372,14 +375,14 @@ class LyricTranslator(
                     pending.remove(text)?.forEach { results[it] = shown(text, translated) }
                 }
                 mutableState.value = base.copy(status = LyricTranslationState.Status.TRANSLATING,
-                    message = "Translating with ${config.provider.label}", translations = results.toList())
+                    message = AppLanguage.text(appContext, R.string.lyrics_translating_with, AppLanguage.text(appContext, config.provider.labelRes)), translations = results.toList())
             }
             mutableState.value = ready.copy(translations = results.toList())
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = error.message ?: "Translation failed", translations = results.toList())
+                message = error.message ?: AppLanguage.text(appContext, R.string.lyrics_translation_failed), translations = results.toList())
         }
     }
 
@@ -388,25 +391,26 @@ class LyricTranslator(
         val mask = remoteMask(texts, target)
         val wanted = texts.filterIndexed { index, text -> mask[index] && text.isNotEmpty() }.distinct()
         val base = LyricTranslationState(LyricTranslationState.Status.TRANSLATING,
-            message = "Translating with Orchard Account", lines = lines, translations = List(lines.size) { null })
+            message = AppLanguage.text(appContext, R.string.lyrics_translating_with, AppLanguage.text(appContext, R.string.settings_translation_orchard)),
+            lines = lines, translations = List(lines.size) { null })
         if (wanted.isEmpty()) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.IDLE,
-                message = "Lyrics are already in the selected language")
+                message = AppLanguage.text(appContext, R.string.lyrics_already_in_language))
             return
         }
         mutableState.value = base
         try {
-            check(account.state.value.signedIn) { "Sign in to Orchard to translate lyrics." }
+            check(account.state.value.signedIn) { AppLanguage.text(appContext, R.string.lyrics_account_sign_in) }
             val output = accountRemote.translate(songId, wanted, target.key)
             val translations = wanted.zip(output).toMap()
             mutableState.value = base.copy(status = LyricTranslationState.Status.READY,
-                message = "Translated with Orchard Account",
+                message = AppLanguage.text(appContext, R.string.lyrics_translated_with, AppLanguage.text(appContext, R.string.settings_translation_orchard)),
                 translations = texts.map { text -> translations[text]?.let { shown(text, it) } })
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = error.message ?: "Account translation failed")
+                message = error.message ?: AppLanguage.text(appContext, R.string.lyrics_account_failed))
         }
     }
 

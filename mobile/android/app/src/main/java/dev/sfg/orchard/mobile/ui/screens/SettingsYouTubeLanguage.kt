@@ -26,22 +26,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.youtube.youTubeLanguages
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun YouTubeLanguageRow(language: String, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val choices = remember { listOf("system" to "System default") + youTubeLanguages() }
+    val systemDefault = stringResource(R.string.settings_youtube_language_system)
+    val choices = remember(systemDefault) { listOf("system" to systemDefault) + youTubeLanguages() }
     val label = choices.firstOrNull { it.first == language }?.second ?: language
     ActionRow(
-        title = "YouTube Music language",
-        subtitle = "Language for song titles and catalog information",
+        title = stringResource(R.string.settings_youtube_language),
+        subtitle = stringResource(R.string.settings_youtube_language_sub),
         icon = Icons.Rounded.Language,
         value = label,
         onClick = { open = true },
     )
     if (open) AlertDialog(
         onDismissRequest = { open = false },
-        title = { Text("YouTube Music language") },
+        title = { Text(stringResource(R.string.settings_youtube_language)) },
         text = {
             LazyColumn(Modifier.heightIn(max = 400.dp)) {
                 items(choices, key = { it.first }) { (value, name) ->
@@ -51,7 +54,7 @@ internal fun YouTubeLanguageRow(language: String, onSelect: (String) -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.common_close)) } },
         containerColor = CanopyColors.Frost,
         modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
     )

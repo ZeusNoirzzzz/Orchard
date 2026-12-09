@@ -76,6 +76,9 @@ import dev.sfg.orchard.mobile.social.PartyStatus
 import dev.sfg.orchard.mobile.social.cleanRoomCode
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun FrostedListeningPartyPanel(
@@ -103,7 +106,7 @@ internal fun FrostedListeningPartyPanel(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Listening party",
+                        text = stringResource(R.string.party_title),
                         style =
                             MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = CanopyColors.Text,
@@ -138,7 +141,7 @@ private fun FrostedInactiveParty(
     val accent = LocalAccent.current
 
     Text(
-        text = "Listen to the same music together.",
+        text = stringResource(R.string.party_sub),
         style = MaterialTheme.typography.bodyMedium,
         color = CanopyColors.Muted,
     )
@@ -149,7 +152,7 @@ private fun FrostedInactiveParty(
     TextField(
         value = codeInput,
         onValueChange = { codeInput = cleanRoomCode(it).take(ROOM_CODE_LENGTH) },
-        placeholder = { Text("Room code", color = CanopyColors.Muted) },
+        placeholder = { Text(stringResource(R.string.party_room_code_hint), color = CanopyColors.Muted) },
         singleLine = true,
         leadingIcon = {
             Icon(
@@ -163,7 +166,7 @@ private fun FrostedInactiveParty(
                 IconButton(onClick = { codeInput = "" }) {
                     Icon(
                         Icons.Rounded.Close,
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(R.string.common_clear),
                         tint = CanopyColors.Muted,
                     )
                 }
@@ -175,7 +178,7 @@ private fun FrostedInactiveParty(
                         }
                     }
                 ) {
-                    Icon(Icons.Rounded.ContentPaste, contentDescription = "Paste", tint = accent)
+                    Icon(Icons.Rounded.ContentPaste, contentDescription = stringResource(R.string.party_paste), tint = accent)
                 }
             }
         },
@@ -204,7 +207,7 @@ private fun FrostedInactiveParty(
                 ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.Black),
             modifier = Modifier.weight(1f).height(44.dp),
         ) {
-            Text("Join party", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(stringResource(R.string.party_join), fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
 
         OutlinedButton(
@@ -215,7 +218,7 @@ private fun FrostedInactiveParty(
                 Modifier.weight(1f).height(44.dp).border(1.dp, CanopyColors.Rule, CircleShape),
         ) {
             Text(
-                "Start a party",
+                stringResource(R.string.party_start),
                 fontWeight = FontWeight.Bold,
                 color = CanopyColors.Text,
                 fontSize = 14.sp,
@@ -232,11 +235,11 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
     // Session Status Label
     val statusText =
         when (party.status) {
-            PartyStatus.CONNECTING -> "Connecting to room…"
-            PartyStatus.OFFLINE -> "Reconnecting to listening party…"
+            PartyStatus.CONNECTING -> stringResource(R.string.party_connecting)
+            PartyStatus.OFFLINE -> stringResource(R.string.party_reconnecting)
             else ->
-                if (party.isHost) "Hosting Session • All listeners follow your queue"
-                else "Synced • Following host's playback"
+                if (party.isHost) stringResource(R.string.party_hosting)
+                else stringResource(R.string.party_synced)
         }
 
     Text(
@@ -260,7 +263,7 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "ROOM CODE",
+                    text = stringResource(R.string.party_room_code),
                     style =
                         MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
@@ -293,7 +296,7 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                             copyToClipboard(context, party.code, label = "Orchard Room Code")
                             Toast.makeText(
                                     context,
-                                    "Room code copied to clipboard",
+                                    context.getString(R.string.party_code_copied),
                                     Toast.LENGTH_SHORT,
                                 )
                                 .show()
@@ -318,7 +321,7 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Copy Code",
+                                text = stringResource(R.string.party_copy_code),
                                 style =
                                     MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.Bold
@@ -339,11 +342,11 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                                     type = "text/plain"
                                     putExtra(
                                         Intent.EXTRA_TEXT,
-                                        "Join my Orchard listening party! Room code: ${party.code}\n$shareUrl",
+                                        context.getString(R.string.party_share_text, party.code, shareUrl),
                                     )
                                 }
                             context.startActivity(
-                                Intent.createChooser(sendIntent, "Share listening party link")
+                                Intent.createChooser(sendIntent, context.getString(R.string.party_share_link))
                             )
                         },
                         shape = CircleShape,
@@ -366,7 +369,7 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Share",
+                                text = stringResource(R.string.common_share),
                                 style =
                                     MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.Bold
@@ -384,11 +387,8 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
     Spacer(Modifier.height(14.dp))
     Text(
         text =
-            when (party.peers.size) {
-                0 -> "No other listeners in the room yet"
-                1 -> "1 other listener"
-                else -> "${party.peers.size} other listeners"
-            },
+            if (party.peers.isEmpty()) stringResource(R.string.party_no_listeners)
+            else pluralStringResource(R.plurals.party_other_listeners, party.peers.size, party.peers.size),
         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
         color = CanopyColors.Muted,
     )
@@ -411,7 +411,7 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                 .border(1.dp, CanopyColors.Danger.copy(alpha = 0.35f), CircleShape),
     ) {
         Text(
-            text = if (party.isHost) "End Party (Close Room)" else "Leave Party",
+            text = stringResource(if (party.isHost) R.string.party_end else R.string.party_leave),
             color = CanopyColors.Danger,
             fontWeight = FontWeight.Bold,
         )
@@ -438,7 +438,7 @@ private fun FrostedPeerRow(peer: PartyPeer) {
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                text = peer.name.ifBlank { "Listener" },
+                text = peer.name.ifBlank { stringResource(R.string.home_listener) },
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = CanopyColors.Text,
                 modifier = Modifier.weight(1f),
@@ -456,7 +456,7 @@ private fun FrostedPeerRow(peer: PartyPeer) {
                 Spacer(Modifier.width(8.dp))
                 Surface(shape = CircleShape, color = LocalAccent.current) {
                     Text(
-                        text = "HOST",
+                        text = stringResource(R.string.party_host),
                         style =
                             MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,

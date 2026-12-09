@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.components.TrackActionsPopup
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Header while lyrics or the queue fill the cover's slot: a drag handle, then the playing track
@@ -89,7 +91,7 @@ internal fun PlayerPanelHeader(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ArtworkTile(track.artworkUrl, "Artwork for ${track.title}", Modifier.size(56.dp), 8)
+            ArtworkTile(track.artworkUrl, stringResource(R.string.common_artwork_for, track.title), Modifier.size(56.dp), 8)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(

@@ -12,6 +12,8 @@ import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.SwapVert
 import dev.sfg.orchard.mobile.model.OrchardSettings
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Appearance toggles for how the lines around the current lyric look and move. */
 @Composable
@@ -20,35 +22,35 @@ internal fun LyricsMotionSection(
     onSettings: (OrchardSettings) -> Unit,
     labelIndex: Int,
 ) {
-    SectionLabel("Lyrics motion", labelIndex)
+    SectionLabel(stringResource(R.string.settings_lyrics_motion), labelIndex)
     SettingsPanel(index = labelIndex + 1) {
         ToggleRow(
-            title = "Lyrics under the title",
-            subtitle = "Show the current line below the song title in the player",
+            title = stringResource(R.string.settings_lyrics_under_title),
+            subtitle = stringResource(R.string.settings_lyrics_under_title_sub),
             icon = Icons.Rounded.MusicNote,
             checked = settings.lyricsUnderTitle,
             onChecked = { onSettings(settings.copy(lyricsUnderTitle = it)) },
         )
         PanelDivider()
         ToggleRow(
-            title = "Blur distant lines",
-            subtitle = "Blur lines further from the current one. Needs Android 12 or newer",
+            title = stringResource(R.string.settings_lyrics_blur),
+            subtitle = stringResource(R.string.settings_lyrics_blur_sub),
             icon = Icons.Rounded.BlurOn,
             checked = settings.lyricsFocusBlur,
             onChecked = { onSettings(settings.copy(lyricsFocusBlur = it)) },
         )
         PanelDivider()
         ToggleRow(
-            title = "Fade distant lines",
-            subtitle = "Dim lines further from the current one",
+            title = stringResource(R.string.settings_lyrics_fade),
+            subtitle = stringResource(R.string.settings_lyrics_fade_sub),
             icon = Icons.Rounded.Contrast,
             checked = settings.lyricsDistanceFade,
             onChecked = { onSettings(settings.copy(lyricsDistanceFade = it)) },
         )
         PanelDivider()
         ToggleRow(
-            title = "Staggered scrolling",
-            subtitle = "Lines glide into place one after another",
+            title = stringResource(R.string.settings_lyrics_stagger),
+            subtitle = stringResource(R.string.settings_lyrics_stagger_sub),
             icon = Icons.Rounded.SwapVert,
             checked = settings.lyricsStaggeredScroll,
             onChecked = { onSettings(settings.copy(lyricsStaggeredScroll = it)) },

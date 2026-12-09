@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Animated shimmer modifier matching SimpMusic shimmer effect.
@@ -189,7 +191,7 @@ fun TrackRowShimmer(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun HomeSectionShimmer(title: String = "Loading...") {
+fun HomeSectionShimmer(title: String = stringResource(R.string.common_loading)) {
     Column(Modifier.padding(vertical = 12.dp)) {
         Box(
             Modifier

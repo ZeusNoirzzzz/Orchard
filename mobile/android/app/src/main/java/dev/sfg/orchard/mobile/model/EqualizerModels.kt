@@ -21,6 +21,8 @@ package dev.sfg.orchard.mobile.model
 
 import kotlin.math.max
 import kotlin.math.min
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
 
 /** Frequency band definition for the 10-band equalizer. */
 data class EqualizerBand(
@@ -46,22 +48,22 @@ val EQ_BANDS: List<EqualizerBand> = listOf(
 /** Equalizer preset with 10 band gains in dB (-12 dB to +12 dB). */
 data class EqualizerPreset(
     val id: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val gains: List<Float>,
 )
 
 val EQ_PRESETS: List<EqualizerPreset> = listOf(
-    EqualizerPreset("flat", "Flat", listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)),
-    EqualizerPreset("bass_boost", "Bass Boost", listOf(6f, 5f, 4f, 2f, 0f, -1f, -1f, 0f, 1f, 2f)),
-    EqualizerPreset("electronic", "Electronic", listOf(5f, 4f, 1f, 0f, -2f, 1f, 2f, 3f, 4f, 4f)),
-    EqualizerPreset("rock", "Rock", listOf(4f, 3f, 2f, 0f, -1f, 1f, 3f, 4f, 4f, 3f)),
-    EqualizerPreset("vocal", "Vocal", listOf(-3f, -2f, -1f, 0f, 2f, 4f, 5f, 3f, 1f, 0f)),
-    EqualizerPreset("acoustic", "Acoustic", listOf(2f, 2f, 1f, 0f, 2f, 3f, 3f, 2f, 2f, 1f)),
-    EqualizerPreset("bright", "Bright", listOf(-2f, -1f, 0f, 0f, 1f, 2f, 3f, 4f, 5f, 5f)),
-    EqualizerPreset("hiphop", "Hip-Hop", listOf(5f, 4f, 2f, 1f, -1f, -1f, 1f, 2f, 3f, 3f)),
-    EqualizerPreset("pop", "Pop", listOf(-1f, 1f, 3f, 4f, 3f, 1f, -1f, 1f, 3f, 4f)),
-    EqualizerPreset("classical", "Classical", listOf(4f, 3f, 2f, 1f, -1f, -1f, 0f, 2f, 3f, 4f)),
-    EqualizerPreset("rnb", "R&B", listOf(5f, 6f, 3f, 1f, -1f, 0f, 2f, 2f, 3f, 4f)),
+    EqualizerPreset("flat", R.string.player_eq_flat, listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)),
+    EqualizerPreset("bass_boost", R.string.player_eq_bass_boost, listOf(6f, 5f, 4f, 2f, 0f, -1f, -1f, 0f, 1f, 2f)),
+    EqualizerPreset("electronic", R.string.player_eq_electronic, listOf(5f, 4f, 1f, 0f, -2f, 1f, 2f, 3f, 4f, 4f)),
+    EqualizerPreset("rock", R.string.player_eq_rock, listOf(4f, 3f, 2f, 0f, -1f, 1f, 3f, 4f, 4f, 3f)),
+    EqualizerPreset("vocal", R.string.player_eq_vocal, listOf(-3f, -2f, -1f, 0f, 2f, 4f, 5f, 3f, 1f, 0f)),
+    EqualizerPreset("acoustic", R.string.player_eq_acoustic, listOf(2f, 2f, 1f, 0f, 2f, 3f, 3f, 2f, 2f, 1f)),
+    EqualizerPreset("bright", R.string.player_eq_bright, listOf(-2f, -1f, 0f, 0f, 1f, 2f, 3f, 4f, 5f, 5f)),
+    EqualizerPreset("hiphop", R.string.player_eq_hiphop, listOf(5f, 4f, 2f, 1f, -1f, -1f, 1f, 2f, 3f, 3f)),
+    EqualizerPreset("pop", R.string.player_eq_pop, listOf(-1f, 1f, 3f, 4f, 3f, 1f, -1f, 1f, 3f, 4f)),
+    EqualizerPreset("classical", R.string.player_eq_classical, listOf(4f, 3f, 2f, 1f, -1f, -1f, 0f, 2f, 3f, 4f)),
+    EqualizerPreset("rnb", R.string.player_eq_rnb, listOf(5f, 6f, 3f, 1f, -1f, 0f, 2f, 2f, 3f, 4f)),
 )
 
 /** Complete configuration for the 10-band equalizer. */

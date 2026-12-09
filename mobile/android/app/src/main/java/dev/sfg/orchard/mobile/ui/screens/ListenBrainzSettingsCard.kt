@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.listenbrainz.ListenBrainzState
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun ListenBrainzSettingsCard(
@@ -75,10 +77,10 @@ fun ListenBrainzSettingsCard(
             when (state) {
                 ListenBrainzState.SignedOut,
                 is ListenBrainzState.Error ->
-                    IntegrationAction("Connect ListenBrainz", onClick = { showTokenDialog = true })
-                ListenBrainzState.Validating -> IntegrationAction("Validating token…", onClick = {})
+                    IntegrationAction(stringResource(R.string.settings_listenbrainz_connect), onClick = { showTokenDialog = true })
+                ListenBrainzState.Validating -> IntegrationAction(stringResource(R.string.settings_listenbrainz_validating), onClick = {})
                 is ListenBrainzState.Connected ->
-                    IntegrationAction("Sign out of ListenBrainz", destructive = true, onClick = onDisconnect)
+                    IntegrationAction(stringResource(R.string.settings_listenbrainz_sign_out), destructive = true, onClick = onDisconnect)
             }
         }
     }
@@ -87,11 +89,11 @@ fun ListenBrainzSettingsCard(
         var token by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showTokenDialog = false },
-            title = { Text("ListenBrainz user token", color = CanopyColors.Text) },
+            title = { Text(stringResource(R.string.settings_listenbrainz_token), color = CanopyColors.Text) },
             text = {
                 Column {
                     Text(
-                        "Paste the token from listenbrainz.org/settings. It is encrypted on this device.",
+                        stringResource(R.string.settings_listenbrainz_token_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )
@@ -113,12 +115,12 @@ fun ListenBrainzSettingsCard(
                         showTokenDialog = false
                     },
                 ) {
-                    Text("Connect", color = LocalAccent.current)
+                    Text(stringResource(R.string.common_connect), color = LocalAccent.current)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTokenDialog = false }) {
-                    Text("Cancel", color = CanopyColors.Muted)
+                    Text(stringResource(R.string.common_cancel), color = CanopyColors.Muted)
                 }
             },
             containerColor = CanopyColors.Frost,
@@ -127,10 +129,11 @@ fun ListenBrainzSettingsCard(
     }
 }
 
+@Composable
 private fun listenBrainzSubtitle(state: ListenBrainzState): String =
     when (state) {
-        ListenBrainzState.SignedOut -> "Send listens directly with your encrypted user token"
-        ListenBrainzState.Validating -> "Checking your token…"
-        is ListenBrainzState.Connected -> "Connected as ${state.user}"
+        ListenBrainzState.SignedOut -> stringResource(R.string.settings_listenbrainz_sub)
+        ListenBrainzState.Validating -> stringResource(R.string.settings_checking_token)
+        is ListenBrainzState.Connected -> stringResource(R.string.settings_connected_as, state.user)
         is ListenBrainzState.Error -> state.message
     }

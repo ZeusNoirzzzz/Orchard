@@ -35,6 +35,7 @@ import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.connect.BuildConfig
 import dev.sfg.orchard.mobile.model.APPLE_MUSIC_SOURCE
 import dev.sfg.orchard.mobile.model.YOUTUBE_SOURCE
+import androidx.compose.ui.res.stringResource
 
 private val MarkSize = 16.dp
 
@@ -51,13 +52,14 @@ internal fun PlaybackSourceMark(source: String, tint: Color, modifier: Modifier 
     when (source.lowercase()) {
         YOUTUBE_SOURCE -> Image(
             painter = painterResource(R.drawable.ic_source_youtube_music_mark),
-            contentDescription = "Playing from YouTube Music",
+            contentDescription = stringResource(R.string.player_playing_from_youtube),
             modifier = modifier.size(size),
             colorFilter = ColorFilter.tint(tint),
         )
         // The logo only ships in builds that bundle the local Apple Music artwork.
         APPLE_MUSIC_SOURCE -> if (BuildConfig.APPLE_MUSIC_LOGO) {
-            Box(modifier.size(size).semantics { contentDescription = "Playing from Apple Music" }) {
+            val description = stringResource(R.string.player_playing_from_apple_music)
+            Box(modifier.size(size).semantics { contentDescription = description }) {
                 AppleMusicMark(Modifier.size(size), tint)
             }
         }

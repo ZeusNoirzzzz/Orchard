@@ -52,6 +52,8 @@ import dev.sfg.orchard.mobile.model.Artist
 import dev.sfg.orchard.mobile.OrchardGraph
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.CancellationException
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun ArtistSelectionDialog(
@@ -70,7 +72,7 @@ fun ArtistSelectionDialog(
         ) {
             Column(modifier = Modifier.padding(vertical = 24.dp)) {
                 Text(
-                    text = "View Artist",
+                    text = stringResource(R.string.detail_view_artist),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                     modifier = Modifier.padding(horizontal = 24.dp)

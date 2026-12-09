@@ -44,6 +44,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /** UI-side Media3 controller; the service remains the authoritative local player. */
 class LocalPlaybackController(
@@ -302,7 +304,7 @@ class LocalPlaybackController(
                     Log.e(TAG, "connect: MediaController failed to connect", it)
                     mutableSnapshot.value = PlaybackSnapshot(
                         status = PlaybackStatus.ERROR,
-                        errorMessage = "Local playback service is unavailable.",
+                        errorMessage = AppLanguage.text(context, R.string.error_playback_service),
                     )
                 }
             },
@@ -352,7 +354,7 @@ class LocalPlaybackController(
         }
         override fun onPlayerError(error: PlaybackException) {
             Log.e(TAG, "listener.onPlayerError: ${error.errorCodeName} - ${error.message}", error)
-            lastError = playbackErrorMessage(error)
+            lastError = playbackErrorMessage(error) { AppLanguage.text(context, it) }
             lastErrorItemId = controller?.currentMediaItem?.mediaId
             publish(controller, lastError)
         }

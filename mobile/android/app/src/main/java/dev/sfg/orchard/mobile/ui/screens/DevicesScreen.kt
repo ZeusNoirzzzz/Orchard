@@ -84,6 +84,8 @@ import dev.sfg.orchard.mobile.social.PartyState
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Room codes the listening party worker generates are always 6 characters. */
 internal const val ROOM_CODE_LENGTH = 6
@@ -170,7 +172,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                 Spacer(Modifier.height(14.dp))
 
                 Text(
-                    text = "Rename This Device",
+                    text = stringResource(R.string.devices_rename_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                 )
@@ -178,7 +180,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                 Spacer(Modifier.height(4.dp))
 
                 Text(
-                    text = "Set a custom name for this device in Connect and Listening Parties.",
+                    text = stringResource(R.string.devices_rename_sub),
                     style = MaterialTheme.typography.bodySmall,
                     color = CanopyColors.Muted,
                     textAlign = TextAlign.Center,
@@ -206,7 +208,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                             IconButton(onClick = { nameInput = "" }) {
                                 Icon(
                                     Icons.Rounded.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(R.string.common_clear),
                                     tint = CanopyColors.Muted,
                                 )
                             }
@@ -233,7 +235,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Reset to Default (${device.name})",
+                            text = stringResource(R.string.devices_reset_name, device.name),
                             style = MaterialTheme.typography.labelSmall,
                             color = CanopyColors.MutedStrong,
                         )
@@ -254,7 +256,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                                 .height(44.dp)
                                 .border(1.dp, CanopyColors.Rule, CircleShape),
                     ) {
-                        Text("Cancel", fontWeight = FontWeight.SemiBold, color = CanopyColors.Text)
+                        Text(stringResource(R.string.common_cancel), fontWeight = FontWeight.SemiBold, color = CanopyColors.Text)
                     }
 
                     Button(
@@ -270,7 +272,7 @@ fun RenameDeviceDialog(device: PlaybackDevice, onDismiss: () -> Unit, onConfirm:
                             ),
                         modifier = Modifier.weight(1f).height(44.dp),
                     ) {
-                        Text("Save", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.common_save), fontWeight = FontWeight.Bold)
                     }
                 }
             }

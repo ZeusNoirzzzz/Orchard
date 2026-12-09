@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.RepeatMode
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 internal val DockHeight = 56.dp
 private val DockInset = 4.dp
@@ -112,6 +114,7 @@ internal fun PlayerDock(
             onQueue = { if (panel != PlayerPanel.QUEUE) onQueue() },
             modifier = Modifier.weight(1f),
         )
+        val modesLabel = stringResource(R.string.player_modes)
         Box(
             modifier = Modifier
                 .size(DockHeight)
@@ -119,7 +122,7 @@ internal fun PlayerDock(
                 .then(if (trayOpen) Modifier.coverFill(CircleShape, COVER_FILL_ACTIVE) else Modifier)
                 .clip(CircleShape)
                 .selectable(selected = trayOpen, role = Role.Button, onClick = onToggleTray)
-                .semantics { contentDescription = "Playback modes" },
+                .semantics { contentDescription = modesLabel },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -167,17 +170,17 @@ private fun DockTabs(
                 .coverFill(CircleShape, COVER_FILL_ACTIVE),
         )
         Row(Modifier.fillMaxWidth()) {
-            DockTab(selected == 0, "Lyrics", onLyrics, Modifier.weight(1f)) { tint ->
+            DockTab(selected == 0, stringResource(R.string.player_lyrics), onLyrics, Modifier.weight(1f)) { tint ->
                 Icon(Icons.Rounded.Subtitles, null, tint = tint, modifier = Modifier.size(24.dp))
             }
-            DockTab(selected == 1, "Now playing", onCover, Modifier.weight(1f)) { tint ->
+            DockTab(selected == 1, stringResource(R.string.player_now_playing), onCover, Modifier.weight(1f)) { tint ->
                 if (playbackSourceHasMark(source)) {
                     PlaybackSourceMark(source, tint, size = 24.dp)
                 } else {
                     Icon(Icons.Rounded.Album, null, tint = tint, modifier = Modifier.size(24.dp))
                 }
             }
-            DockTab(selected == 2, "Up next", onQueue, Modifier.weight(1f)) { tint ->
+            DockTab(selected == 2, stringResource(R.string.player_up_next), onQueue, Modifier.weight(1f)) { tint ->
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.AutoMirrored.Rounded.List, null, tint = tint, modifier = Modifier.size(24.dp))
                     if (upcomingCount > 0) {

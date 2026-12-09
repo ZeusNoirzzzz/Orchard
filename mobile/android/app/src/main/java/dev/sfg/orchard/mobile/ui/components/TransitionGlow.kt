@@ -40,7 +40,7 @@ import androidx.compose.ui.graphics.TileMode
  * so they carry on as one plant. It also keeps the readout in Orchard's own vocabulary rather than
  * borrowing anyone else's.
  */
-const val TRANSITION_LABEL = "Shifting"
+
 
 /** The hues the glow cycles through. Doubled ends so a mirrored tile joins seamlessly. */
 private val RainbowStops =

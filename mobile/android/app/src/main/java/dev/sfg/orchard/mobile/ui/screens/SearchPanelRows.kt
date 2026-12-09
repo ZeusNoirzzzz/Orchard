@@ -60,15 +60,18 @@ import dev.sfg.orchard.mobile.model.SearchResults
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Result groups the filter chips switch between. */
-internal enum class SearchScope(val label: String) {
-    All("All"),
-    Songs("Songs"),
-    Videos("Videos"),
-    Albums("Albums"),
-    Artists("Artists"),
-    Playlists("Playlists"),
+internal enum class SearchScope(@StringRes val labelRes: Int) {
+    All(R.string.search_all),
+    Songs(R.string.search_songs),
+    Videos(R.string.search_videos),
+    Albums(R.string.search_albums),
+    Artists(R.string.search_artists),
+    Playlists(R.string.search_playlists),
 }
 
 /** Exact artist name wins (typing "Queen" should not crown a song called Queen); otherwise the first song, then whatever else the catalog returned. */
@@ -118,13 +121,13 @@ internal fun ResultRow(item: CatalogItem, subtitle: String, round: Boolean, onCl
     }
 }
 
-private class BrowseEntry(val label: String, val icon: ImageVector, val id: String)
+private class BrowseEntry(@StringRes val labelRes: Int, val icon: ImageVector, val id: String)
 
 // Same shelves the old chips opened; browse ids are YouTube Music's own.
 private val browseEntries = listOf(
-    BrowseEntry("New releases", Icons.Rounded.Flare, "FEmusic_new_releases"),
-    BrowseEntry("Charts", Icons.AutoMirrored.Rounded.TrendingUp, "FEmusic_charts"),
-    BrowseEntry("Moods", Icons.Rounded.SentimentSatisfied, "FEmusic_moods_and_genres"),
+    BrowseEntry(R.string.search_new_releases, Icons.Rounded.Flare, "FEmusic_new_releases"),
+    BrowseEntry(R.string.search_charts, Icons.AutoMirrored.Rounded.TrendingUp, "FEmusic_charts"),
+    BrowseEntry(R.string.search_moods, Icons.Rounded.SentimentSatisfied, "FEmusic_moods_and_genres"),
 )
 
 @Composable
@@ -145,7 +148,7 @@ internal fun BrowseTiles(onOpen: (String) -> Unit) {
             ) {
                 Icon(entry.icon, null, tint = SettingsStyle.TileIcon, modifier = Modifier.size(22.dp))
                 Text(
-                    entry.label,
+                    stringResource(entry.labelRes),
                     style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
                     color = SettingsStyle.Title,
                     maxLines = 1,
@@ -174,7 +177,7 @@ internal fun HistoryRow(value: String, onPick: () -> Unit, onRemove: () -> Unit)
             )
         }
         IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.Close, "Remove search", tint = SettingsStyle.Chevron, modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.Close, stringResource(R.string.search_remove), tint = SettingsStyle.Chevron, modifier = Modifier.size(16.dp))
         }
     }
 }

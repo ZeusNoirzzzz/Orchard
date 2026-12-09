@@ -62,6 +62,8 @@ import dev.sfg.orchard.mobile.ui.components.rememberFolderPicker
 import dev.sfg.orchard.mobile.ui.components.rememberSongPicker
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private enum class CreateStep { NONE, MENU, PLAYLIST }
 
@@ -100,21 +102,21 @@ internal fun LibraryCreateSheet(
         ) {
             Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 28.dp)) {
                 Text(
-                    "Create",
+                    stringResource(R.string.library_create),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                     modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
                 )
-                CreateRow(Icons.AutoMirrored.Rounded.PlaylistAdd, "New playlist",
-                    if (service != null) "On $service or this phone" else "Kept on this phone", accent = true) {
+                CreateRow(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.library_new_playlist),
+                    if (service != null) stringResource(R.string.library_new_playlist_where, service) else stringResource(R.string.library_new_playlist_phone), accent = true) {
                     naming = true
                     onDismiss()
                 }
-                CreateRow(Icons.Rounded.AudioFile, "Add songs", "Pick audio files from this phone") {
+                CreateRow(Icons.Rounded.AudioFile, stringResource(R.string.library_add_songs), stringResource(R.string.library_add_songs_sub)) {
                     onDismiss()
                     addSongs()
                 }
-                CreateRow(Icons.Rounded.CreateNewFolder, "Add a folder", "Import every song in a folder") {
+                CreateRow(Icons.Rounded.CreateNewFolder, stringResource(R.string.library_add_folder), stringResource(R.string.library_add_folder_sub)) {
                     onDismiss()
                     addFolder()
                 }

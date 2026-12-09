@@ -52,6 +52,8 @@ import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.settings.CacheManager
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Renders a megabyte count the way a listener thinks about storage. */
 internal fun formatCacheSize(megabytes: Int): String =
@@ -80,8 +82,8 @@ internal fun CacheSizeRow(settings: OrchardSettings, onSettings: (OrchardSetting
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             RowIcon(Icons.Rounded.Inventory2)
             Column(Modifier.weight(1f)) {
-                RowTitle("Cached audio")
-                RowSubtitle("Keep up to ${formatCacheSize(steps[index])} of played tracks for instant replay")
+                RowTitle(stringResource(R.string.settings_cached_audio))
+                RowSubtitle(stringResource(R.string.settings_cached_audio_sub, formatCacheSize(steps[index])))
             }
             Text(
                 formatCacheSize(steps[index]),
@@ -112,7 +114,7 @@ internal fun CacheSizeRow(settings: OrchardSettings, onSettings: (OrchardSetting
                 )
             }
             Text(
-                "A new limit applies next time playback starts",
+                stringResource(R.string.settings_cache_new_limit),
                 color = SettingsStyle.Caption,
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(top = 4.dp),
@@ -130,8 +132,8 @@ internal fun ArtworkCacheSizeRow(settings: OrchardSettings, onSettings: (Orchard
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             RowIcon(Icons.Rounded.Inventory2)
             Column(Modifier.weight(1f)) {
-                RowTitle("Animated artwork")
-                RowSubtitle("Older motion covers are removed when the cache fills, including offline covers")
+                RowTitle(stringResource(R.string.settings_animated_artwork))
+                RowSubtitle(stringResource(R.string.settings_artwork_cache_sub))
             }
             Text(
                 formatCacheSize(steps[index]),
@@ -172,8 +174,8 @@ internal fun ClearCacheRow(
     val formattedSize = remember(cacheSizeBytes) { CacheManager.formatStorageSize(cacheSizeBytes) }
 
     SettingsRow(
-        title = "Clear cache",
-        subtitle = "Downloaded songs and your library stay intact ($formattedSize in cache)",
+        title = stringResource(R.string.settings_clear_cache),
+        subtitle = stringResource(R.string.settings_clear_cache_sub, formattedSize),
         icon = Icons.Rounded.Delete,
         titleColor = CanopyColors.Danger,
         iconTint = CanopyColors.Danger,
@@ -194,7 +196,7 @@ internal fun ClearCacheRow(
             onDismissRequest = { showConfirmDialog = false },
             title = {
                 Text(
-                    "Clear cache?",
+                    stringResource(R.string.settings_clear_cache_confirm),
                     color = CanopyColors.Text,
                     fontWeight = FontWeight.Bold,
                 )
@@ -202,12 +204,12 @@ internal fun ClearCacheRow(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "This will free up $formattedSize of cached audio streams, album artwork, and temporary files.",
+                        stringResource(R.string.settings_clear_cache_frees, formattedSize),
                         style = MaterialTheme.typography.bodyMedium,
                         color = CanopyColors.Text,
                     )
                     Text(
-                        "Downloaded songs and your library will remain intact. Offline motion covers will be removed.",
+                        stringResource(R.string.settings_clear_cache_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )
@@ -221,7 +223,7 @@ internal fun ClearCacheRow(
                     },
                 ) {
                     Text(
-                        "Clear",
+                        stringResource(R.string.common_clear),
                         color = CanopyColors.Danger,
                         fontWeight = FontWeight.Bold,
                     )
@@ -229,7 +231,7 @@ internal fun ClearCacheRow(
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmDialog = false }) {
-                    Text("Cancel", color = CanopyColors.Muted)
+                    Text(stringResource(R.string.common_cancel), color = CanopyColors.Muted)
                 }
             },
             containerColor = CanopyColors.Frost,

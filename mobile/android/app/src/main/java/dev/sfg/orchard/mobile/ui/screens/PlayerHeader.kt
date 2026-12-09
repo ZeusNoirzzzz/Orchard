@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.artwork.LocalTallArtToggle
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.components.TrackActionsPopup
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Collapse, where the queue came from, and the track menu. The whole row is the drag handle,
@@ -94,7 +96,7 @@ internal fun PlayerHeader(
         IconButton(onClick = onCollapse) {
             Icon(
                 Icons.Rounded.ExpandMore,
-                contentDescription = "Close player",
+                contentDescription = stringResource(R.string.player_close),
                 tint = Color.White,
                 modifier = Modifier.size(30.dp),
             )
@@ -104,7 +106,7 @@ internal fun PlayerHeader(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "PLAYING FROM",
+                text = stringResource(R.string.player_playing_from),
                 color = Color.White.copy(alpha = 0.60f),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.SemiBold,
@@ -123,7 +125,7 @@ internal fun PlayerHeader(
         IconButton(onClick = { menuOpen = true }) {
             Icon(
                 Icons.Filled.MoreHoriz,
-                contentDescription = "More options",
+                contentDescription = stringResource(R.string.common_more_options),
                 tint = Color.White,
                 modifier = Modifier.size(26.dp),
             )

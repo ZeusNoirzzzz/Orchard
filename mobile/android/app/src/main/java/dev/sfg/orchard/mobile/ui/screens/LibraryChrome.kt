@@ -66,6 +66,8 @@ import dev.sfg.orchard.mobile.model.LibraryFilter
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.riseIn
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Text and icons drawn on a [SettingsStyle.Sage] or [SettingsStyle.SageSoft] fill. */
 internal val OnSage = Color(0xFF0F1A14)
@@ -88,7 +90,7 @@ internal fun LibraryHeader(
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                "Library",
+                stringResource(R.string.library_title),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.riseIn(distance = 18f),
@@ -98,12 +100,12 @@ internal fun LibraryHeader(
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showSearch) HeaderButton(
                 icon = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
-                label = if (searchOpen) "Close search" else "Search library",
+                label = stringResource(if (searchOpen) R.string.library_close_search else R.string.library_search),
                 filled = false,
                 onClick = onToggleSearch,
             )
             if (onCreate != null) {
-                HeaderButton(Icons.Rounded.Add, "Create", filled = true, busy = busy, onClick = onCreate)
+                HeaderButton(Icons.Rounded.Add, stringResource(R.string.library_create), filled = true, busy = busy, onClick = onCreate)
             }
         }
     }
@@ -175,7 +177,7 @@ internal fun LibraryFilterField(query: String, placeholder: String, autoFocus: B
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Close, contentDescription = "Clear") }
+                IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.common_clear)) }
             }
         },
         singleLine = true,

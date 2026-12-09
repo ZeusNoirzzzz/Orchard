@@ -54,6 +54,8 @@ import dev.sfg.orchard.mobile.model.PlaybackTargetState
 import dev.sfg.orchard.mobile.model.RepeatMode
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private val TrayShape = RoundedCornerShape(28.dp)
 
@@ -83,7 +85,7 @@ internal fun PlayerModesTray(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             ModeTile(
                 icon = Icons.Rounded.Shuffle,
-                label = "Shuffle",
+                label = stringResource(R.string.common_shuffle),
                 active = shuffle,
                 enabled = canControl,
                 onClick = onShuffle,
@@ -91,11 +93,13 @@ internal fun PlayerModesTray(
             )
             ModeTile(
                 icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                label = when (repeatMode) {
-                    RepeatMode.OFF -> "Repeat"
-                    RepeatMode.ALL -> "Repeat all"
-                    RepeatMode.ONE -> "Repeat one"
-                },
+                label = stringResource(
+                    when (repeatMode) {
+                        RepeatMode.OFF -> R.string.player_repeat
+                        RepeatMode.ALL -> R.string.player_repeat_all
+                        RepeatMode.ONE -> R.string.player_repeat_one
+                    },
+                ),
                 active = repeatMode != RepeatMode.OFF,
                 enabled = canControl,
                 onClick = onRepeat,
@@ -103,7 +107,7 @@ internal fun PlayerModesTray(
             )
             ModeTile(
                 icon = Icons.Rounded.Bedtime,
-                label = "Sleep",
+                label = stringResource(R.string.player_sleep),
                 active = sleepTimerActive,
                 enabled = true,
                 onClick = onSleepTimer,
@@ -112,7 +116,7 @@ internal fun PlayerModesTray(
             if (onAutoplayEnabled != null) {
                 ModeTile(
                     icon = Icons.Rounded.AllInclusive,
-                    label = "Autoplay",
+                    label = stringResource(R.string.settings_autoplay),
                     active = autoplayEnabled,
                     enabled = true,
                     onClick = { onAutoplayEnabled(!autoplayEnabled) },

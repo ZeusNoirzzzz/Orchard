@@ -73,6 +73,10 @@ import dev.sfg.orchard.mobile.model.visibleAudioQuality
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Live values the category rows summarise. Built once by the screen so the hub stays dumb. */
 internal data class SettingsSummaries(
@@ -83,7 +87,7 @@ internal data class SettingsSummaries(
 
 @Composable
 private fun PageRow(page: SettingsPage, subtitle: String, onOpen: (SettingsPage) -> Unit, value: String? = null) {
-    ActionRow(title = page.title, subtitle = subtitle, icon = page.icon, value = value, onClick = { onOpen(page) })
+    ActionRow(title = stringResource(page.titleRes), subtitle = subtitle, icon = page.icon, value = value, onClick = { onOpen(page) })
 }
 
 /** Top level of settings: search, account and grouped page rows. */
@@ -110,41 +114,50 @@ internal fun SettingsHub(
     Column(Modifier.padding(top = 16.dp)) { AccountCard(auth, onSignIn, onSwitchAccount, onSignOut) }
 
     val quality = visibleAudioQuality(settings.audioQuality, appleAtmosQualityAvailable(settings), LocalQobuzLinked.current).label
-    SectionLabel("Listening", 4)
+    SectionLabel(stringResource(R.string.settings_hub_listening), 4)
     SettingsPanel(index = 5) {
-        PageRow(SettingsPage.Playback, "$quality quality · Equalizer ${if (settings.equalizerConfig.enabled) "on" else "off"}", onOpen)
+        PageRow(
+            SettingsPage.Playback,
+            stringResource(
+                if (settings.equalizerConfig.enabled) R.string.settings_hub_playback_eq_on else R.string.settings_hub_playback_eq_off,
+                quality,
+            ),
+            onOpen,
+        )
         PanelDivider()
-        PageRow(SettingsPage.Mixing, if (settings.crossfadeEnabled) "Crossfade on" else "Crossfade off", onOpen)
+        PageRow(SettingsPage.Mixing, if (settings.crossfadeEnabled) stringResource(R.string.settings_hub_crossfade_on) else stringResource(R.string.settings_hub_crossfade_off), onOpen)
     }
 
-    SectionLabel("Look & feel", 6)
+    SectionLabel(stringResource(R.string.settings_hub_look_and_feel), 6)
     SettingsPanel(index = 7) {
-        PageRow(SettingsPage.Appearance, if (settings.useSystemColors) "System colours" else "SooFye green", onOpen)
+        PageRow(SettingsPage.Appearance, if (settings.useSystemColors) stringResource(R.string.settings_colours_system) else stringResource(R.string.settings_colours_soofye), onOpen)
         PanelDivider()
-        PageRow(SettingsPage.Artwork, if (settings.animatedArtwork) "Animated" else "Still", onOpen)
+        PageRow(SettingsPage.Artwork, if (settings.animatedArtwork) stringResource(R.string.settings_hub_artwork_animated) else stringResource(R.string.settings_hub_artwork_still), onOpen)
         PanelDivider()
-        PageRow(SettingsPage.Lyrics, SettingsPage.Lyrics.blurb, onOpen)
+        PageRow(SettingsPage.Lyrics, stringResource(R.string.settings_page_lyrics_blurb), onOpen)
     }
 
-    SectionLabel("App", 8)
+    SectionLabel(stringResource(R.string.settings_hub_app), 8)
     SettingsPanel(index = 9) {
         PageRow(
             SettingsPage.Connections,
-            "Last.fm, Qobuz, Discord and more",
+            stringResource(R.string.settings_hub_connections_summary),
             onOpen,
-            summaries.connectedCount.takeIf { it > 0 }?.let { "$it connected" },
+            summaries.connectedCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.settings_hub_connected_count, it, it) },
         )
         PanelDivider()
         PageRow(SettingsPage.Storage, summaries.storage, onOpen)
         PanelDivider()
         PageRow(SettingsPage.About, summaries.about, onOpen)
+        PanelDivider()
+        LanguageRow()
     }
 
     Column(Modifier.padding(top = 16.dp)) {
         SettingsPanel(index = 10) {
             ActionRow(
-                title = "Welcome & setup walkthrough",
-                subtitle = "Revisit the initial setup guide",
+                title = stringResource(R.string.settings_hub_welcome),
+                subtitle = stringResource(R.string.settings_hub_welcome_sub),
                 icon = Icons.Rounded.Explore,
                 onClick = onWelcome,
             )
@@ -154,11 +167,12 @@ internal fun SettingsHub(
 
 @Composable
 private fun SearchResults(query: String, onOpen: (SettingsPage) -> Unit) {
-    val results = searchSettings(query)
+    val context = LocalContext.current
+    val results = searchSettings(query) { context.getString(it) }
     Column(Modifier.padding(top = 16.dp)) {
         if (results.isEmpty()) {
             Text(
-                "No settings match \"${query.trim()}\"",
+                stringResource(R.string.settings_search_no_match, query.trim()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = SettingsStyle.Description,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
@@ -169,8 +183,8 @@ private fun SearchResults(query: String, onOpen: (SettingsPage) -> Unit) {
             results.forEachIndexed { index, entry ->
                 if (index > 0) PanelDivider()
                 ActionRow(
-                    title = entry.title,
-                    subtitle = "${entry.page.title} · ${entry.subtitle}",
+                    title = stringResource(entry.titleRes),
+                    subtitle = "${stringResource(entry.page.titleRes)} · ${stringResource(entry.subtitleRes)}",
                     icon = entry.page.icon,
                     onClick = { onOpen(entry.page) },
                 )
@@ -182,6 +196,7 @@ private fun SearchResults(query: String, onOpen: (SettingsPage) -> Unit) {
 @Composable
 private fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
+    val searchLabel = stringResource(R.string.settings_search)
     BasicTextField(
         value = query,
         onValueChange = onQuery,
@@ -190,7 +205,7 @@ private fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
         cursorBrush = SolidColor(SettingsStyle.SageSoft),
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Search settings" },
+            .semantics { contentDescription = searchLabel },
         decorationBox = { field ->
             Row(
                 Modifier
@@ -205,7 +220,7 @@ private fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
                 Icon(Icons.Rounded.Search, contentDescription = null, tint = SettingsStyle.Description, modifier = Modifier.size(20.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
-                        Text("Search settings", color = SettingsStyle.Description, fontSize = 15.sp)
+                        Text(searchLabel, color = SettingsStyle.Description, fontSize = 15.sp)
                     }
                     field()
                 }
@@ -214,7 +229,7 @@ private fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
                         Modifier.size(48.dp).clickable(role = Role.Button) { onQuery("") },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = SettingsStyle.Description, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.common_clear_search), tint = SettingsStyle.Description, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -254,25 +269,25 @@ private fun AccountCard(
                 }
                 Column(Modifier.weight(1f)) {
                     when (auth) {
-                        AuthState.Restoring -> AccountText("Checking session…", "One moment")
-                        AuthState.Authorizing -> AccountText("Completing sign-in…", "One moment")
-                        AuthState.SignedOut -> AccountText("Not signed in", "Sync your library and recommendations")
+                        AuthState.Restoring -> AccountText(stringResource(R.string.settings_account_checking), stringResource(R.string.settings_account_one_moment))
+                        AuthState.Authorizing -> AccountText(stringResource(R.string.settings_account_completing), stringResource(R.string.settings_account_one_moment))
+                        AuthState.SignedOut -> AccountText(stringResource(R.string.settings_account_signed_out), stringResource(R.string.settings_account_signed_out_sub))
                         // displayName falls back to the literal "YouTube Music", so the subtitle must not repeat it.
-                        is AuthState.SignedIn -> AccountText(auth.displayName, "Signed in")
-                        is AuthState.Error -> AccountText("Sign-in failed", auth.message, CanopyColors.Danger)
+                        is AuthState.SignedIn -> AccountText(auth.displayName, stringResource(R.string.settings_account_signed_in))
+                        is AuthState.Error -> AccountText(stringResource(R.string.settings_account_failed), auth.message, CanopyColors.Danger)
                     }
                 }
             }
             when (auth) {
-                AuthState.SignedOut -> SettingsPill("Sign in", onSignIn, Modifier.fillMaxWidth())
-                is AuthState.Error -> SettingsPill("Try again", onSignIn, Modifier.fillMaxWidth())
+                AuthState.SignedOut -> SettingsPill(stringResource(R.string.common_sign_in), onSignIn, Modifier.fillMaxWidth())
+                is AuthState.Error -> SettingsPill(stringResource(R.string.common_try_again), onSignIn, Modifier.fillMaxWidth())
                 is AuthState.SignedIn -> {
                     val uriHandler = LocalUriHandler.current
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SettingsPill("Switch account", onSwitchAccount, Modifier.weight(1f))
-                        SettingsPill("Sign out", onSignOut, Modifier.weight(1f), destructive = true)
+                        SettingsPill(stringResource(R.string.settings_account_switch), onSwitchAccount, Modifier.weight(1f))
+                        SettingsPill(stringResource(R.string.common_sign_out), onSignOut, Modifier.weight(1f), destructive = true)
                     }
-                    SettingsPill("YouTube Music Recap", { uriHandler.openUri("https://music.youtube.com/recap") }, Modifier.fillMaxWidth())
+                    SettingsPill(stringResource(R.string.settings_account_recap), { uriHandler.openUri("https://music.youtube.com/recap") }, Modifier.fillMaxWidth())
                 }
                 else -> Unit
             }

@@ -46,6 +46,8 @@ import dev.sfg.orchard.mobile.discord.DiscordPresenceStatus
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 
 @Composable
@@ -63,7 +65,7 @@ fun DiscordSettingsCard(
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
             when (discordStatus) {
                 DiscordPresenceStatus.Unavailable -> Text(
-                    "Install and sign in to the Discord app to share what you’re listening to.",
+                    stringResource(R.string.settings_discord_install),
                     style = MaterialTheme.typography.bodyMedium,
                     color = CanopyColors.Muted,
                 )
@@ -73,7 +75,7 @@ fun DiscordSettingsCard(
                     color = CanopyColors.Danger,
                 )
                 else -> Text(
-                    "Uses the Discord app on this device.",
+                    stringResource(R.string.settings_discord_uses_app),
                     style = MaterialTheme.typography.bodyMedium,
                     color = CanopyColors.Muted,
                 )
@@ -90,8 +92,8 @@ fun DiscordSettingsCard(
 
             DiscordToggleRow(
                 icon = Icons.Rounded.Podcasts,
-                title = "Share presence",
-                subtitle = "Display currently playing track on Discord",
+                title = stringResource(R.string.settings_discord_share_presence),
+                subtitle = stringResource(R.string.settings_discord_share_presence_sub),
                 checked = settings.discordPresenceEnabled,
                 onChecked = { onSettings(settings.copy(discordPresenceEnabled = it)) },
             )

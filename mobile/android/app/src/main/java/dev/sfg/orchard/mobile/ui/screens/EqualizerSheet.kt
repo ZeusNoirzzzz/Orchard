@@ -25,6 +25,8 @@ import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,14 +35,18 @@ internal fun EqualizerRow(settings: OrchardSettings, onSettings: (OrchardSetting
     val maxActive = LocalMaxActive.current
 
     SettingsRow(
-        title = "Audio Equalizer",
+        title = stringResource(R.string.player_eq_title),
         enabled = !maxActive,
         subtitle = if (maxActive) {
-            "Unavailable while audio quality is Max"
+            stringResource(R.string.settings_unavailable_max)
         } else if (settings.equalizerConfig.enabled) {
-            "Enabled (${EQ_PRESETS.find { it.id == settings.equalizerConfig.presetId }?.label ?: "Custom"})"
+            stringResource(
+                R.string.player_eq_enabled,
+                EQ_PRESETS.find { it.id == settings.equalizerConfig.presetId }?.let { stringResource(it.labelRes) }
+                    ?: stringResource(R.string.player_eq_custom),
+            )
         } else {
-            "Disabled"
+            stringResource(R.string.common_disabled)
         },
         icon = Icons.Rounded.Tune,
         modifier = Modifier.clickable(enabled = !maxActive) { showSheet = true },
@@ -81,7 +87,7 @@ private fun EqualizerContent(config: EqualizerConfig, onConfigChange: (Equalizer
             .verticalScroll(rememberScrollState())
     ) {
         Text(
-            "Equalizer",
+            stringResource(R.string.player_eq_sheet_title),
             style = MaterialTheme.typography.headlineMedium,
             color = CanopyColors.Text,
             modifier = Modifier.padding(bottom = 16.dp)
@@ -93,7 +99,8 @@ private fun EqualizerContent(config: EqualizerConfig, onConfigChange: (Equalizer
             expanded = expanded,
             onExpandedChange = { expanded = it }
         ) {
-            val currentLabel = EQ_PRESETS.find { it.id == config.presetId }?.label ?: "Custom"
+            val currentLabel = EQ_PRESETS.find { it.id == config.presetId }?.let { stringResource(it.labelRes) }
+                ?: stringResource(R.string.player_eq_custom)
             OutlinedTextField(
                 value = currentLabel,
                 onValueChange = {},
@@ -113,7 +120,7 @@ private fun EqualizerContent(config: EqualizerConfig, onConfigChange: (Equalizer
             ) {
                 EQ_PRESETS.forEach { preset ->
                     DropdownMenuItem(
-                        text = { Text(preset.label) },
+                        text = { Text(stringResource(preset.labelRes)) },
                         onClick = {
                             onConfigChange(
                                 config.copy(
@@ -130,7 +137,7 @@ private fun EqualizerContent(config: EqualizerConfig, onConfigChange: (Equalizer
         Spacer(Modifier.height(24.dp))
 
         // Preamp Slider
-        Text("Preamp: ${config.preampDb.roundToInt()} dB", color = CanopyColors.Text)
+        Text(stringResource(R.string.player_eq_preamp, config.preampDb.roundToInt()), color = CanopyColors.Text)
         Slider(
             value = config.preampDb,
             onValueChange = { 
@@ -146,7 +153,7 @@ private fun EqualizerContent(config: EqualizerConfig, onConfigChange: (Equalizer
         Spacer(Modifier.height(16.dp))
         
         // Bass Boost Slider
-        Text("Bass Boost: ${(config.bassBoost * 100).roundToInt()}%", color = CanopyColors.Text)
+        Text(stringResource(R.string.player_eq_bass_boost_value, (config.bassBoost * 100).roundToInt()), color = CanopyColors.Text)
         Slider(
             value = config.bassBoost,
             onValueChange = { 

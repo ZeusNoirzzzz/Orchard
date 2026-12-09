@@ -92,6 +92,8 @@ import dev.sfg.orchard.mobile.ui.foldable.isFoldableOrWideLayout
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.theme.legibleOnDarkChrome
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private fun BrowseDetail.supportsBestMix(enabled: Boolean) =
     enabled && (kind == CatalogKind.PLAYLIST || kind == CatalogKind.ALBUM) && tracks.count { it.id.isNotBlank() } > 1
@@ -127,12 +129,13 @@ internal fun CollectionHero(
         if (artistPortraitUrl.isBlank()) albumAccent else artistPalette.accent.legibleOnDarkChrome()
     }
     val artistName = remember(detail) { collectionArtistName(detail) }
-    val infoLine = remember(detail) {
-        val kind = collectionKindLabel(detail)
+    val heroResources = LocalContext.current.resources
+    val infoLine = remember(detail, heroResources) {
+        val kind = collectionKindLabel(detail, heroResources)
         // Some release types already carry the year ("Single • 2021").
         val date = runCatching { java.time.LocalDate.parse(detail.releaseDate).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG)) }.getOrDefault(detail.year)
         val year = if (kind.contains(date)) "" else date
-        heroInfoLine(kind, year, detail.tracks.size, if (detail.tracks.any { it.id.isBlank() }) 0 else detail.tracks.sumOf { it.durationMs })
+        heroInfoLine(kind, year, detail.tracks.size, if (detail.tracks.any { it.id.isBlank() }) 0 else detail.tracks.sumOf { it.durationMs }, heroResources)
     }
     // Only while MAX is on, as on desktop; the lookup is cached per album.
     val loadAlbumQuality = LocalQobuzAlbumQuality.current
@@ -201,7 +204,7 @@ internal fun CollectionHero(
         if (detail.description.isNotBlank()) {
             Spacer(Modifier.height(20.dp))
             HeroAbout(
-                title = if (isAlbum) "About this album" else "About this playlist",
+                title = stringResource(if (isAlbum) R.string.detail_about_album else R.string.detail_about_playlist),
                 text = detail.description,
                 html = detail.hasRichDescription(),
                 onLink = onOpenLink,
@@ -222,7 +225,7 @@ internal fun CollectionHero(
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color(0xFF1E1E1E)),
             ) {
-                ArtworkTile(detail.artworkUrl, "Artwork for ${detail.title}", Modifier.fillMaxSize(), radius = 8)
+                ArtworkTile(detail.artworkUrl, stringResource(R.string.common_artwork_for, detail.title), Modifier.fillMaxSize(), radius = 8)
                 if (heroArt.animatedUrl.isNotBlank()) {
                     AnimatedArtworkVideo(url = heroArt.animatedUrl, active = true, modifier = Modifier.fillMaxSize())
                 }
@@ -239,24 +242,24 @@ internal fun CollectionHero(
                 PanelIconButton(
                     onClick = { onShuffle(detail.tracks, detail.title) },
                     icon = Icons.Rounded.Shuffle,
-                    contentDescription = "Shuffle",
+                    contentDescription = stringResource(R.string.common_shuffle),
                     enabled = detail.tracks.any { it.id.isNotBlank() } && shuffleAvailable,
                 )
                 if (onDownload != null) {
                     PanelIconButton(
                         onClick = onDownload,
                         icon = if (isDownloaded) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
-                        contentDescription = if (isDownloaded) "Remove download" else "Download",
+                        contentDescription = stringResource(if (isDownloaded) R.string.detail_remove_download else R.string.detail_download),
                         tint = if (isDownloaded) albumAccent else CanopyColors.Text,
                     )
                 }
-                PanelIconButton(onShare, Icons.Rounded.IosShare, "Share")
+                PanelIconButton(onShare, Icons.Rounded.IosShare, stringResource(R.string.common_share))
                 // Collections on this phone are already in the library; there is nothing to add.
                 if (!isLocalCollectionId(detail.id)) {
                     PanelIconButton(
                         onClick = { onSave(detail) },
                         icon = if (isSaved) Icons.Rounded.Check else Icons.Rounded.Add,
-                        contentDescription = if (isSaved) "Saved to library" else "Add to library",
+                        contentDescription = stringResource(if (isSaved) R.string.detail_saved_to_library else R.string.detail_add_to_library),
                         tint = if (isSaved) LocalAccent.current else CanopyColors.Text,
                     )
                 }
@@ -267,7 +270,7 @@ internal fun CollectionHero(
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             SeamHeroFrame(
                 coverUrl = detail.artworkUrl,
-                description = "Artwork for ${detail.title}",
+                description = stringResource(R.string.common_artwork_for, detail.title),
                 art = heroArt,
                 colors = seam,
                 playFill = if (isAlbum) legibleOn(seam.band, albumAccent, Color.White) else Color.White,
@@ -277,7 +280,7 @@ internal fun CollectionHero(
                 actions = {
                     SeamAction(
                         icon = Icons.Rounded.Shuffle,
-                        contentDescription = "Shuffle",
+                        contentDescription = stringResource(R.string.common_shuffle),
                         tint = seam.text,
                         onClick = { onShuffle(detail.tracks, detail.title) },
                         enabled = detail.tracks.any { it.id.isNotBlank() } && shuffleAvailable,
@@ -285,12 +288,12 @@ internal fun CollectionHero(
                     if (onDownload != null) {
                         SeamAction(
                             icon = if (isDownloaded) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
-                            contentDescription = if (isDownloaded) "Remove download" else "Download",
+                            contentDescription = stringResource(if (isDownloaded) R.string.detail_remove_download else R.string.detail_download),
                             tint = seam.text,
                             onClick = onDownload,
                         )
                     }
-                    SeamAction(Icons.Rounded.IosShare, "Share", seam.text, onShare)
+                    SeamAction(Icons.Rounded.IosShare, stringResource(R.string.common_share), seam.text, onShare)
                 },
                 details = details,
             )
@@ -362,7 +365,7 @@ internal fun CollectionChrome(
     onCloseSearch: () -> Unit,
 ) {
     val context = LocalContext.current
-    val noun = if (detail.kind == CatalogKind.ALBUM) "album" else "playlist"
+    val album = detail.kind == CatalogKind.ALBUM
     CollectionTopBar(
         onBack = onBack,
         onShare = { shareCollection(context, detail, onShare) },
@@ -376,8 +379,8 @@ internal fun CollectionChrome(
         searchQuery = searchQuery,
         onSearchQueryChange = onSearchQueryChange,
         onCloseSearch = onCloseSearch,
-        searchPlaceholder = "Find in $noun",
-        aboutLabel = "About this $noun",
+        searchPlaceholder = stringResource(if (album) R.string.detail_find_in_album else R.string.detail_find_in_playlist),
+        aboutLabel = stringResource(if (album) R.string.detail_about_album else R.string.detail_about_playlist),
         onDownload = collectionDownloadAction(detail.tracks, downloadedTrackIds, onDownloadTracks, onRemoveDownloadTracks),
         isDownloaded = detail.tracks.isNotEmpty() && detail.tracks.all { it.id in downloadedTrackIds },
         // Phones carry save beside search; share and download sit in the hero band.

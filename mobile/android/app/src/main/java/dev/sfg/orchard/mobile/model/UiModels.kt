@@ -19,6 +19,9 @@
 
 package dev.sfg.orchard.mobile.model
 
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
+
 /** Explicit loading states keep cached content visible during refreshes. */
 sealed interface LoadState<out T> {
     data object Idle : LoadState<Nothing>
@@ -220,9 +223,10 @@ enum class ArtworkSource(val label: String) {
 /** Translation model size; [key] matches the quality column of the shared pack table. */
 enum class LyricTranslationQuality(val key: String) { STANDARD("standard"), HIGH("high") }
 
-enum class LyricTranslationProvider(val key: String, val label: String) {
-    LOCAL("local", "Local"), OPENAI("openai", "OpenAI"), CLAUDE("claude", "Claude"),
-    GEMINI("gemini", "Gemini"), CUSTOM("custom", "Custom API"), ORCHARD("orchard", "Orchard Account");
+enum class LyricTranslationProvider(val key: String, @StringRes val labelRes: Int) {
+    LOCAL("local", R.string.settings_translation_local), OPENAI("openai", R.string.settings_translation_openai),
+    CLAUDE("claude", R.string.settings_translation_claude), GEMINI("gemini", R.string.settings_translation_gemini),
+    CUSTOM("custom", R.string.settings_translation_custom), ORCHARD("orchard", R.string.settings_translation_orchard);
 }
 
 /** How playback treats non-music sections; the same three choices as desktop. */

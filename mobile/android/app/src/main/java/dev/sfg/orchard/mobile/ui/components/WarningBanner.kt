@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * A floating, auto-dismissing warning banner that clears system status bars and notches.
@@ -96,7 +98,7 @@ fun WarningBanner(
                 ) {
                     Icon(
                         Icons.Rounded.Warning,
-                        contentDescription = "Warning",
+                        contentDescription = stringResource(R.string.common_warning),
                         tint = CanopyColors.Warning,
                         modifier = Modifier.size(20.dp),
                     )
@@ -119,7 +121,7 @@ fun WarningBanner(
                     ) {
                         Icon(
                             Icons.Rounded.Close,
-                            contentDescription = "Dismiss",
+                            contentDescription = stringResource(R.string.common_dismiss),
                             tint = CanopyColors.Warning,
                             modifier = Modifier.size(16.dp),
                         )

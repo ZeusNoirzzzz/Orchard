@@ -61,6 +61,9 @@ import androidx.compose.ui.window.DialogProperties
 import dev.sfg.orchard.connect.BuildConfig
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Clean card rendering an individual release note category section with header, icon, and bullet items.
@@ -206,7 +209,7 @@ fun ReleaseNotesDialog(
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(
-                                "What's new",
+                                stringResource(R.string.release_whats_new),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                 color = CanopyColors.Text,
                             )
@@ -223,7 +226,7 @@ fun ReleaseNotesDialog(
                     ) {
                         Icon(
                             Icons.Rounded.Close,
-                            contentDescription = "Close release notes",
+                            contentDescription = stringResource(R.string.release_close),
                             tint = CanopyColors.Muted,
                             modifier = Modifier.size(20.dp),
                         )
@@ -248,7 +251,7 @@ fun ReleaseNotesDialog(
                     ) {
                         Column {
                             Text(
-                                "CURRENT VERSION",
+                                stringResource(R.string.release_current_version),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
@@ -291,7 +294,7 @@ fun ReleaseNotesDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Release notes",
+                        stringResource(R.string.settings_release_notes),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.5.sp,
@@ -304,7 +307,7 @@ fun ReleaseNotesDialog(
                             shape = CircleShape,
                         ) {
                             Text(
-                                if (totalChanges == 1) "1 change" else "$totalChanges changes",
+                                pluralStringResource(R.plurals.release_change_count, totalChanges, totalChanges),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                 color = CanopyColors.Muted,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -339,7 +342,7 @@ fun ReleaseNotesDialog(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                "Includes general performance improvements and bug fixes.",
+                                stringResource(R.string.release_general),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CanopyColors.Muted,
                                 modifier = Modifier.padding(14.dp),
@@ -362,7 +365,7 @@ fun ReleaseNotesDialog(
                         .height(46.dp),
                 ) {
                     Text(
-                        "Done",
+                        stringResource(R.string.common_done),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     )
                 }

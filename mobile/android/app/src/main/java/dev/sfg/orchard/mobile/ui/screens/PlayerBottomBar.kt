@@ -76,6 +76,8 @@ import dev.sfg.orchard.mobile.audio.isTabletForm
 import dev.sfg.orchard.mobile.audio.rememberAudioOutput
 import dev.sfg.orchard.mobile.model.PlaybackTarget
 import dev.sfg.orchard.mobile.model.PlaybackTargetState
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Bottom quick destinations bar with player tools, active output route, and queue badge count. */
 @Composable
@@ -103,7 +105,7 @@ fun PlayerBottomDestinations(
         IconButton(onClick = onLyrics, modifier = Modifier.size(44.dp)) {
             Icon(
                 imageVector = Icons.Rounded.Subtitles,
-                contentDescription = if (lyricsActive) "Hide lyrics" else "Lyrics",
+                contentDescription = stringResource(if (lyricsActive) R.string.player_hide_lyrics else R.string.player_lyrics),
                 tint = if (lyricsActive) Color.White else Color.White.copy(alpha = 0.75f),
                 modifier = Modifier.size(24.dp),
             )
@@ -114,7 +116,7 @@ fun PlayerBottomDestinations(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.List,
-                    contentDescription = if (queueActive) "Hide queue" else "Queue",
+                    contentDescription = stringResource(if (queueActive) R.string.player_hide_queue else R.string.player_queue),
                     tint = if (queueActive) Color.White else Color.White.copy(alpha = 0.75f),
                     modifier = Modifier.size(24.dp),
                 )
@@ -152,7 +154,7 @@ internal fun OutputRoutePill(targets: PlaybackTargetState, onClick: () -> Unit, 
         if (isLocal) {
             output.name
         } else {
-            targets.devices.firstOrNull { it.isActive }?.name ?: "Connected Device"
+            targets.devices.firstOrNull { it.isActive }?.name ?: stringResource(R.string.player_connected_device)
         }
     val context = LocalContext.current
     val routeIcon = if (isLocal) output.type.icon(context) else Icons.Rounded.Cast

@@ -68,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.songlinks.SongShareState
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,14 +101,14 @@ fun SongShareBottomSheet(
             ) {
                 Text(
                     text = when (state) {
-                        is SongShareState.Ready -> if (state.isCollection) "Share Collection" else "Share Song"
-                        else -> "Share"
+                        is SongShareState.Ready -> stringResource(if (state.isCollection) R.string.share_collection else R.string.share_song)
+                        else -> stringResource(R.string.common_share)
                     },
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = CanopyColors.Muted)
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.common_close), tint = CanopyColors.Muted)
                 }
             }
 
@@ -183,7 +185,7 @@ fun SongShareBottomSheet(
                         ) {
                             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Share Link", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.share_link), fontWeight = FontWeight.SemiBold)
                         }
 
                         FilledTonalButton(
@@ -207,7 +209,7 @@ fun SongShareBottomSheet(
                                 tint = if (copied) CanopyColors.Accent else CanopyColors.Text,
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(if (copied) "Copied!" else "Copy Link", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(if (copied) R.string.share_copied else R.string.share_copy_link), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -249,14 +251,14 @@ private fun launchShareIntent(context: Context, title: String, subtitle: String,
         putExtra(Intent.EXTRA_SUBJECT, title.ifBlank { "SooFye" })
         putExtra(Intent.EXTRA_TEXT, shareText)
     }
-    val chooser = Intent.createChooser(intent, "Share via")
+    val chooser = Intent.createChooser(intent, context.getString(R.string.share_via))
     chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(chooser) }
 }
 
 private fun copyToClipboard(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    val clip = ClipData.newPlainText("SooFye link", text)
+    val clip = ClipData.newPlainText(context.getString(R.string.share_clip_label), text)
     clipboard.setPrimaryClip(clip)
-    Toast.makeText(context, "Copied link to clipboard", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.share_copied_toast), Toast.LENGTH_SHORT).show()
 }

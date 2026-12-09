@@ -19,7 +19,12 @@
 
 package dev.sfg.orchard.mobile.model
 
-enum class LyricTranslationLanguage(val key: String, val label: String) {
-    ENGLISH("eng", "English"), SPANISH("spa", "Spanish"), HINDI("hin", "Hindi"),
-    KOREAN("kor", "Korean"), JAPANESE("jpn", "Japanese"), FRENCH("fra", "French"),
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
+
+/** [label] is the English name the translation models are prompted with; [displayRes] is shown on screen. */
+enum class LyricTranslationLanguage(val key: String, val label: String, @StringRes val displayRes: Int) {
+    ENGLISH("eng", "English", R.string.lyrics_language_english), SPANISH("spa", "Spanish", R.string.lyrics_language_spanish),
+    HINDI("hin", "Hindi", R.string.lyrics_language_hindi), KOREAN("kor", "Korean", R.string.lyrics_language_korean),
+    JAPANESE("jpn", "Japanese", R.string.lyrics_language_japanese), FRENCH("fra", "French", R.string.lyrics_language_french),
 }

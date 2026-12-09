@@ -44,6 +44,8 @@ import dev.sfg.orchard.mobile.download.DownloadStore
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.settings.CacheManager
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Toggle for placing new downloads on the SD card; disabled while no card is mounted. */
 @Composable
@@ -51,11 +53,11 @@ internal fun SdCardDownloadsRow(settings: OrchardSettings, onSettings: (OrchardS
     val context = LocalContext.current
     val available = remember { DownloadStore.sdCardDownloadDir(context) != null }
     ToggleRow(
-        title = "Download to SD card",
+        title = stringResource(R.string.settings_sd_card),
         subtitle = if (available) {
-            "Save new downloads to removable storage. Existing downloads stay where they are"
+            stringResource(R.string.settings_sd_card_sub)
         } else {
-            "No SD card detected"
+            stringResource(R.string.settings_sd_card_missing)
         },
         icon = Icons.Rounded.SdCard,
         checked = settings.downloadToSdCard && available,
@@ -71,8 +73,8 @@ internal fun DeleteDownloadsRow(downloadedBytes: Long, onDelete: () -> Unit) {
     val formattedSize = remember(downloadedBytes) { CacheManager.formatStorageSize(downloadedBytes) }
 
     SettingsRow(
-        title = "Delete all downloads",
-        subtitle = "Removes offline songs and motion covers ($formattedSize used)",
+        title = stringResource(R.string.settings_delete_downloads),
+        subtitle = stringResource(R.string.settings_delete_downloads_sub, formattedSize),
         icon = Icons.Rounded.DeleteForever,
         titleColor = CanopyColors.Danger,
         iconTint = CanopyColors.Danger,
@@ -83,17 +85,17 @@ internal fun DeleteDownloadsRow(downloadedBytes: Long, onDelete: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showConfirmDialog = false },
             title = {
-                Text("Delete all downloads?", color = CanopyColors.Text, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.settings_delete_downloads_confirm), color = CanopyColors.Text, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "This frees $formattedSize and cancels downloads in progress.",
+                        stringResource(R.string.settings_delete_downloads_frees, formattedSize),
                         style = MaterialTheme.typography.bodyMedium,
                         color = CanopyColors.Text,
                     )
                     Text(
-                        "Songs remain in your library and can be downloaded again.",
+                        stringResource(R.string.settings_delete_downloads_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )
@@ -106,12 +108,12 @@ internal fun DeleteDownloadsRow(downloadedBytes: Long, onDelete: () -> Unit) {
                         onDelete()
                     },
                 ) {
-                    Text("Delete", color = CanopyColors.Danger, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.common_delete), color = CanopyColors.Danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmDialog = false }) {
-                    Text("Cancel", color = CanopyColors.Muted)
+                    Text(stringResource(R.string.common_cancel), color = CanopyColors.Muted)
                 }
             },
             containerColor = CanopyColors.Frost,

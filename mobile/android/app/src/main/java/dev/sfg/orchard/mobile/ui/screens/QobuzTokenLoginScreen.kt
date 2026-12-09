@@ -57,6 +57,8 @@ import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,13 +74,14 @@ fun QobuzTokenLoginScreen(
     var appSecret by remember { mutableStateOf("") }
     var checking by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
+    val failedText = stringResource(R.string.login_qobuz_failed)
 
     Column(Modifier.fillMaxSize().background(CanopyColors.Veil)) {
         TopAppBar(
-            title = { Text("Connect Qobuz") },
+            title = { Text(stringResource(R.string.settings_qobuz_connect)) },
             navigationIcon = {
                 IconButton(onClick = onCancel) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -90,7 +93,7 @@ fun QobuzTokenLoginScreen(
         )
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(
-                "SooFye ships no Qobuz app. Enter the app ID and secret Qobuz issued to you, then a user ID and auth token from that app.",
+                stringResource(R.string.login_qobuz_intro),
                 style = MaterialTheme.typography.bodySmall,
                 color = CanopyColors.Muted,
                 lineHeight = 18.sp,
@@ -100,7 +103,7 @@ fun QobuzTokenLoginScreen(
                 value = appId,
                 onValueChange = { appId = it.filter(Char::isDigit) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("App ID") },
+                label = { Text(stringResource(R.string.login_qobuz_app_id)) },
                 singleLine = true,
                 enabled = !checking,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -110,7 +113,7 @@ fun QobuzTokenLoginScreen(
                 value = appSecret,
                 onValueChange = { appSecret = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("App secret") },
+                label = { Text(stringResource(R.string.login_qobuz_app_secret)) },
                 singleLine = true,
                 enabled = !checking,
                 visualTransformation = PasswordVisualTransformation(),
@@ -121,7 +124,7 @@ fun QobuzTokenLoginScreen(
                 value = userId,
                 onValueChange = { userId = it.filter(Char::isDigit) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("User ID") },
+                label = { Text(stringResource(R.string.login_qobuz_user_id)) },
                 singleLine = true,
                 enabled = !checking,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -131,7 +134,7 @@ fun QobuzTokenLoginScreen(
                 value = token,
                 onValueChange = { token = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Auth token") },
+                label = { Text(stringResource(R.string.login_qobuz_token)) },
                 singleLine = true,
                 enabled = !checking,
                 visualTransformation = PasswordVisualTransformation(),
@@ -142,7 +145,7 @@ fun QobuzTokenLoginScreen(
                 Text(errorMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             Spacer(Modifier.height(16.dp))
-            IntegrationAction(if (checking) "Checking…" else "Sign in") {
+            IntegrationAction(if (checking) stringResource(R.string.login_checking) else stringResource(R.string.common_sign_in)) {
                 if (checking || userId.isBlank() || token.isBlank() || appId.isBlank() || appSecret.isBlank()) return@IntegrationAction
                 checking = true
                 errorMessage = ""
@@ -150,7 +153,7 @@ fun QobuzTokenLoginScreen(
                     try {
                         onSuccess(qobuz.verifyToken(userId, token, appId, appSecret))
                     } catch (e: Exception) {
-                        errorMessage = e.message?.substringBefore('\n')?.ifBlank { null } ?: "Qobuz sign-in failed"
+                        errorMessage = e.message?.substringBefore('\n')?.ifBlank { null } ?: failedText
                         checking = false
                     }
                 }

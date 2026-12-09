@@ -27,6 +27,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import dev.sfg.orchard.mobile.OrchardGraph
 import dev.sfg.orchard.mobile.catalog.isAppleMusicId
+import dev.sfg.orchard.connect.R
 
 /** Answers a failed load on the session player: refresh the stream, fall back, or give up. */
 @UnstableApi
@@ -65,13 +66,13 @@ internal class PlaybackRecovery(
             streams.forget(failedUri.toString())
             Log.w(TAG, "Video playback failed; continuing with album audio", error)
             replace(player, MediaItemMapper.asAudio(failedItem), position, play = player.playWhenReady)
-            graph.postWarning("Video unavailable. Continuing with audio.")
+            graph.postWarning(graph.text(R.string.error_video_fallback))
             return
         }
         if (streams.selectedAppleAtmos(failedUri)) {
             Log.w(TAG, "Atmos playback failed; continuing in stereo", error)
             replace(player, MediaItemMapper.asAppleStereoFallback(failedItem), player.currentPosition.coerceAtLeast(0), player.playWhenReady)
-            graph.postWarning("Atmos unavailable. Continuing in stereo.")
+            graph.postWarning(graph.text(R.string.error_atmos_fallback))
             return
         }
         // Unparseable bytes usually come from the disk cache, which a cache hit serves without

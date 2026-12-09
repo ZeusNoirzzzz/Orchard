@@ -77,6 +77,8 @@ import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.components.LocalPlayerClock
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Landscape video. Tap toggles chrome; chrome hides itself while playing. */
 @Composable
@@ -110,7 +112,7 @@ internal fun MusicVideoFullscreen(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClickLabel = if (chrome) "Hide controls" else "Show controls",
+                onClickLabel = stringResource(if (chrome) R.string.video_hide_controls else R.string.video_show_controls),
             ) { chrome = !chrome }
             // After the click, so a pinch is consumed before it can count as a tap.
             .pinchToFill { fill = it },
@@ -125,7 +127,7 @@ internal fun MusicVideoFullscreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Rounded.ExpandMore, "Exit full screen", tint = Color.White)
+                        Icon(Icons.Rounded.ExpandMore, stringResource(R.string.video_exit_fullscreen), tint = Color.White)
                     }
                     Column(Modifier.weight(1f).padding(start = 4.dp)) {
                         Text(track.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -138,14 +140,14 @@ internal fun MusicVideoFullscreen(
                     horizontalArrangement = Arrangement.spacedBy(48.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RoundControl(Icons.Rounded.SkipPrevious, "Previous", 56.dp, localControls) { touch(); actions.onPrevious() }
+                    RoundControl(Icons.Rounded.SkipPrevious, stringResource(R.string.previous), 56.dp, localControls) { touch(); actions.onPrevious() }
                     RoundControl(
                         if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        if (playback.isPlaying) "Pause" else "Play",
+                        stringResource(if (playback.isPlaying) R.string.pause else R.string.play),
                         72.dp,
                         localControls,
                     ) { touch(); actions.onToggle() }
-                    RoundControl(Icons.Rounded.SkipNext, "Next", 56.dp, localControls) { touch(); actions.onNext() }
+                    RoundControl(Icons.Rounded.SkipNext, stringResource(R.string.next), 56.dp, localControls) { touch(); actions.onNext() }
                 }
                 Row(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(start = 24.dp, end = 16.dp, bottom = 8.dp),
@@ -156,12 +158,12 @@ internal fun MusicVideoFullscreen(
                     IconButton(onClick = { touch(); fill = !fill }) {
                         Icon(
                             if (fill) Icons.Rounded.ZoomInMap else Icons.Rounded.ZoomOutMap,
-                            if (fill) "Fit to screen" else "Fill screen",
+                            stringResource(if (fill) R.string.video_fit else R.string.video_fill),
                             tint = Color.White,
                         )
                     }
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Rounded.FullscreenExit, "Exit full screen", tint = Color.White)
+                        Icon(Icons.Rounded.FullscreenExit, stringResource(R.string.video_exit_fullscreen), tint = Color.White)
                     }
                 }
             }

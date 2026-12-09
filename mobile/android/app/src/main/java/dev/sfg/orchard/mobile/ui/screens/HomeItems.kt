@@ -29,6 +29,8 @@ import dev.sfg.orchard.mobile.model.LibrarySnapshot
 import dev.sfg.orchard.mobile.model.LoadState
 import dev.sfg.orchard.mobile.model.Playlist
 import dev.sfg.orchard.mobile.model.Track
+import android.content.res.Resources
+import dev.sfg.orchard.connect.R
 
 // Pure derivations behind the Home sections. Recomposition keys live with the callers.
 
@@ -36,20 +38,21 @@ internal fun offlinePlaylistItems(
     downloadedTracks: List<Track>,
     downloadedTrackIds: Set<String>,
     savedPlaylists: List<Playlist>,
+    resources: Resources,
 ): List<CatalogItem.Collection> = buildList {
     if (downloadedTracks.isNotEmpty()) {
         add(
             CatalogItem.Collection(
                 Playlist(
                     id = "offline_downloads",
-                    title = "Downloaded Music",
+                    title = resources.getString(R.string.home_downloaded_music),
                     author = "Orchard",
                     artworkUrl =
                         downloadedTracks
                             .firstOrNull { it.artworkUrl.isNotBlank() }
                             ?.artworkUrl
                             .orEmpty(),
-                    description = "All offline tracks on this device",
+                    description = resources.getString(R.string.home_downloaded_music_sub),
                     tracks = downloadedTracks,
                 )
             )
@@ -66,6 +69,7 @@ internal fun offlinePlaylistItems(
 internal fun offlineArtistItems(
     downloadedTracks: List<Track>,
     savedArtists: List<Artist>,
+    resources: Resources,
 ): List<CatalogItem.Performer> {
     val grouped = mutableMapOf<String, MutableList<Track>>()
     downloadedTracks.forEach { track ->
@@ -89,8 +93,7 @@ internal fun offlineArtistItems(
                 id = artistId,
                 name = artistName,
                 artworkUrl = artworkUrl,
-                subtitle =
-                    "${artistTracks.size} downloaded ${if (artistTracks.size == 1) "song" else "songs"}",
+                subtitle = resources.getQuantityString(R.plurals.home_downloaded_song_count, artistTracks.size, artistTracks.size),
             )
         )
     }
@@ -149,10 +152,10 @@ internal fun discoverEntries(
         }
     }
     val fromLibrary = buildList {
-        library.likedTracks.shuffled(random).forEach { add(DiscoverEntry(CatalogItem.Song(it), "From your likes")) }
-        library.savedAlbums.forEach { add(DiscoverEntry(CatalogItem.Record(it), "From your library")) }
-        library.savedArtists.forEach { add(DiscoverEntry(CatalogItem.Performer(it), "Artists you follow")) }
-        library.savedPlaylists.forEach { add(DiscoverEntry(CatalogItem.Collection(it), "From your library")) }
+        library.likedTracks.shuffled(random).forEach { add(DiscoverEntry(CatalogItem.Song(it), "", R.string.home_from_likes)) }
+        library.savedAlbums.forEach { add(DiscoverEntry(CatalogItem.Record(it), "", R.string.home_from_library)) }
+        library.savedArtists.forEach { add(DiscoverEntry(CatalogItem.Performer(it), "", R.string.home_artists_you_follow)) }
+        library.savedPlaylists.forEach { add(DiscoverEntry(CatalogItem.Collection(it), "", R.string.home_from_library)) }
     }.filter { it.item.artworkUrl.isNotBlank() && isDiscoverable(it.item) }
 
     val queues = DiscoverKind.entries.map { kind ->

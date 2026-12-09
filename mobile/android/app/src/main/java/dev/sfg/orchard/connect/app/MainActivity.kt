@@ -21,6 +21,7 @@ package dev.sfg.orchard.connect.app
 
 import android.Manifest
 import android.app.SearchManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -34,6 +35,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.app.OrchardApp
 import dev.sfg.orchard.mobile.app.OrchardViewModel
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
@@ -45,6 +47,11 @@ class MainActivity : FragmentActivity() {
     private val notificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { /* Media3 remains usable in-app if the user declines notifications. */ }
+
+    // Spanish by default whatever the phone's language; Settings > Language switches to English.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

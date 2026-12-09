@@ -41,6 +41,8 @@ import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.playback.smart.npu.NpuSupport
 import dev.sfg.orchard.mobile.ui.components.NpuPrompt
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Crossfade toggle with its length slider folded underneath, so the length only takes up room
@@ -52,11 +54,11 @@ internal fun CrossfadeRow(settings: OrchardSettings, onSettings: (OrchardSetting
     val npu by NpuSupport.state.collectAsStateWithLifecycle()
     Column {
         ToggleRow(
-            title = "Crossfade",
+            title = stringResource(R.string.settings_crossfade),
             subtitle = if (settings.crossfadeEnabled) {
-                "Tracks overlap for ${settings.crossfadeSeconds}s"
+                stringResource(R.string.settings_crossfade_overlap, settings.crossfadeSeconds)
             } else {
-                "Blend the end of a track into the next"
+                stringResource(R.string.settings_crossfade_sub)
             },
             icon = Icons.Rounded.Waves,
             checked = settings.crossfadeEnabled,
@@ -92,11 +94,11 @@ internal fun CrossfadeRow(settings: OrchardSettings, onSettings: (OrchardSetting
                 }
                 PanelDivider()
                 ToggleRow(
-                    title = "Adaptive mix",
+                    title = stringResource(R.string.settings_adaptive_mix),
                     subtitle = if (maxActive) {
-                        "Unavailable while audio quality is Max"
+                        stringResource(R.string.settings_unavailable_max)
                     } else {
-                        "Place the overlap on the beat and end it where the music does"
+                        stringResource(R.string.settings_adaptive_mix_sub)
                     },
                     icon = Icons.Rounded.AutoAwesome,
                     checked = settings.smartCrossfade && !maxActive,
@@ -111,11 +113,11 @@ internal fun CrossfadeRow(settings: OrchardSettings, onSettings: (OrchardSetting
                     Column {
                         PanelDivider()
                         ToggleRow(
-                            title = "NPU Support",
+                            title = stringResource(R.string.settings_npu),
                             subtitle = when {
-                                npu.compiling -> "Optimizing for your ${npu.device?.vendor?.brand} NPU…"
-                                npu.enabled -> "Adaptive mix runs on your ${npu.device?.vendor?.brand} NPU"
-                                else -> "Run adaptive mix on your ${npu.device?.vendor?.brand} NPU instead of the CPU"
+                                npu.compiling -> stringResource(R.string.settings_npu_optimizing, npu.device?.vendor?.brand.orEmpty())
+                                npu.enabled -> stringResource(R.string.settings_npu_running, npu.device?.vendor?.brand.orEmpty())
+                                else -> stringResource(R.string.settings_npu_offer, npu.device?.vendor?.brand.orEmpty())
                             },
                             icon = Icons.Rounded.Memory,
                             checked = npu.enabled,

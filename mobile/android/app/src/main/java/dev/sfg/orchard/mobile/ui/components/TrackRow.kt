@@ -65,6 +65,8 @@ import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.motion.PlayingBars
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Badge for explicit songs. */
 @Composable
@@ -166,7 +168,7 @@ fun TrackRow(
             ) {
                 if (showArtwork && trackNumber == null) {
                     Box(contentAlignment = Alignment.Center) {
-                        ArtworkTile(track.artworkUrl, "Artwork for ${track.title}", Modifier.size(artworkSize), if (compact) 8 else 10)
+                        ArtworkTile(track.artworkUrl, stringResource(R.string.common_artwork_for, track.title), Modifier.size(artworkSize), if (compact) 8 else 10)
                         androidx.compose.animation.AnimatedVisibility(
                             visible = highlighted,
                             enter = fadeIn() + scaleIn(initialScale = 0.6f),
@@ -267,7 +269,7 @@ fun TrackRow(
                         )
                         2 -> Icon(
                             Icons.Rounded.DownloadDone,
-                            contentDescription = "Downloaded offline",
+                            contentDescription = stringResource(R.string.detail_downloaded_offline),
                             tint = LocalAccent.current.copy(alpha = 0.85f),
                             modifier = Modifier.size(16.dp),
                         )
@@ -285,7 +287,7 @@ fun TrackRow(
                 if (track.id.isNotBlank()) IconButton(onClick = { popupOpen = true }, modifier = Modifier.size(36.dp)) {
                     Icon(
                         Icons.Rounded.MoreHoriz,
-                        contentDescription = "Actions for ${track.title}",
+                        contentDescription = stringResource(R.string.detail_track_actions, track.title),
                         tint = Color.White.copy(alpha = 0.55f),
                         modifier = Modifier.size(20.dp),
                     )

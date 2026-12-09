@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.lastfm.LastfmState
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun LastfmSettingsCard(
@@ -63,22 +65,23 @@ fun LastfmSettingsCard(
             Spacer(Modifier.height(12.dp))
             when (state) {
                 LastfmState.SignedOut,
-                is LastfmState.Error -> IntegrationAction("Connect Last.fm", onClick = onConnect)
-                LastfmState.Connecting -> IntegrationAction("Connecting…", onClick = {})
+                is LastfmState.Error -> IntegrationAction(stringResource(R.string.settings_lastfm_connect), onClick = onConnect)
+                LastfmState.Connecting -> IntegrationAction(stringResource(R.string.common_connecting), onClick = {})
                 is LastfmState.Pending ->
-                    IntegrationAction("Finish connection", onClick = onComplete)
+                    IntegrationAction(stringResource(R.string.settings_lastfm_finish), onClick = onComplete)
                 is LastfmState.Connected ->
-                    IntegrationAction("Sign out of Last.fm", destructive = true, onClick = onDisconnect)
+                    IntegrationAction(stringResource(R.string.settings_lastfm_sign_out), destructive = true, onClick = onDisconnect)
             }
         }
     }
 }
 
+@Composable
 private fun lastfmSubtitle(state: LastfmState): String =
     when (state) {
-        LastfmState.SignedOut -> "Send now-playing updates and completed listens"
-        LastfmState.Connecting -> "Starting browser authorization…"
-        is LastfmState.Pending -> "Approve Orchard in your browser, then finish here"
-        is LastfmState.Connected -> "Connected as ${state.user}"
+        LastfmState.SignedOut -> stringResource(R.string.settings_connection_lastfm_sub)
+        LastfmState.Connecting -> stringResource(R.string.settings_lastfm_starting)
+        is LastfmState.Pending -> stringResource(R.string.settings_lastfm_approve_here)
+        is LastfmState.Connected -> stringResource(R.string.settings_connected_as, state.user)
         is LastfmState.Error -> state.message
     }

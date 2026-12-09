@@ -52,6 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.NonMusicSegment
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** The span to offer a Skip button for, and what skipping does. Kept off the player's parameter list. */
 @Stable
@@ -83,14 +85,14 @@ fun NonMusicSkipPill(modifier: Modifier = Modifier) {
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.14f))
                 .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
-                .clickable(role = Role.Button, onClickLabel = "Skip non-music") { skip.onSkip() }
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_skip_non_music)) { skip.onSkip() }
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
             Text(
-                "Skip non-music",
+                stringResource(R.string.player_skip_non_music),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                 color = Color.White,
             )

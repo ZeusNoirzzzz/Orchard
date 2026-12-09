@@ -78,6 +78,8 @@ import dev.sfg.orchard.mobile.model.artworkQuality
 import dev.sfg.orchard.mobile.ui.components.LocalAnimatedArtworkQuality
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun OrchardApp(viewModel: OrchardViewModel) {
@@ -395,12 +397,15 @@ internal fun NavHostController.openTopLevel(route: String) {
     }
 }
 
-internal fun LibraryFilter.sourceTitle(): String = when (this) {
-    LibraryFilter.PLAYLISTS -> "Your playlists"
-    LibraryFilter.ARTISTS -> "Your artists"
-    LibraryFilter.ALBUMS -> "Your albums"
-    LibraryFilter.SONGS -> "Liked songs"
-    LibraryFilter.RECENT -> "Recently played"
-    LibraryFilter.DOWNLOADS -> "Downloads"
-    LibraryFilter.LOCAL -> "Local files"
-}
+@Composable
+internal fun LibraryFilter.sourceTitle(): String = stringResource(
+    when (this) {
+        LibraryFilter.PLAYLISTS -> R.string.home_your_playlists_label
+        LibraryFilter.ARTISTS -> R.string.library_source_artists
+        LibraryFilter.ALBUMS -> R.string.library_source_albums
+        LibraryFilter.SONGS -> R.string.library_liked_songs
+        LibraryFilter.RECENT -> R.string.library_source_recent
+        LibraryFilter.DOWNLOADS -> R.string.library_filter_downloads
+        LibraryFilter.LOCAL -> R.string.library_source_local
+    },
+)

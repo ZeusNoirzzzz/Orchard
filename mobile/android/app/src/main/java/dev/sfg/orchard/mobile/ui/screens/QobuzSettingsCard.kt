@@ -46,6 +46,8 @@ import dev.sfg.orchard.mobile.qobuz.QobuzQuality
 import dev.sfg.orchard.mobile.qobuz.QobuzStatus
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 val QobuzGold = Color(0xFFDFB15B)
 
@@ -73,13 +75,13 @@ fun QobuzSettingsCard(
             ) {
                 Column(Modifier.weight(1f).padding(end = 16.dp)) {
                     Text(
-                        text = "Qobuz streaming",
+                        text = stringResource(R.string.settings_qobuz_streaming),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = CanopyColors.Text,
                     )
                     Text(
-                        "Lossless and Hi-Res audio",
+                        stringResource(R.string.settings_connection_qobuz_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )
@@ -96,7 +98,7 @@ fun QobuzSettingsCard(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "Requires a Qobuz subscription, your own Qobuz API app, and Audio quality set to Max.",
+                text = stringResource(R.string.settings_qobuz_requires),
                 style = MaterialTheme.typography.bodySmall,
                 color = CanopyColors.Muted,
                 lineHeight = 18.sp,
@@ -114,11 +116,11 @@ fun QobuzSettingsCard(
             Spacer(Modifier.height(14.dp))
 
             if (!isConnected) {
-                IntegrationAction("Connect Qobuz", onClick = onConnect)
+                IntegrationAction(stringResource(R.string.settings_qobuz_connect), onClick = onConnect)
             } else {
                 // Quality options row
                 Text(
-                    text = "Streaming quality",
+                    text = stringResource(R.string.settings_qobuz_quality),
                     style = MaterialTheme.typography.labelMedium,
                     color = CanopyColors.MutedStrong,
                     fontWeight = FontWeight.SemiBold,
@@ -126,14 +128,14 @@ fun QobuzSettingsCard(
                 Spacer(Modifier.height(8.dp))
 
                 SettingsSegmented(
-                    options = QobuzQuality.entries.map { it to it.label },
+                    options = QobuzQuality.entries.map { it to stringResource(it.labelRes) },
                     selected = status.quality,
                     onSelect = onQualityChange,
                 )
 
                 Spacer(Modifier.height(12.dp))
 
-                IntegrationAction("Sign out of Qobuz", destructive = true, onClick = onDisconnect)
+                IntegrationAction(stringResource(R.string.settings_qobuz_sign_out), destructive = true, onClick = onDisconnect)
             }
         }
     }

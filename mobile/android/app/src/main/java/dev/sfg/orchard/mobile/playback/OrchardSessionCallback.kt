@@ -45,6 +45,8 @@ import com.google.common.util.concurrent.SettableFuture
 import dev.sfg.orchard.connect.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import android.content.Context
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /** Starts or resumes, preparing first when the player was stopped. */
 internal fun Player.resume() {
@@ -366,10 +368,10 @@ internal class OrchardSessionCallback(
          * Notification, watch and car buttons for like, shuffle and repeat, drawn from [source]'s
          * modes. [liked] is null when the playing song cannot be liked.
          */
-        fun applyLayout(session: MediaSession, source: Player, liked: Boolean?) {
+        fun applyLayout(context: Context, session: MediaSession, source: Player, liked: Boolean?) {
             val likeButton = liked?.let {
                 CommandButton.Builder(if (it) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
-                    .setDisplayName(if (it) "Liked" else "Like")
+                    .setDisplayName(AppLanguage.text(context, if (it) R.string.notification_liked else R.string.notification_like))
                     .setSessionCommand(COMMAND_TOGGLE_LIKE)
                     .build()
             }
@@ -377,13 +379,13 @@ internal class OrchardSessionCallback(
             val shuffleButton =
                 CommandButton.Builder(if (shuffleOn) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
                     .setCustomIconResId(if (shuffleOn) R.drawable.ic_shuffle_on else R.drawable.ic_shuffle)
-                    .setDisplayName(if (shuffleOn) "Shuffle on" else "Shuffle off")
+                    .setDisplayName(AppLanguage.text(context, if (shuffleOn) R.string.notification_shuffle_on else R.string.notification_shuffle_off))
                     .setSessionCommand(COMMAND_TOGGLE_SHUFFLE)
                     .build()
             val (repeatIcon, repeatRes, repeatTitle) = when (source.repeatMode) {
-                Player.REPEAT_MODE_ONE -> Triple(CommandButton.ICON_REPEAT_ONE, R.drawable.ic_repeat_one_on, "Repeat one")
-                Player.REPEAT_MODE_ALL -> Triple(CommandButton.ICON_REPEAT_ALL, R.drawable.ic_repeat_on, "Repeat all")
-                else -> Triple(CommandButton.ICON_REPEAT_OFF, R.drawable.ic_repeat, "Repeat off")
+                Player.REPEAT_MODE_ONE -> Triple(CommandButton.ICON_REPEAT_ONE, R.drawable.ic_repeat_one_on, AppLanguage.text(context, R.string.player_repeat_one))
+                Player.REPEAT_MODE_ALL -> Triple(CommandButton.ICON_REPEAT_ALL, R.drawable.ic_repeat_on, AppLanguage.text(context, R.string.player_repeat_all))
+                else -> Triple(CommandButton.ICON_REPEAT_OFF, R.drawable.ic_repeat, AppLanguage.text(context, R.string.notification_repeat_off))
             }
             val repeatButton = CommandButton.Builder(repeatIcon)
                 .setCustomIconResId(repeatRes)
@@ -391,11 +393,11 @@ internal class OrchardSessionCallback(
                 .setSessionCommand(COMMAND_TOGGLE_REPEAT)
                 .build()
             val previousButton = CommandButton.Builder(CommandButton.ICON_PREVIOUS)
-                .setDisplayName("Previous")
+                .setDisplayName(AppLanguage.text(context, R.string.previous))
                 .setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
                 .build()
             val nextButton = CommandButton.Builder(CommandButton.ICON_NEXT)
-                .setDisplayName("Next")
+                .setDisplayName(AppLanguage.text(context, R.string.next))
                 .setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
                 .build()
             session.setMediaButtonPreferences(listOfNotNull(previousButton, likeButton, shuffleButton, repeatButton, nextButton))

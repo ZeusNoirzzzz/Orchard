@@ -69,7 +69,7 @@ import dev.sfg.orchard.mobile.model.PlaybackSnapshot
 import dev.sfg.orchard.mobile.model.TransitionMarker
 import dev.sfg.orchard.mobile.ui.components.LocalPlayerClock
 import dev.sfg.orchard.mobile.ui.components.Playhead
-import dev.sfg.orchard.mobile.ui.components.TRANSITION_LABEL
+
 import dev.sfg.orchard.mobile.ui.components.durationText
 import dev.sfg.orchard.mobile.ui.components.playheadStepMs
 import dev.sfg.orchard.mobile.ui.components.rememberPlayheadTick
@@ -77,6 +77,8 @@ import dev.sfg.orchard.mobile.ui.components.rememberRainbowBrush
 import dev.sfg.orchard.mobile.ui.components.rememberTransitionGlow
 import dev.sfg.orchard.mobile.ui.components.transitionStyleLabel
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** A seek the player has not reported back yet; shown so the bar does not snap back meanwhile. */
 private data class SeekHold(val targetMs: Long, val atMs: Long)
@@ -229,7 +231,7 @@ fun PlayerScrubber(
             if (rainbow != null) {
                 val styleDesc = transition?.style?.takeIf { it.isNotBlank() }?.let { transitionStyleLabel(it) }
                 Text(
-                    text = if (styleDesc != null) "$TRANSITION_LABEL • $styleDesc" else TRANSITION_LABEL,
+                    text = if (styleDesc != null) "${stringResource(R.string.player_mix_shifting)} • $styleDesc" else stringResource(R.string.player_mix_shifting),
                     modifier = Modifier.alpha(glow),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 11.sp,

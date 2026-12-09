@@ -70,10 +70,14 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
-internal enum class LibrarySort(val label: String) {
-    ADDED("Recently added"),
-    TITLE("A to Z"),
+internal enum class LibrarySort(@StringRes val labelRes: Int) {
+    ADDED(R.string.library_sort_added),
+    TITLE(R.string.library_sort_title),
 }
 
 /** Count on the left; sort menu and grid or list toggle on the right when given. */
@@ -111,13 +115,13 @@ private fun SortButton(sort: LibrarySort, onSort: (LibrarySort) -> Unit) {
             Modifier
                 .height(36.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .clickable(role = Role.Button, onClickLabel = "Change sort order") { open = true }
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.library_sort_change)) { open = true }
                 .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.AutoMirrored.Rounded.Sort, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
-            Text(sort.label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(sort.labelRes), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
         }
         DropdownMenu(
             expanded = open,
@@ -127,7 +131,7 @@ private fun SortButton(sort: LibrarySort, onSort: (LibrarySort) -> Unit) {
         ) {
             LibrarySort.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = { Text(stringResource(option.labelRes)) },
                     trailingIcon = { if (option == sort) Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) },
                     onClick = { open = false; onSort(option) },
                 )
@@ -143,8 +147,8 @@ private fun ViewToggle(grid: Boolean, onGrid: (Boolean) -> Unit) {
         Modifier.glassPane(shape, GlassTone.CONTROL).clip(shape).padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        ToggleSegment(Icons.Rounded.GridView, "Grid view", grid) { onGrid(true) }
-        ToggleSegment(Icons.AutoMirrored.Rounded.ViewList, "List view", !grid) { onGrid(false) }
+        ToggleSegment(Icons.Rounded.GridView, stringResource(R.string.library_grid_view), grid) { onGrid(true) }
+        ToggleSegment(Icons.AutoMirrored.Rounded.ViewList, stringResource(R.string.library_list_view), !grid) { onGrid(false) }
     }
 }
 
@@ -171,8 +175,8 @@ internal fun LibraryPlayButtons(onPlay: () -> Unit, onShuffle: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = LibraryGutter).padding(top = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        PillButton("Play", Icons.Rounded.PlayArrow, filled = true, onClick = onPlay, modifier = Modifier.weight(1f))
-        PillButton("Shuffle", Icons.Rounded.Shuffle, filled = false, onClick = onShuffle, modifier = Modifier.weight(1f))
+        PillButton(stringResource(R.string.play), Icons.Rounded.PlayArrow, filled = true, onClick = onPlay, modifier = Modifier.weight(1f))
+        PillButton(stringResource(R.string.common_shuffle), Icons.Rounded.Shuffle, filled = false, onClick = onShuffle, modifier = Modifier.weight(1f))
     }
 }
 
@@ -195,11 +199,14 @@ internal fun LibraryShortcuts(likedCount: Int, downloadedCount: Int, onLiked: ()
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ShortcutTile(
-            "Liked songs", songCountLabel(likedCount), Icons.Rounded.Favorite,
+            stringResource(R.string.library_liked_songs), songCountLabel(likedCount), Icons.Rounded.Favorite,
             onLiked, Modifier.weight(1f),
         )
         ShortcutTile(
-            "Downloads", if (downloadedCount == 0) "None yet" else "${songCountLabel(downloadedCount)} offline", Icons.Rounded.DownloadDone,
+            stringResource(R.string.library_filter_downloads),
+            if (downloadedCount == 0) stringResource(R.string.library_none_yet)
+            else stringResource(R.string.library_offline_count, songCountLabel(downloadedCount)),
+            Icons.Rounded.DownloadDone,
             onDownloads, Modifier.weight(1f),
         )
     }
@@ -234,8 +241,6 @@ private fun ShortcutTile(
     }
 }
 
-internal fun songCountLabel(count: Int): String = if (count == 1) "1 song" else "%,d songs".format(count)
-
-internal fun countLabel(count: Int, one: String, many: String): String =
-    if (count == 1) "1 $one" else "%,d $many".format(count)
+@Composable
+internal fun songCountLabel(count: Int): String = pluralStringResource(R.plurals.library_song_count, count, count)
 

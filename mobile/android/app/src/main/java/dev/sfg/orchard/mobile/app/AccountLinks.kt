@@ -25,6 +25,7 @@ import androidx.core.net.toUri
 import dev.sfg.orchard.mobile.OrchardGraph
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import dev.sfg.orchard.connect.R
 
 /** Sign-in flows for the scrobbling services linked from Settings. */
 internal class AccountLinks(
@@ -35,15 +36,15 @@ internal class AccountLinks(
     fun connectLastfm(context: Context) = scope.launch {
         runCatching { graph.lastfm.connect() }
             .onSuccess { url -> context.openUrl(url) }
-            .onFailure { showWarning(it.message ?: "Could not start Last.fm connection.") }
+            .onFailure { showWarning(it.message ?: graph.text(R.string.error_lastfm_start)) }
     }
 
     fun completeLastfmConnection() = scope.launch {
-        if (!graph.lastfm.complete()) showWarning("Approve Orchard on Last.fm, then try again.")
+        if (!graph.lastfm.complete()) showWarning(graph.text(R.string.error_lastfm_approve))
     }
 
     fun connectListenBrainz(token: String) = scope.launch {
-        if (!graph.listenBrainz.connect(token)) showWarning("ListenBrainz did not accept that token.")
+        if (!graph.listenBrainz.connect(token)) showWarning(graph.text(R.string.error_listenbrainz_token))
     }
 
     private fun Context.openUrl(url: String) {

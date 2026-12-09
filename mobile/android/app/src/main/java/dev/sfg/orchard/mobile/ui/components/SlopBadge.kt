@@ -36,6 +36,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sfg.orchard.mobile.OrchardGraph
 import dev.sfg.orchard.mobile.playback.slop.SlopAction
 import dev.sfg.orchard.mobile.playback.slop.SlopKnown
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun SlopBadge(trackId: String) {
@@ -45,9 +47,9 @@ internal fun SlopBadge(trackId: String) {
     val settings by graph.settings.settings.collectAsStateWithLifecycle()
     val known = SlopKnown(labels, probabilities, settings.slopAudioScan)
     if (settings.slopAction == SlopAction.OFF || !known.flagged(trackId)) return
-    val description = if (known.labelled(trackId)) "Labelled made with AI by YouTube"
-    else "Likely AI-generated, ${((probabilities[trackId] ?: 0f) * 100).toInt()} percent confidence"
-    Text("AI", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC58A),
+    val description = if (known.labelled(trackId)) stringResource(R.string.player_ai_labelled)
+    else stringResource(R.string.player_ai_likely, ((probabilities[trackId] ?: 0f) * 100).toInt())
+    Text(stringResource(R.string.player_ai_badge), style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC58A),
         modifier = Modifier.padding(start = 6.dp)
             .background(Color(0xFFFFC58A).copy(alpha = 0.15f), RoundedCornerShape(4.dp))
             .padding(horizontal = 4.dp, vertical = 1.dp)

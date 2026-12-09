@@ -37,6 +37,7 @@ import dev.sfg.orchard.mobile.model.Track
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.sfg.orchard.connect.R
 
 /**
  * The browse tree served to Android Auto and any other media browser.
@@ -60,16 +61,16 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
 
     suspend fun children(parentId: String): List<MediaItem> {
         if (parentId in LIBRARY_LISTS && appleSource() && !graph.appleLibrary.active) {
-            throw SignInRequired("Connect Apple Music in SooFye to see your library.")
+            throw SignInRequired(graph.text(R.string.error_car_apple_library))
         }
         return listing(parentId)
     }
 
     private suspend fun listing(parentId: String): List<MediaItem> = when (parentId) {
         ROOT -> listOf(
-            browsable(LIKED, "Liked songs"),
-            browsable(PLAYLISTS, "Playlists"),
-            browsable(RECENT, "Recently played"),
+            browsable(LIKED, graph.text(R.string.library_liked_songs)),
+            browsable(PLAYLISTS, graph.text(R.string.search_playlists)),
+            browsable(RECENT, graph.text(R.string.library_source_recent)),
         )
         PLAYLISTS -> playlists().map { playlist ->
             browsable(playlistId(playlist.id), playlist.title, playlist.subtitle, playlist.artworkUrl)
@@ -104,13 +105,13 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
     /** Typed car search: songs, then albums and playlists as folders, each under its own heading. */
     suspend fun searchResults(query: String): List<MediaItem> {
         val results = runCatching { graph.catalogRouter.search(query) }.getOrDefault(SearchResults())
-        val songs = tracks(searchId(query)) { results.tracks }.map { it.inGroup("Songs") }
+        val songs = tracks(searchId(query)) { results.tracks }.map { it.inGroup(graph.text(R.string.search_songs)) }
         val albums = results.albums.map {
-            browsable(playlistId(it.id), it.title, it.artist, it.artworkUrl, MediaMetadata.MEDIA_TYPE_ALBUM).inGroup("Albums")
+            browsable(playlistId(it.id), it.title, it.artist, it.artworkUrl, MediaMetadata.MEDIA_TYPE_ALBUM).inGroup(graph.text(R.string.search_albums))
         }
         val playlists = results.playlists.map {
             browsable(playlistId(it.id), it.title, it.subtitle, it.artworkUrl, MediaMetadata.MEDIA_TYPE_PLAYLIST)
-                .inGroup("Playlists")
+                .inGroup(graph.text(R.string.search_playlists))
         }
         (albums + playlists).forEach { servedFolders[it.mediaId] = it }
         return songs + albums + playlists
@@ -122,9 +123,9 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
         servedFolders[mediaId]?.let { return it }
         return when {
             mediaId == ROOT -> root()
-            mediaId == LIKED -> browsable(LIKED, "Liked songs")
-            mediaId == PLAYLISTS -> browsable(PLAYLISTS, "Playlists")
-            mediaId == RECENT -> browsable(RECENT, "Recently played")
+            mediaId == LIKED -> browsable(LIKED, graph.text(R.string.library_liked_songs))
+            mediaId == PLAYLISTS -> browsable(PLAYLISTS, graph.text(R.string.search_playlists))
+            mediaId == RECENT -> browsable(RECENT, graph.text(R.string.library_source_recent))
             mediaId.startsWith(PLAYLIST_PREFIX) -> {
                 val id = mediaId.removePrefix(PLAYLIST_PREFIX)
                 shownLibrary().savedPlaylists.firstOrNull { it.id == id }

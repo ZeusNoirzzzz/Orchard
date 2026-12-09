@@ -50,6 +50,8 @@ import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Auto-scrolling, word-timed lyric list matching desktop fullscreen lyrics fidelity. */
 @Composable
@@ -211,7 +213,7 @@ internal fun LyricLines(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = "These lyrics aren’t synced to the music.",
+                            text = stringResource(R.string.lyrics_not_synced),
                             color = Color.White.copy(alpha = 0.72f),
                             style = MaterialTheme.typography.labelMedium,
                         )
@@ -381,7 +383,7 @@ internal fun LyricLines(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "Resume lyrics",
+                        text = stringResource(R.string.lyrics_resume),
                         color = Color.White,
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     )

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import dev.sfg.orchard.connect.R
 
 /** Debounced catalog search; pasted song links resolve to their tracks or open their collection. */
 internal class SearchController(
@@ -85,8 +86,8 @@ internal class SearchController(
 
                 mutableResults.value = runCatching { graph.catalogRouter.search(value) }
                     .fold(
-                        onSuccess = { if (it.isEmpty) LoadState.Empty("No music matched “$value”.") else LoadState.Content(it) },
-                        onFailure = { if (it is CancellationException) throw it else LoadState.Error(it.message ?: "Search is unavailable.") },
+                        onSuccess = { if (it.isEmpty) LoadState.Empty(graph.text(R.string.search_no_match, value)) else LoadState.Content(it) },
+                        onFailure = { if (it is CancellationException) throw it else LoadState.Error(it.message ?: graph.text(R.string.search_unavailable_error)) },
                     )
             }
         }

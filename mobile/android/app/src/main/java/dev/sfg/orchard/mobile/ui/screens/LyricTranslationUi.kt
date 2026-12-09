@@ -57,6 +57,9 @@ import dev.sfg.orchard.mobile.lyrics.translation.LyricTranslationState
 import dev.sfg.orchard.mobile.lyrics.translation.LyricTranslationState.Status
 import dev.sfg.orchard.mobile.model.LyricLine
 import dev.sfg.orchard.mobile.model.LyricTranslationProvider
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.model.LyricTranslationLanguage
 
 /** Registers [lines] as on screen, which is what lets the translator spend CPU on them. */
 @Composable
@@ -117,14 +120,16 @@ internal fun LyricTranslateChip(state: LyricTranslationState, modifier: Modifier
     val graph = OrchardGraph.from(LocalContext.current)
     val settings by graph.settings.settings.collectAsStateWithLifecycle()
     val enabled = settings.translateLyrics
-    val target = if (settings.lyricTranslationProvider == LyricTranslationProvider.LOCAL) "English"
-        else settings.lyricTranslationLanguage.label
+    val target = stringResource(
+        if (settings.lyricTranslationProvider == LyricTranslationProvider.LOCAL) LyricTranslationLanguage.ENGLISH.displayRes
+        else settings.lyricTranslationLanguage.displayRes,
+    )
     val caption = when (state.status) {
         Status.OFF, Status.IDLE -> null
         // Same wording as desktop's LyricsTranslateBar.
         Status.DOWNLOADING -> "${state.message} ${(state.progress * 100).toInt()}%"
         Status.UNSUPPORTED, Status.TRANSLATING, Status.READY -> state.message
-        Status.FAILED -> state.message.ifBlank { "Translation failed" }
+        Status.FAILED -> state.message.ifBlank { stringResource(R.string.lyrics_translation_failed) }
     }.takeIf { enabled }
     val shape = RoundedCornerShape(999.dp)
     Row(
@@ -141,7 +146,7 @@ internal fun LyricTranslateChip(state: LyricTranslationState, modifier: Modifier
     ) {
         Icon(
             imageVector = Icons.Rounded.Translate,
-            contentDescription = if (enabled) "Stop translating lyrics" else "Translate lyrics to $target",
+            contentDescription = if (enabled) stringResource(R.string.lyrics_translate_stop) else stringResource(R.string.lyrics_translate_to, target),
             tint = Color.White.copy(alpha = if (enabled) 0.95f else 0.6f),
             modifier = Modifier.size(16.dp),
         )

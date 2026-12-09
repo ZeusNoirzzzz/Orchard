@@ -45,6 +45,8 @@ import dev.sfg.orchard.mobile.ui.components.rememberCoverPicker
 import dev.sfg.orchard.mobile.ui.components.rememberFolderPicker
 import dev.sfg.orchard.mobile.ui.components.rememberSongPicker
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** What a playlist kept on this phone can do beyond what an online one can. */
 class LocalPlaylistEdit(
@@ -105,27 +107,27 @@ internal fun PlaylistEditBar(
         FilterChip(
             selected = editing,
             onClick = { onEditingChange(!editing) },
-            label = { Text(if (editing) "Done" else "Edit") },
+            label = { Text(stringResource(if (editing) R.string.common_done else R.string.common_edit)) },
         )
         if (local != null && editing) {
-            AssistChip(onClick = local.onAddSongs, label = { Text("Add songs") })
-            AssistChip(onClick = local.onAddFolder, label = { Text("Add folder") })
-            AssistChip(onClick = local.onPickCover, label = { Text("Cover") })
-            local.onClearCover?.let { AssistChip(onClick = it, label = { Text("Auto cover") }) }
-            AssistChip(onClick = { renaming = true }, label = { Text("Rename") })
-            AssistChip(onClick = { confirmingDelete = true }, label = { Text("Delete") })
+            AssistChip(onClick = local.onAddSongs, label = { Text(stringResource(R.string.library_add_songs)) })
+            AssistChip(onClick = local.onAddFolder, label = { Text(stringResource(R.string.library_add_folder_short)) })
+            AssistChip(onClick = local.onPickCover, label = { Text(stringResource(R.string.library_cover)) })
+            local.onClearCover?.let { AssistChip(onClick = it, label = { Text(stringResource(R.string.library_auto_cover)) }) }
+            AssistChip(onClick = { renaming = true }, label = { Text(stringResource(R.string.common_rename)) })
+            AssistChip(onClick = { confirmingDelete = true }, label = { Text(stringResource(R.string.common_delete)) })
         }
     }
     if (local != null && renaming) {
         var name by remember { mutableStateOf(title) }
         AlertDialog(
             onDismissRequest = { renaming = false },
-            title = { Text("Rename playlist") },
+            title = { Text(stringResource(R.string.library_rename_playlist)) },
             text = { OutlinedTextField(value = name, onValueChange = { name = it.take(150) }, singleLine = true) },
             confirmButton = {
-                TextButton(enabled = name.isNotBlank(), onClick = { local.onRename(name); renaming = false }) { Text("Rename") }
+                TextButton(enabled = name.isNotBlank(), onClick = { local.onRename(name); renaming = false }) { Text(stringResource(R.string.common_rename)) }
             },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.common_cancel)) } },
             containerColor = CanopyColors.Frost,
             modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
         )
@@ -133,10 +135,10 @@ internal fun PlaylistEditBar(
     if (local != null && confirmingDelete) {
         AlertDialog(
             onDismissRequest = { confirmingDelete = false },
-            title = { Text("Delete “$title”?") },
-            text = { Text("Your songs stay on your phone. Only the playlist goes away.") },
-            confirmButton = { TextButton(onClick = { confirmingDelete = false; local.onDelete() }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.library_delete_playlist, title)) },
+            text = { Text(stringResource(R.string.library_delete_playlist_sub)) },
+            confirmButton = { TextButton(onClick = { confirmingDelete = false; local.onDelete() }) { Text(stringResource(R.string.common_delete)) } },
+            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.common_cancel)) } },
             containerColor = CanopyColors.Frost,
             modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
         )

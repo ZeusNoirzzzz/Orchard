@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.settings.CacheManager
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun PlaybackPage(
@@ -62,7 +64,7 @@ internal fun PlaybackPage(
     onAutoplayEnabled: ((Boolean) -> Unit)?,
 ) {
     val atmosAvailable = appleAtmosQualityAvailable(settings)
-    SectionLabel("Quality")
+    SectionLabel(stringResource(R.string.settings_section_quality))
     SettingsPanel(index = 1) {
         QualityRow(settings.audioQuality, { onSettings(settings.copy(audioQuality = it)) }, atmosAvailable = atmosAvailable)
         PanelDivider()
@@ -70,45 +72,45 @@ internal fun PlaybackPage(
             settings.cellularAudioQuality,
             { onSettings(settings.copy(cellularAudioQuality = it)) },
             atmosAvailable = atmosAvailable,
-            title = "Mobile data quality",
+            title = stringResource(R.string.settings_mobile_data_quality),
             icon = Icons.Rounded.SignalCellularAlt,
         )
         PanelDivider()
         ToggleRow(
-            title = "Show audio bitrate",
-            subtitle = "Display streaming bitrate under the scrubber",
+            title = stringResource(R.string.settings_show_bitrate),
+            subtitle = stringResource(R.string.settings_show_bitrate_sub),
             icon = Icons.Rounded.Speed,
             checked = settings.showBitrate,
             onChecked = { onSettings(settings.copy(showBitrate = it)) },
         )
     }
 
-    SectionLabel("Sound", 2)
+    SectionLabel(stringResource(R.string.settings_section_sound), 2)
     SettingsPanel(index = 3) {
         EqualizerRow(settings, onSettings)
         PanelDivider()
         ToggleRow(
-            title = "Exponential volume",
-            subtitle = "Finer control at low volumes with the media-volume buttons",
+            title = stringResource(R.string.settings_exponential_volume),
+            subtitle = stringResource(R.string.settings_exponential_volume_sub),
             icon = Icons.AutoMirrored.Rounded.VolumeUp,
             checked = settings.exponentialVolumeEnabled,
             onChecked = { onSettings(settings.copy(exponentialVolumeEnabled = it)) },
         )
         PanelDivider()
         ToggleRow(
-            title = "Volume normalization",
-            subtitle = "Even out volume differences between songs",
+            title = stringResource(R.string.settings_normalization),
+            subtitle = stringResource(R.string.settings_normalization_sub),
             icon = Icons.AutoMirrored.Rounded.VolumeUp,
             checked = settings.volumeNormalizationEnabled,
             onChecked = { onSettings(settings.copy(volumeNormalizationEnabled = it)) },
         )
     }
 
-    SectionLabel("Queue", 4)
+    SectionLabel(stringResource(R.string.settings_section_queue), 4)
     SettingsPanel(index = 5) {
         ToggleRow(
-            title = "Autoplay",
-            subtitle = "Keep playing related music when the queue runs out",
+            title = stringResource(R.string.settings_autoplay),
+            subtitle = stringResource(R.string.settings_autoplay_sub),
             icon = Icons.Rounded.Loop,
             checked = settings.autoplayEnabled,
             onChecked = { enabled ->
@@ -117,17 +119,17 @@ internal fun PlaybackPage(
         )
     }
 
-    SectionLabel("Devices", 6)
+    SectionLabel(stringResource(R.string.settings_section_devices), 6)
     SettingsPanel(index = 7) { ChromecastSettingsRow() }
 
-    SectionLabel("YouTube Music", 8)
+    SectionLabel(stringResource(R.string.settings_section_youtube_music), 8)
     SettingsPanel(index = 9) { YouTubeLanguageRow(settings.youtubeLanguage) { onSettings(settings.copy(youtubeLanguage = it)) } }
 
-    SectionLabel("Listening history", 8)
+    SectionLabel(stringResource(R.string.settings_section_history), 8)
     SettingsPanel(index = 9) {
         ToggleRow(
-            title = "Save plays to YouTube Music history",
-            subtitle = "Add songs you play in SooFye to your YouTube Music history",
+            title = stringResource(R.string.settings_youtube_history),
+            subtitle = stringResource(R.string.settings_youtube_history_sub),
             icon = Icons.Rounded.History,
             checked = settings.sendYouTubeHistory,
             onChecked = { onSettings(settings.copy(sendYouTubeHistory = it)) },
@@ -141,50 +143,50 @@ internal fun AppearancePage(
     onSettings: (OrchardSettings) -> Unit,
     onHomeLayout: () -> Unit,
 ) {
-    SectionLabel("Colours")
+    SectionLabel(stringResource(R.string.settings_section_colours))
     SettingsPanel(index = 1) {
         ColourSourceRow(settings, onSettings)
         PanelDivider()
         AppIconRow()
     }
 
-    SectionLabel("Home", 2)
+    SectionLabel(stringResource(R.string.settings_section_home), 2)
     SettingsPanel(index = 3) {
         ActionRow(
-            title = "Home screen layout",
-            subtitle = "Reorder and hide sections on Home",
+            title = stringResource(R.string.settings_home_layout),
+            subtitle = stringResource(R.string.settings_home_layout_sub),
             icon = Icons.Rounded.GridView,
             onClick = onHomeLayout,
         )
     }
 
-    SectionLabel("Navigation", 4)
+    SectionLabel(stringResource(R.string.settings_section_navigation), 4)
     SettingsPanel(index = 5) {
         ToggleRow(
-            title = "Settings tab",
-            subtitle = "Show Settings in the bottom bar",
+            title = stringResource(R.string.settings_settings_tab),
+            subtitle = stringResource(R.string.settings_settings_tab_sub),
             icon = Icons.Rounded.Settings,
             checked = settings.showSettingsTab,
             onChecked = { onSettings(settings.copy(showSettingsTab = it)) },
         )
     }
 
-    SectionLabel("Player", 6)
+    SectionLabel(stringResource(R.string.settings_section_player), 6)
     SettingsPanel(index = 7) {
         ToggleRow(
-            title = "Player gestures",
-            subtitle = "Swipe to skip and tap to like on artwork",
+            title = stringResource(R.string.settings_gestures),
+            subtitle = stringResource(R.string.settings_gestures_sub),
             icon = Icons.Rounded.TouchApp,
             checked = settings.playerGesturesEnabled,
             onChecked = { onSettings(settings.copy(playerGesturesEnabled = it)) },
         )
     }
 
-    SectionLabel("Background", 8)
+    SectionLabel(stringResource(R.string.settings_section_background), 8)
     SettingsPanel(index = 9) {
         ToggleRow(
-            title = "Animated background",
-            subtitle = "Let the cover's colours drift behind the app",
+            title = stringResource(R.string.settings_animated_background),
+            subtitle = stringResource(R.string.settings_animated_background_sub),
             icon = Icons.Rounded.AutoAwesome,
             checked = settings.animatedBackground,
             onChecked = { onSettings(settings.copy(animatedBackground = it)) },
@@ -213,18 +215,18 @@ private fun ColourSourceRow(settings: OrchardSettings, onSettings: (OrchardSetti
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             RowIcon(Icons.Rounded.Palette)
             Column {
-                RowTitle("Colour source")
-                RowSubtitle(if (system) "Match your wallpaper" else "The SooFye green palette")
+                RowTitle(stringResource(R.string.settings_colour_source))
+                RowSubtitle(if (system) stringResource(R.string.settings_colours_match_wallpaper) else stringResource(R.string.settings_colours_soofye_palette))
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 14.dp)) {
             SettingsSegmented(
-                options = listOf(false to "SooFye green", true to "System colours"),
+                options = listOf(false to stringResource(R.string.settings_colours_soofye), true to stringResource(R.string.settings_colours_system)),
                 selected = system,
                 onSelect = { onSettings(settings.copy(useSystemColors = it)) },
             )
             if (swatches.isEmpty()) {
-                Text("System colours need Android 12 or newer", color = SettingsStyle.Description, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_colours_need_android_12), color = SettingsStyle.Description, fontSize = 13.sp)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     swatches.forEach {
@@ -256,7 +258,7 @@ internal fun StoragePage(
     downloadedBytes: Long,
     onDeleteAllDownloads: () -> Unit,
 ) {
-    SectionLabel("Cache")
+    SectionLabel(stringResource(R.string.settings_section_cache))
     SettingsPanel(index = 1) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)) {
             Text(
@@ -264,7 +266,7 @@ internal fun StoragePage(
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = SettingsStyle.Title,
             )
-            RowSubtitle("Temporary audio, artwork and network cache")
+            RowSubtitle(stringResource(R.string.settings_cache_sub))
         }
         PanelDivider()
         CacheSizeRow(settings, onSettings)
@@ -274,7 +276,7 @@ internal fun StoragePage(
         ClearCacheRow(cacheSizeBytes = cacheSizeBytes, isClearing = isClearingCache, onClear = onClearCache)
     }
 
-    SectionLabel("Downloads", 2)
+    SectionLabel(stringResource(R.string.settings_section_downloads), 2)
     SettingsPanel(index = 3) {
         SdCardDownloadsRow(settings, onSettings)
         PanelDivider()

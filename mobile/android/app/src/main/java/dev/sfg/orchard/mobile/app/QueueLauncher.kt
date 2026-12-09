@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import dev.sfg.orchard.connect.R
 
 /** Starts playback of songs, collections, searches and Best Mix orders on the selected target. */
 internal class QueueLauncher(
@@ -60,7 +61,7 @@ internal class QueueLauncher(
     val bestMixJob: StateFlow<BestMixJob?> = bestMixJobState
 
     // One run at a time; a second tap while one is in flight is ignored.
-    private fun beginBestMix(key: String) = bestMixJobState.compareAndSet(null, BestMixJob(key, "Preparing Best Mix..."))
+    private fun beginBestMix(key: String) = bestMixJobState.compareAndSet(null, BestMixJob(key, graph.text(R.string.queue_best_mix_preparing)))
 
     private fun reportBestMix(status: String, onProgress: (String) -> Unit) {
         bestMixJobState.update { it?.copy(status = status) }
@@ -90,8 +91,8 @@ internal class QueueLauncher(
                 if (isAppleMusicId(track.id)) graph.appleMusic.upNext(track.id) else graph.catalog.upNext(track.id)
             }.getOrDefault(emptyList())
             val additions = AutoplayRecommendations.select(listOf(track), related, MIX_LIMIT)
-            if (additions.isEmpty()) showWarning("No songs for a mix were found.")
-            replaceQueue(listOf(track) + additions, 0, "Mix: ${track.title}", shuffle = false)
+            if (additions.isEmpty()) showWarning(graph.text(R.string.queue_mix_none))
+            replaceQueue(listOf(track) + additions, 0, graph.text(R.string.queue_mix_title, track.title), shuffle = false)
         }
     }
 
@@ -116,7 +117,7 @@ internal class QueueLauncher(
         scope.launch {
             val source = contextTitle.takeIf { it.isMeaningfulPlaybackSource() }
                 ?: playable[safeIndex].album.takeIf { it.isMeaningfulPlaybackSource() }
-                ?: "Your queue"
+                ?: graph.text(R.string.queue_your_queue)
             replaceQueue(playable, safeIndex, source, shuffle, stationId)
         }
     }
@@ -126,12 +127,12 @@ internal class QueueLauncher(
         if (track.playbackSource != APPLE_MUSIC_SOURCE && !isAppleMusicId(track.id)) return null
         if (targets.value.selected != PlaybackTarget.LocalPhone) {
             return if (graph.connect.targetPlaysAppleMusic()) null
-            else "Sign in to Apple Music on the other device to play Apple Music songs there."
+            else graph.text(R.string.error_apple_other_device)
         }
         return when {
             graph.settings.settings.value.homeSource != APPLE_MUSIC_SOURCE ->
-                "SooFye plays YouTube Music only."
-            !graph.appleMusic.signedIn() -> "Connect Apple Music in Settings to play this song."
+                graph.text(R.string.error_youtube_only)
+            !graph.appleMusic.signedIn() -> graph.text(R.string.error_apple_connect_play)
             else -> null
         }
     }
@@ -187,7 +188,7 @@ internal class QueueLauncher(
             }
             if (tracks.isEmpty()) {
                 showWarning(
-                    if (query.isBlank()) "Nothing to play yet" else "Nothing found for \"$query\"",
+                    if (query.isBlank()) graph.text(R.string.queue_nothing_to_play) else graph.text(R.string.queue_nothing_found, query),
                 )
                 return@launch
             }
@@ -224,15 +225,15 @@ internal class QueueLauncher(
     ) = scope.launch {
         if (!beginBestMix(BestMixJob.collectionKey(title))) return@launch
         val playable = tracks.filter { it.id.isNotBlank() }.distinctBy(Track::id)
-        val bestMixTitle = title.takeIf { it.isNotBlank() }?.let { "$it • Best Mix" } ?: "Best Mix"
+        val bestMixTitle = title.takeIf { it.isNotBlank() }?.let { graph.text(R.string.queue_best_mix_of, it) } ?: graph.text(R.string.queue_best_mix)
         try {
             if (playable.isEmpty()) return@launch
             val first = playable.first()
             val rest = playable.drop(1)
             bestMix.prepare(listOf(first) + rest.take(BestMixSorter.SNAPSHOT), "Best Mix") { reportBestMix(it, onProgress) }
-            reportBestMix("Sorting Best Mix...", onProgress)
+            reportBestMix(graph.text(R.string.queue_best_mix_sorting), onProgress)
             val sorted = withContext(Dispatchers.IO) { BestMixSorter.sort(graph.bestMixFeatures, rest, first, graph.mixEvidence) }
-            if (sorted == null) showWarning("No songs could be analyzed for Best Mix.")
+            if (sorted == null) showWarning(graph.text(R.string.queue_best_mix_none))
             playAll(listOf(first) + (sorted ?: rest), contextTitle = bestMixTitle)
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -241,7 +242,7 @@ internal class QueueLauncher(
             Log.w(TAG, "Best Mix preparation failed; playing the original order", error)
             if (playable.isNotEmpty()) {
                 playAll(playable, contextTitle = bestMixTitle)
-                showWarning("Best Mix could not finish analyzing every song. Playing the original order.")
+                showWarning(graph.text(R.string.queue_best_mix_partial))
             }
         } finally {
             bestMixJobState.value = null
@@ -263,26 +264,27 @@ internal class QueueLauncher(
             val currentTrack = currentSnapshot.currentTrack
             bestMix.prepare(listOfNotNull(currentTrack) + upcoming.take(BestMixSorter.SNAPSHOT),
                 "Queue Best Mix") { reportBestMix(it, onProgress) }
-            reportBestMix("Sorting queue...", onProgress)
+            reportBestMix(graph.text(R.string.queue_best_mix_sorting_queue), onProgress)
             val sortedUpcoming = withContext(Dispatchers.IO) {
                 BestMixSorter.sort(graph.bestMixFeatures, upcoming, currentTrack, graph.mixEvidence)
             } ?: run {
-                showWarning("No songs could be analyzed for Best Mix.")
+                showWarning(graph.text(R.string.queue_best_mix_none))
                 return@launch
             }
             val reconciled = queueRequest.reconcile(playback.value, sortedUpcoming) ?: return@launch
             val baseTitle = currentSnapshot.contextTitle.ifBlank { currentTrack?.album.orEmpty() }
+            val bestMixName = graph.text(R.string.queue_best_mix)
             val newTitle = when {
-                baseTitle.isBlank() -> "Best Mix"
-                baseTitle.endsWith("• Best Mix", ignoreCase = true) -> baseTitle
-                else -> "$baseTitle • Best Mix"
+                baseTitle.isBlank() -> bestMixName
+                baseTitle.endsWith("• $bestMixName", ignoreCase = true) -> baseTitle
+                else -> graph.text(R.string.queue_best_mix_of, baseTitle)
             }
             local.replaceUpcoming(reconciled, contextTitle = newTitle)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
             Log.w(TAG, "Could not prepare Best Mix for the upcoming queue", error)
-            showWarning("Best Mix could not finish preparing the queue.")
+            showWarning(graph.text(R.string.queue_best_mix_failed))
         } finally {
             bestMixJobState.value = null
             onComplete()
@@ -306,7 +308,7 @@ internal class QueueLauncher(
                     stationId = id.takeIf { it.startsWith(APPLE_STATION_PREFIX) }.orEmpty(),
                 )
             } else {
-                showWarning("No playable tracks found")
+                showWarning(graph.text(R.string.queue_no_playable))
             }
         }
     }

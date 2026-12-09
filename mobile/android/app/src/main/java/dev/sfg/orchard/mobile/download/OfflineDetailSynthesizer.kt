@@ -23,6 +23,7 @@ import dev.sfg.orchard.mobile.model.BrowseDetail
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.model.CatalogKind
 import dev.sfg.orchard.mobile.model.LibrarySnapshot
+import dev.sfg.orchard.connect.R
 
 /**
  * Builds offline [BrowseDetail] models from downloaded tracks and local library metadata when
@@ -33,13 +34,16 @@ object OfflineDetailSynthesizer {
     /**
      * Synthesizes a [BrowseDetail] for the given [id] and optional [seed] using downloaded tracks.
      *
-     * For artists, this includes ONLY the tracks that are downloaded.
+     * For artists, this includes ONLY the tracks that are downloaded. [text] reads string
+     * resources and [songs] spells a downloaded-song count, both in the chosen language.
      */
     fun synthesize(
         id: String,
         seed: CatalogItem?,
         downloadedItems: List<DownloadItem>,
         library: LibrarySnapshot,
+        text: (Int) -> String,
+        songs: (Int) -> String,
     ): BrowseDetail? {
         val completedTracks =
             downloadedItems
@@ -64,8 +68,7 @@ object OfflineDetailSynthesizer {
             return BrowseDetail(
                 id = playlist.id,
                 title = playlist.title,
-                subtitle =
-                    "${matchedTracks.size} downloaded ${if (matchedTracks.size == 1) "song" else "songs"}",
+                subtitle = songs(matchedTracks.size),
                 artworkUrl =
                     playlist.artworkUrl.ifBlank {
                         matchedTracks.firstOrNull()?.artworkUrl.orEmpty()
@@ -83,9 +86,8 @@ object OfflineDetailSynthesizer {
             val likedTracks = library.likedTracks.mapNotNull { completedById[it.id] }
             return BrowseDetail(
                 id = id,
-                title = "Liked Songs",
-                subtitle =
-                    "${likedTracks.size} downloaded ${if (likedTracks.size == 1) "song" else "songs"}",
+                title = text(R.string.offline_liked_songs),
+                subtitle = songs(likedTracks.size),
                 artworkUrl = likedTracks.firstOrNull { it.artworkUrl.isNotBlank() }?.artworkUrl.orEmpty(),
                 kind = CatalogKind.PLAYLIST,
                 tracks = likedTracks,
@@ -95,9 +97,8 @@ object OfflineDetailSynthesizer {
         if (id == "offline_downloads" || id == "downloads" || id == "local_downloads") {
             return BrowseDetail(
                 id = id,
-                title = "Downloaded Music",
-                subtitle =
-                    "${completedTracks.size} downloaded ${if (completedTracks.size == 1) "song" else "songs"}",
+                title = text(R.string.home_downloaded_music),
+                subtitle = songs(completedTracks.size),
                 artworkUrl =
                     completedTracks
                         .firstOrNull { it.artworkUrl.isNotBlank() }
@@ -135,7 +136,7 @@ object OfflineDetailSynthesizer {
                         .ifEmpty { completedTracks }
                 }
             val finalArtistName =
-                candidateArtistName ?: tracksToShow.firstOrNull()?.artist ?: seed?.title ?: "Artist"
+                candidateArtistName ?: tracksToShow.firstOrNull()?.artist ?: seed?.title ?: text(R.string.common_artist)
             val artistArt =
                 seed?.artworkUrl?.ifBlank { null }
                     ?: library.savedArtists
@@ -146,8 +147,7 @@ object OfflineDetailSynthesizer {
             return BrowseDetail(
                 id = id,
                 title = finalArtistName,
-                subtitle =
-                    "${tracksToShow.size} downloaded ${if (tracksToShow.size == 1) "song" else "songs"}",
+                subtitle = songs(tracksToShow.size),
                 artworkUrl = artistArt,
                 kind = CatalogKind.ARTIST,
                 tracks = tracksToShow, // ONLY the songs that are downloaded!
@@ -218,7 +218,7 @@ object OfflineDetailSynthesizer {
             return BrowseDetail(
                 id = id,
                 title = seed.title,
-                subtitle = subtitle.ifBlank { "${matchingSeedTracks.size} downloaded songs" },
+                subtitle = subtitle.ifBlank { songs(matchingSeedTracks.size) },
                 artworkUrl =
                     seed.artworkUrl.ifBlank {
                         matchingSeedTracks

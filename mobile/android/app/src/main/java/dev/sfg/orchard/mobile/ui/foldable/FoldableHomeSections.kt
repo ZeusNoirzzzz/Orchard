@@ -66,6 +66,8 @@ import dev.sfg.orchard.mobile.ui.screens.offlineBannerText
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private val ShelfGap = 36.dp
 private val SongRowHeight = 60.dp
@@ -177,7 +179,7 @@ internal fun FoldableSectionHeader(title: String, onSeeAll: () -> Unit) {
             modifier = Modifier.clip(CircleShape).clickable(onClick = onSeeAll).padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("See all", style = MaterialTheme.typography.labelLarge, color = CanopyColors.Muted)
+            Text(stringResource(R.string.common_see_all), style = MaterialTheme.typography.labelLarge, color = CanopyColors.Muted)
             Spacer(Modifier.width(4.dp))
             Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = CanopyColors.Muted, modifier = Modifier.size(16.dp))
         }

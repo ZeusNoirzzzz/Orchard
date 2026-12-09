@@ -38,6 +38,8 @@ import dev.sfg.orchard.mobile.model.LyricLine
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.model.visibleLyricsProviders
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun PlayerLyrics(
@@ -60,10 +62,10 @@ internal fun PlayerLyrics(
                     fadeDistant = settings.lyricsDistanceFade,
                     staggered = settings.lyricsStaggeredScroll,
                 )
-                LoadState.Loading -> LyricsNotice("Finding lyrics…", isLoading = true)
+                LoadState.Loading -> LyricsNotice(stringResource(R.string.player_lyrics_finding), isLoading = true)
                 is LoadState.Empty -> LyricsNotice(lyrics.message, icon = Icons.Rounded.MusicNote)
                 is LoadState.Error -> LyricsNotice(lyrics.message, icon = Icons.Rounded.Info)
-                LoadState.Idle -> LyricsNotice("Start a song to see its lyrics.", icon = Icons.Rounded.MusicNote)
+                LoadState.Idle -> LyricsNotice(stringResource(R.string.player_lyrics_start_song), icon = Icons.Rounded.MusicNote)
             }
         }
     }
@@ -78,12 +80,13 @@ private fun LyricsSourcePicker(trackId: String, accent: Color) {
     val appleConnected = appleMusicConnectionStatus().connected
     val enabled = visibleLyricsProviders(settings.lyricsProviders, appleConnected).filter { it.enabled }.map { it.provider }
     val selected = overrides[trackId]?.takeIf { it in enabled }
-    val automatic = sources[trackId]?.let { "Automatic · ${it.label}" } ?: "Automatic"
+    val automatic = sources[trackId]?.let { stringResource(R.string.player_lyrics_automatic_with, it.label) }
+        ?: stringResource(R.string.player_lyrics_automatic)
     var expanded by remember(trackId) { mutableStateOf(false) }
 
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         TextButton(onClick = { expanded = true }) {
-            Text("Lyrics source: ${selected?.label ?: automatic}", color = accent)
+            Text(stringResource(R.string.player_lyrics_source, selected?.label ?: automatic), color = accent)
         }
         DropdownMenu(
             expanded = expanded,
@@ -92,19 +95,19 @@ private fun LyricsSourcePicker(trackId: String, accent: Color) {
             border = BorderStroke(1.dp, CanopyColors.FrostRim),
         ) {
             DropdownMenuItem(
-                text = { Text("Automatic (saved provider order)") },
+                text = { Text(stringResource(R.string.player_lyrics_automatic_order)) },
                 onClick = { graph.lyrics.selectProvider(trackId, null); expanded = false },
-                trailingIcon = { if (selected == null) Icon(Icons.Rounded.Check, "Selected") },
+                trailingIcon = { if (selected == null) Icon(Icons.Rounded.Check, stringResource(R.string.common_selected)) },
             )
             enabled.forEach { provider ->
                 DropdownMenuItem(
-                    text = { Text("${provider.label} for this song") },
+                    text = { Text(stringResource(R.string.player_lyrics_for_song, provider.label)) },
                     onClick = { graph.lyrics.selectProvider(trackId, provider); expanded = false },
-                    trailingIcon = { if (selected == provider) Icon(Icons.Rounded.Check, "Selected") },
+                    trailingIcon = { if (selected == provider) Icon(Icons.Rounded.Check, stringResource(R.string.common_selected)) },
                 )
             }
             if (enabled.isEmpty()) DropdownMenuItem(
-                text = { Text("No providers enabled") }, onClick = {}, enabled = false,
+                text = { Text(stringResource(R.string.player_lyrics_no_providers)) }, onClick = {}, enabled = false,
             )
         }
     }

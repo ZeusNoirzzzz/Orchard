@@ -40,6 +40,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /**
  * Makes Orchard's resolved audio available to a Cast receiver on the same LAN.
@@ -86,7 +88,7 @@ class ChromecastStreamServer(
         val host =
             localIpv4Address()?.hostAddress
                 ?: throw IllegalStateException(
-                    "Connect this phone to the same Wi-Fi network as the Cast device"
+                    AppLanguage.text(appContext, R.string.error_cast_wifi)
                 )
         val encoded = URLEncoder.encode(mediaId, StandardCharsets.UTF_8.name())
         return "http://$host:$port/cast/$token/$encoded"

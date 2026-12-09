@@ -79,6 +79,8 @@ import dev.sfg.orchard.mobile.ui.components.blurredArtworkFade
 import dev.sfg.orchard.mobile.ui.components.rememberBlurredArtwork
 import dev.sfg.orchard.mobile.ui.components.rememberArtworkPalette
 import dev.sfg.orchard.mobile.ui.components.smoothScrimBrush
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Full-bleed player backdrop. Motion art sits at the top in a frame of its own shape (a
@@ -334,7 +336,7 @@ fun FullBleedPlayerBackdrop(
                     ) {
                         RemoteArtwork(
                             url = currentTrack.artworkUrl,
-                            description = "Artwork for ${currentTrack.title}",
+                            description = stringResource(R.string.common_artwork_for, currentTrack.title),
                             modifier = Modifier.fillMaxSize(),
                         )
 

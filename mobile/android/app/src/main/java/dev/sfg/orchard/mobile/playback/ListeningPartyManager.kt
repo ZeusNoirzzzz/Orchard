@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.json.JSONObject
 import kotlin.math.abs
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /**
  * Binds a [ListeningPartyClient] to local playback.
@@ -93,12 +95,12 @@ class ListeningPartyManager(
 
     suspend fun createParty() {
         runClient { it.createRoom(displayName) }
-        mutableMessages.tryEmit("Listening party started. Share code ${mutableState.value.code}.")
+        mutableMessages.tryEmit(AppLanguage.text(context, R.string.party_started, mutableState.value.code))
     }
 
     suspend fun joinParty(code: String) {
         runClient { it.joinRoom(code, displayName) }
-        mutableMessages.tryEmit("Joined the listening party.")
+        mutableMessages.tryEmit(AppLanguage.text(context, R.string.party_joined))
     }
 
     private suspend fun runClient(start: suspend (ListeningPartyClient) -> PartyState) {
@@ -164,10 +166,10 @@ class ListeningPartyManager(
                     is PartyEvent.Request -> if (self.isHost) handleRequest(event)
                     is PartyEvent.HostChanged ->
                         if (event.hostId == self.participant?.id) {
-                            mutableMessages.tryEmit("You are now hosting the listening party.")
+                            mutableMessages.tryEmit(AppLanguage.text(context, R.string.party_now_host))
                         }
                     is PartyEvent.Closed -> {
-                        mutableMessages.tryEmit("The listening party ended.")
+                        mutableMessages.tryEmit(AppLanguage.text(context, R.string.party_ended))
                         leaveParty(closeRoom = false)
                     }
                     is PartyEvent.Failed -> mutableMessages.tryEmit(event.message)
@@ -312,7 +314,7 @@ class ListeningPartyManager(
                 startIndex = state.history.size,
                 positionMs = targetMs,
                 play = state.isPlaying,
-                contextTitle = PARTY_CONTEXT_TITLE,
+                contextTitle = AppLanguage.text(context, R.string.party_title),
             )
             return
         }
@@ -353,7 +355,7 @@ class ListeningPartyManager(
     private companion object {
         const val TAG = "ListeningPartyManager"
         const val PARTY_STATE = "party:state"
-        const val PARTY_CONTEXT_TITLE = "Listening party"
+
 
         /** Matches the web's `PARTY_SYNC_INTERVAL_MS`, so both hosts tick at the same rate. */
         const val SYNC_INTERVAL_MS = 2_500L

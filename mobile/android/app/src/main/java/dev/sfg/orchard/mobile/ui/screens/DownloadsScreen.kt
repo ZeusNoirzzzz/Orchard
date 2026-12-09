@@ -67,6 +67,8 @@ import dev.sfg.orchard.mobile.ui.components.MessagePanel
 import dev.sfg.orchard.mobile.ui.components.OrchardChromeHeight
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun DownloadsScreen(
@@ -86,13 +88,13 @@ fun DownloadsScreen(
         item {
             Column(Modifier.padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 12.dp)) {
                 Text(
-                    "Downloads",
+                    stringResource(R.string.library_filter_downloads),
                     style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Offline tracks • ${formatStorageSize(totalBytesUsed)} used",
+                    stringResource(R.string.downloads_summary, formatStorageSize(totalBytesUsed)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = CanopyColors.Muted,
                 )
@@ -102,7 +104,7 @@ fun DownloadsScreen(
         if (active.isNotEmpty()) {
             item {
                 Text(
-                    "DOWNLOADING (${active.size})",
+                    stringResource(R.string.downloads_downloading, active.size),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = LocalAccent.current,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -117,7 +119,7 @@ fun DownloadsScreen(
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "DOWNLOADED (${completed.size})",
+                    stringResource(R.string.downloads_downloaded, completed.size),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Muted,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -134,8 +136,8 @@ fun DownloadsScreen(
         } else if (active.isEmpty() && failed.isEmpty()) {
             item {
                 MessagePanel(
-                    title = "No downloaded tracks",
-                    message = "Tap the '...' menu on any track to download it for offline listening.",
+                    title = stringResource(R.string.library_no_downloads),
+                    message = stringResource(R.string.downloads_empty_sub),
                 )
             }
         }
@@ -144,7 +146,7 @@ fun DownloadsScreen(
             item {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "FAILED (${failed.size})",
+                    stringResource(R.string.downloads_failed, failed.size),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -201,10 +203,10 @@ internal fun DownloadedTrackRow(
                 )
             }
             IconButton(onClick = onPlay) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Play offline", tint = CanopyColors.Text)
+                Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.downloads_play_offline), tint = CanopyColors.Text)
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.Delete, contentDescription = "Delete download", tint = CanopyColors.Muted)
+                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.downloads_delete), tint = CanopyColors.Muted)
             }
         }
     }
@@ -251,14 +253,14 @@ internal fun DownloadingRow(
                 )
             } else if (item.status == DownloadStatus.FAILED) {
                 Text(
-                    item.errorMessage.ifBlank { "Download failed" },
+                    item.errorMessage.ifBlank { stringResource(R.string.downloads_failed_item) },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 1,
                 )
             } else {
                 Text(
-                    "Queued...",
+                    stringResource(R.string.downloads_queued),
                     style = MaterialTheme.typography.bodySmall,
                     color = CanopyColors.Muted,
                 )
@@ -266,7 +268,7 @@ internal fun DownloadingRow(
         }
         Spacer(Modifier.width(8.dp))
         IconButton(onClick = onCancel) {
-            Icon(Icons.Rounded.Delete, contentDescription = "Cancel download", tint = CanopyColors.Muted)
+            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.downloads_cancel), tint = CanopyColors.Muted)
         }
     }
 }

@@ -75,6 +75,8 @@ import dev.sfg.orchard.mobile.ui.components.ReleaseNotesDialog
 import dev.sfg.orchard.mobile.ui.components.UpdateDialog
 import dev.sfg.orchard.mobile.ui.scroll.orchardVerticalScroll as verticalScroll
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun SettingsScreen(
@@ -139,20 +141,22 @@ fun SettingsScreen(
     )
     val summaries = SettingsSummaries(
         connectedCount = statuses.values.count { it.connected },
-        storage = "${CacheManager.formatStorageSize(cacheSizeBytes)} cached",
-        about = "SooFye ${BuildConfig.VERSION_NAME} · " + when {
-            availableUpdate != null -> "Update available"
-            !BuildConfig.UPDATER_ENABLED -> "Updates disabled"
-            else -> "Up to date"
-        },
+        storage = stringResource(R.string.settings_storage_cached, CacheManager.formatStorageSize(cacheSizeBytes)),
+        about = "SooFye ${BuildConfig.VERSION_NAME} · " + stringResource(
+            when {
+                availableUpdate != null -> R.string.settings_update_available
+                !BuildConfig.UPDATER_ENABLED -> R.string.settings_updates_disabled
+                else -> R.string.settings_up_to_date
+            },
+        ),
     )
 
     CompositionLocalProvider(LocalAccent provides SettingsStyle.Sage) {
         // No fill: the app-level cover backdrop shows through the panels.
         Column(Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = connection?.title ?: page.title,
-                blurb = if (connection != null) "" else page.blurb,
+                title = stringResource(connection?.titleRes ?: page.titleRes),
+                blurb = if (connection != null) "" else page.blurbRes?.let { stringResource(it) }.orEmpty(),
                 showBack = page != SettingsPage.Home,
                 chip = connection?.let { statuses[it] },
                 onBack = goBack,
@@ -276,10 +280,10 @@ private fun SettingsHeader(
                     .offset(x = (-8).dp)
                     .size(44.dp)
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = "Back", onClick = onBack),
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.common_back), onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = SettingsStyle.Title)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = SettingsStyle.Title)
             }
         }
         Text(

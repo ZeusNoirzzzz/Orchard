@@ -54,18 +54,29 @@ import dev.sfg.orchard.mobile.ui.components.CatalogCard
 import dev.sfg.orchard.mobile.ui.components.TrackRow
 import dev.sfg.orchard.mobile.ui.components.catalogSubtitle
 import dev.sfg.orchard.mobile.ui.motion.riseIn
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** What an empty shelf says, plus an optional jump to the new releases page. */
 internal data class ShelfEmpty(
     val icon: ImageVector,
-    val title: String,
-    val message: String,
+    @StringRes val title: Int,
+    @StringRes val message: Int,
     val onBrowse: (() -> Unit)? = null,
+    /** Fills the message's quoted search when it has one. */
+    val query: String? = null,
 )
 
 internal fun LazyListScope.emptyShelf(key: String, empty: ShelfEmpty) {
     item(key = "$key:empty") {
-        LibraryEmpty(empty.icon, empty.title, empty.message, empty.onBrowse?.let { "Browse new releases" }, empty.onBrowse ?: {})
+        LibraryEmpty(
+            empty.icon,
+            stringResource(empty.title),
+            if (empty.query != null) stringResource(empty.message, empty.query) else stringResource(empty.message),
+            empty.onBrowse?.let { stringResource(R.string.library_browse_new_releases) },
+            empty.onBrowse ?: {},
+        )
     }
 }
 
@@ -185,7 +196,7 @@ internal fun LazyListScope.downloadsList(
     if (active.isEmpty() && completed.isEmpty() && failed.isEmpty()) {
         emptyShelf(
             "downloads",
-            ShelfEmpty(Icons.Rounded.Download, "No downloaded tracks", "Tap the download icon on any track, album, or playlist to listen offline."),
+            ShelfEmpty(Icons.Rounded.Download, R.string.library_no_downloads, R.string.library_no_downloads_sub),
         )
         return
     }
@@ -195,7 +206,7 @@ internal fun LazyListScope.downloadsList(
     }
 
     if (active.isNotEmpty()) {
-        item(key = "downloads:active") { LibraryLabel("Downloading (${active.size})") }
+        item(key = "downloads:active") { LibraryLabel(stringResource(R.string.library_downloading_count, active.size)) }
         items(active, key = { "active_${it.track.id}" }) { item ->
             DownloadingRow(item = item, onCancel = { onRemoveDownload(item.track.id) }, modifier = Modifier.animateItem())
         }
@@ -203,7 +214,7 @@ internal fun LazyListScope.downloadsList(
 
     if (completed.isNotEmpty()) {
         item(key = "downloads:completed") {
-            LibraryLabel("Downloaded (${completed.size}) · ${formatStorageSize(totalBytesUsed)} used")
+            LibraryLabel(stringResource(R.string.library_downloaded_count, completed.size, formatStorageSize(totalBytesUsed)))
         }
         itemsIndexed(completed, key = { _, item -> "completed_${item.track.id}" }) { index, item ->
             DownloadedTrackRow(
@@ -217,7 +228,7 @@ internal fun LazyListScope.downloadsList(
     }
 
     if (failed.isNotEmpty()) {
-        item(key = "downloads:failed") { LibraryLabel("Failed (${failed.size})", MaterialTheme.colorScheme.error) }
+        item(key = "downloads:failed") { LibraryLabel(stringResource(R.string.library_failed_count, failed.size), MaterialTheme.colorScheme.error) }
         items(failed, key = { "failed_${it.track.id}" }) { item ->
             DownloadingRow(item = item, onCancel = { onRemoveDownload(item.track.id) }, modifier = Modifier.animateItem())
         }
@@ -225,12 +236,14 @@ internal fun LazyListScope.downloadsList(
 }
 
 internal val LibraryFilter.label: String
-    get() = when (this) {
-        LibraryFilter.PLAYLISTS -> "Playlists"
-        LibraryFilter.ARTISTS -> "Artists"
-        LibraryFilter.ALBUMS -> "Albums"
-        LibraryFilter.SONGS -> "Songs"
-        LibraryFilter.RECENT -> "Recent"
-        LibraryFilter.DOWNLOADS -> "Downloads"
-        LibraryFilter.LOCAL -> "Local"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            LibraryFilter.PLAYLISTS -> R.string.library_filter_playlists
+            LibraryFilter.ARTISTS -> R.string.library_filter_artists
+            LibraryFilter.ALBUMS -> R.string.library_filter_albums
+            LibraryFilter.SONGS -> R.string.library_filter_songs
+            LibraryFilter.RECENT -> R.string.library_filter_recent
+            LibraryFilter.DOWNLOADS -> R.string.library_filter_downloads
+            LibraryFilter.LOCAL -> R.string.library_filter_local
+        },
+    )

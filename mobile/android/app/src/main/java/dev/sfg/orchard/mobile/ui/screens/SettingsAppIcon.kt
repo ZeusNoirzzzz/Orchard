@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.app.AppIcon
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Launcher icon: Vidrio (default) or the original Vinilo. */
 @Composable
@@ -49,19 +51,18 @@ internal fun AppIconRow() {
     var vidrio by remember { mutableStateOf(AppIcon.isVidrio(context)) }
     var open by remember { mutableStateOf(false) }
     ActionRow(
-        title = "Icono de la app",
-        subtitle = "Cambia el icono del lanzador. Con iconos temáticos (Android 13 o más), el icono cambia a " +
-            "tono claro u oscuro según el tema del teléfono.",
+        title = stringResource(R.string.icon_title),
+        subtitle = stringResource(R.string.icon_subtitle),
         icon = Icons.Rounded.Album,
-        value = if (vidrio) "Vidrio" else "Vinilo",
+        value = stringResource(if (vidrio) R.string.icon_glass else R.string.icon_vinyl),
         onClick = { open = true },
     )
     if (open) AlertDialog(
         onDismissRequest = { open = false },
-        title = { Text("Icono de la app") },
+        title = { Text(stringResource(R.string.icon_title)) },
         text = {
             Column {
-                listOf(true to "Vidrio", false to "Vinilo").forEach { (choice, name) ->
+                listOf(true to stringResource(R.string.icon_glass), false to stringResource(R.string.icon_vinyl)).forEach { (choice, name) ->
                     TextButton(
                         onClick = {
                             if (choice != vidrio) {
@@ -77,13 +78,13 @@ internal fun AppIconRow() {
                 }
                 // Android removes a task started from a launcher entry once that entry is disabled.
                 Text(
-                    "Al cambiar el icono, SooFye puede cerrarse. Vuelve a abrirlo desde el icono nuevo.",
+                    stringResource(R.string.icon_restart_note),
                     fontSize = 13.sp,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text("Cerrar") } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.common_close)) } },
         containerColor = CanopyColors.Frost,
         modifier = Modifier.border(1.dp, CanopyColors.FrostRim, AlertDialogDefaults.shape),
     )

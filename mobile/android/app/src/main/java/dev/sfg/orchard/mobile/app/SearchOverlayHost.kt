@@ -34,6 +34,8 @@ import dev.sfg.orchard.mobile.ui.components.PlaylistPickerSheet
 import dev.sfg.orchard.mobile.ui.navigation.Routes
 import dev.sfg.orchard.mobile.ui.screens.SearchActions
 import dev.sfg.orchard.mobile.ui.screens.SearchOverlay
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Wires [SearchOverlay] to the view model. Playing or opening a result closes it. */
 @Composable
@@ -65,13 +67,14 @@ internal fun SearchOverlayHost(
     // A result the listener acted on counts as a search worth remembering.
     val commit = { if (query.isNotBlank()) viewModel.runSearch(query) }
 
+    val searchTitle = stringResource(R.string.search_title)
     val actions = SearchActions(
         onQueryChange = viewModel::updateQuery,
         onSubmit = viewModel::runSearch,
         onClearHistory = viewModel::clearSearchHistory,
         onRemoveHistoryItem = viewModel::removeSearchHistoryItem,
-        onPlay = { commit(); viewModel.play(it, "Search"); close() },
-        onPlayVideo = { commit(); viewModel.playMusicVideo(it, "Search"); onOpenPlayer(); close() },
+        onPlay = { commit(); viewModel.play(it, searchTitle); close() },
+        onPlayVideo = { commit(); viewModel.playMusicVideo(it, searchTitle); onOpenPlayer(); close() },
         onPlayNext = viewModel::playNext,
         onAddToQueue = viewModel::addToQueue,
         onAddToPlaylist = { pickerTrack = it },

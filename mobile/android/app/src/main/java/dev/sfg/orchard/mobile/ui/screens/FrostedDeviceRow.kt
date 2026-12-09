@@ -56,6 +56,8 @@ import dev.sfg.orchard.mobile.model.PlaybackDevice
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun FrostedDeviceRow(
@@ -119,11 +121,13 @@ internal fun FrostedDeviceRow(
                     Text(
                         text =
                             customSubtitle +
-                                when (device.availability) {
-                                    DeviceAvailability.ONLINE -> "Available"
-                                    DeviceAvailability.OFFLINE -> "Offline"
-                                    else -> "Unavailable"
-                                },
+                                stringResource(
+                                    when (device.availability) {
+                                        DeviceAvailability.ONLINE -> R.string.devices_available
+                                        DeviceAvailability.OFFLINE -> R.string.devices_offline
+                                        else -> R.string.devices_unavailable
+                                    },
+                                ),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )
@@ -138,7 +142,7 @@ internal fun FrostedDeviceRow(
                     IconButton(onClick = onRename, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Rounded.Edit,
-                            contentDescription = "Rename",
+                            contentDescription = stringResource(R.string.common_rename),
                             tint = CanopyColors.Muted,
                             modifier = Modifier.size(16.dp),
                         )
@@ -149,7 +153,7 @@ internal fun FrostedDeviceRow(
                     IconButton(onClick = onRemove, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Rounded.DeleteOutline,
-                            contentDescription = "Forget device",
+                            contentDescription = stringResource(R.string.devices_forget),
                             tint = CanopyColors.Danger.copy(alpha = 0.7f),
                             modifier = Modifier.size(16.dp),
                         )
@@ -174,7 +178,7 @@ internal fun FrostedDeviceRow(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = "Switch",
+                            text = stringResource(R.string.devices_switch),
                             style =
                                 MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold

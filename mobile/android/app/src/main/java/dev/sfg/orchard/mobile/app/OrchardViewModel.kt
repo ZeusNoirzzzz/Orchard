@@ -52,6 +52,7 @@ import dev.sfg.orchard.mobile.songlinks.SongShareState
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import dev.sfg.orchard.connect.R
 
 /** Presentation state holder for the standalone shell and both playback targets. */
 class OrchardViewModel(application: Application) : AndroidViewModel(application) {
@@ -213,7 +214,7 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
     fun deletePlaylist(playlistId: String) = details.deletePlaylist(playlistId)
 
     // Menu entry points. The picker UI supplies the target playlist through the public methods above.
-    fun addTrackToPlaylistMenu(track: Track) = graph.postWarning("Choose a playlist to add ${track.title} to.")
+    fun addTrackToPlaylistMenu(track: Track) = graph.postWarning(graph.text(R.string.error_choose_playlist, track.title))
     fun removeTrackFromCurrentPlaylist(track: Track) {
         val id = details.activeId
         if (id.isNotBlank()) removeTrackFromPlaylist(id, track)
@@ -398,9 +399,9 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
     fun signOut() = graph.auth.signOut()
 
     fun shareTrack(track: Track) =
-        if (track.isLocal) showWarning("Files on your phone cannot be shared as links.") else songLinksCoordinator.shareTrack(track)
+        if (track.isLocal) showWarning(graph.text(R.string.error_share_local_file)) else songLinksCoordinator.shareTrack(track)
     fun shareCollection(detail: BrowseDetail) =
-        if (dev.sfg.orchard.mobile.local.isLocalCollectionId(detail.id)) showWarning("Music on your phone cannot be shared as links.")
+        if (dev.sfg.orchard.mobile.local.isLocalCollectionId(detail.id)) showWarning(graph.text(R.string.error_share_local_music))
         else songLinksCoordinator.shareCollection(detail)
     fun dismissShare() = songLinksCoordinator.dismissShare()
 
@@ -410,7 +411,7 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
     fun handleIncomingLink(rawUrl: String, onNavigateDetail: (String) -> Unit = {}) {
         viewModelScope.launch {
             when (val resolution = songLinksCoordinator.resolveLink(rawUrl)) {
-                is LinkResolution.PlayTrack -> play(resolution.track, "Shared link")
+                is LinkResolution.PlayTrack -> play(resolution.track, graph.text(R.string.share_shared_link))
                 is LinkResolution.OpenCollection -> {
                     openDetail(resolution.browseId)
                     onNavigateDetail(resolution.browseId)
@@ -459,12 +460,12 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
 
     fun createListeningParty() = viewModelScope.launch {
         runCatching { party.createParty() }
-            .onFailure { showWarning(it.message ?: "Could not start the listening party.") }
+            .onFailure { showWarning(it.message ?: graph.text(R.string.error_party_start)) }
     }
 
     fun joinListeningParty(code: String) = viewModelScope.launch {
         runCatching { party.joinParty(code) }
-            .onFailure { showWarning(it.message ?: "Could not join that listening party.") }
+            .onFailure { showWarning(it.message ?: graph.text(R.string.error_party_join)) }
     }
 
     fun leaveListeningParty() = party.leaveParty()

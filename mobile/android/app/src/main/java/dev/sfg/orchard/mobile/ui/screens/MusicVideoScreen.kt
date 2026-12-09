@@ -80,6 +80,8 @@ import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassBackdrop
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Transport callbacks shared by the portrait and fullscreen video layouts. */
 internal class MusicVideoActions(
@@ -171,11 +173,11 @@ private fun MusicVideoPortrait(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 IconButton(onClick = actions.onMinimize) {
-                    Icon(Icons.Rounded.ExpandMore, "Minimize player", tint = CanopyColors.Text)
+                    Icon(Icons.Rounded.ExpandMore, stringResource(R.string.video_minimize), tint = CanopyColors.Text)
                 }
                 SongTab(actions.onSwitch)
                 IconButton(onClick = actions.onDevices) {
-                    Icon(Icons.Rounded.Cast, "Connect to a device", tint = CanopyColors.Text)
+                    Icon(Icons.Rounded.Cast, stringResource(R.string.video_connect_device), tint = CanopyColors.Text)
                 }
             }
         }
@@ -188,7 +190,7 @@ private fun MusicVideoPortrait(
                         Modifier.size(32.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Rounded.Fullscreen, "Full screen", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Fullscreen, stringResource(R.string.video_fullscreen), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -218,7 +220,7 @@ private fun MusicVideoPortrait(
                 IconButton(onClick = actions.onLiked) {
                     Icon(
                         if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        if (liked) "Unlike" else "Like",
+                        stringResource(if (liked) R.string.video_unlike else R.string.video_like),
                         tint = if (liked) CanopyColors.Favorite else CanopyColors.Text,
                     )
                 }
@@ -273,7 +275,7 @@ private fun UpNextPeek(next: Track, onNext: () -> Unit) {
             .padding(16.dp)
             .glassPane(shape, GlassTone.PANEL)
             .clip(shape)
-            .clickable(onClickLabel = "Play next", onClick = onNext)
+            .clickable(onClickLabel = stringResource(R.string.video_play_next), onClick = onNext)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -285,7 +287,7 @@ private fun UpNextPeek(next: Track, onNext: () -> Unit) {
             modifier = Modifier.width(54.dp).aspectRatio(1f).clip(RoundedCornerShape(8.dp)),
         )
         Column(Modifier.weight(1f)) {
-            Text("UP NEXT", color = CanopyColors.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
+            Text(stringResource(R.string.video_up_next), color = CanopyColors.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
             Text(next.title, color = CanopyColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(next.artist, color = CanopyColors.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -297,7 +299,7 @@ private fun UpNextPeek(next: Track, onNext: () -> Unit) {
 @Composable
 internal fun SongTab(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Text(
-        "Song",
+        stringResource(R.string.video_song),
         color = CanopyColors.Text,
         fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,

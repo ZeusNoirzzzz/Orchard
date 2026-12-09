@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.model.normalizeLyricsProviders
 import dev.sfg.orchard.mobile.model.visibleLyricsProviders
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun LyricsProvidersSection(
@@ -42,12 +44,13 @@ internal fun LyricsProvidersSection(
         onSettings(settings.copy(lyricsProviders = reordered))
     }
 
-    SectionLabel("Lyrics providers", labelIndex)
+    SectionLabel(stringResource(R.string.settings_lyrics_providers), labelIndex)
     SettingsPanel(index = labelIndex + 1) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-            RowSubtitle("Try enabled providers from top to bottom. The first lyrics found are used. You can also choose a source for one song in the lyrics player.")
+            RowSubtitle(stringResource(R.string.settings_lyrics_providers_sub))
         }
         providers.forEachIndexed { index, config ->
+            val enableLabel = stringResource(R.string.settings_lyrics_provider_enable, config.provider.label)
             PanelDivider()
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
@@ -56,13 +59,13 @@ internal fun LyricsProvidersSection(
             ) {
                 Column(Modifier.weight(1f)) {
                     RowTitle(config.provider.label)
-                    RowSubtitle(if (config.enabled) "Priority ${index + 1}" else "Disabled")
+                    RowSubtitle(if (config.enabled) stringResource(R.string.settings_lyrics_priority, index + 1) else stringResource(R.string.common_disabled))
                 }
                 IconButton(onClick = { move(index, index - 1) }, enabled = index > 0) {
-                    Icon(Icons.Rounded.ArrowUpward, "Move ${config.provider.label} up", tint = SettingsStyle.Description)
+                    Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.common_move_up, config.provider.label), tint = SettingsStyle.Description)
                 }
                 IconButton(onClick = { move(index, index + 1) }, enabled = index < providers.lastIndex) {
-                    Icon(Icons.Rounded.ArrowDownward, "Move ${config.provider.label} down", tint = SettingsStyle.Description)
+                    Icon(Icons.Rounded.ArrowDownward, stringResource(R.string.common_move_down, config.provider.label), tint = SettingsStyle.Description)
                 }
                 SettingsSwitch(
                     checked = config.enabled,
@@ -71,7 +74,7 @@ internal fun LyricsProvidersSection(
                             set(saved.indexOf(config), config.copy(enabled = enabled))
                         }))
                     },
-                    modifier = Modifier.semantics { contentDescription = "Enable ${config.provider.label}" },
+                    modifier = Modifier.semantics { contentDescription = enableLabel },
                 )
             }
         }

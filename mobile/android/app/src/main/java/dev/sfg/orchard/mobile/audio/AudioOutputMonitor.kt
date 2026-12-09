@@ -42,6 +42,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /**
  * Observes the active audio output route and keeps it current as devices connect and drop.
@@ -52,7 +54,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 @Composable
 fun rememberAudioOutput(): State<AudioOutput> {
     val context = LocalContext.current
-    val state = remember { mutableStateOf(AudioOutput()) }
+    val state = remember { mutableStateOf(AudioOutput(name = context.selfDeviceLabel())) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -103,7 +105,7 @@ fun Context.canReadBluetoothNames(): Boolean = hasBluetoothConnect()
 /** Picks the route audio is actually leaving through, highest-priority attached device first. */
 private fun AudioManager.currentOutput(context: Context): AudioOutput {
     val outputs = getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-    val active = outputs.maxByOrNull { it.routePriority() } ?: return AudioOutput()
+    val active = outputs.maxByOrNull { it.routePriority() } ?: return AudioOutput(name = context.selfDeviceLabel())
     val type = active.outputType(context)
     val name = active.displayName(context, type)
 
@@ -116,7 +118,7 @@ private fun AudioManager.currentOutput(context: Context): AudioOutput {
         val label = when {
             type.isBluetooth -> name
             carConnection == CarConnection.PROJECTION -> "Android Auto"
-            else -> "Car"
+            else -> AppLanguage.text(context, R.string.devices_car)
         }
         return AudioOutput(type = AudioOutputType.CAR, name = label)
     }
@@ -246,15 +248,15 @@ private fun AudioDeviceInfo.displayName(context: Context, type: AudioOutputType)
 
     return when (type) {
         AudioOutputType.PHONE_SPEAKER, AudioOutputType.EARPIECE -> context.selfDeviceLabel()
-        AudioOutputType.WIRED_HEADPHONES -> "Headphones"
-        AudioOutputType.BLUETOOTH_EARBUDS -> "Earbuds"
+        AudioOutputType.WIRED_HEADPHONES -> AppLanguage.text(context, R.string.devices_headphones)
+        AudioOutputType.BLUETOOTH_EARBUDS -> AppLanguage.text(context, R.string.devices_earbuds)
         AudioOutputType.BLUETOOTH_HEADPHONES -> "Bluetooth"
-        AudioOutputType.BLUETOOTH_SPEAKER -> "Speaker"
-        AudioOutputType.CAR -> "Car"
-        AudioOutputType.USB -> raw.ifBlank { "USB Audio" }
+        AudioOutputType.BLUETOOTH_SPEAKER -> AppLanguage.text(context, R.string.devices_speaker)
+        AudioOutputType.CAR -> AppLanguage.text(context, R.string.devices_car)
+        AudioOutputType.USB -> raw.ifBlank { AppLanguage.text(context, R.string.devices_usb_audio) }
         AudioOutputType.HDMI -> "HDMI"
-        AudioOutputType.HEARING_AID -> "Hearing Aid"
-        AudioOutputType.UNKNOWN -> raw.ifBlank { "Output" }
+        AudioOutputType.HEARING_AID -> AppLanguage.text(context, R.string.devices_hearing_aid)
+        AudioOutputType.UNKNOWN -> raw.ifBlank { AppLanguage.text(context, R.string.devices_output) }
     }
 }
 

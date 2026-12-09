@@ -68,6 +68,9 @@ import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Modal bottom sheet displaying all items of a given section in a grid format.
@@ -143,7 +146,7 @@ fun ArtistSectionBottomSheet(
                     )
                     if (displayItems.isNotEmpty()) {
                         Text(
-                            text = "${displayItems.size} items",
+                            text = pluralStringResource(R.plurals.detail_item_count, displayItems.size, displayItems.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = CanopyColors.Muted,
                         )
@@ -169,7 +172,7 @@ fun ArtistSectionBottomSheet(
                         ) {
                             Icon(
                                 if (showSearchBar) Icons.Rounded.Close else Icons.Rounded.Search,
-                                contentDescription = "Search in section",
+                                contentDescription = stringResource(R.string.detail_search_section),
                                 tint = CanopyColors.Muted,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -182,7 +185,7 @@ fun ArtistSectionBottomSheet(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Filter items in $title...", color = CanopyColors.Muted) },
+                    placeholder = { Text(stringResource(R.string.detail_filter_section, title), color = CanopyColors.Muted) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(

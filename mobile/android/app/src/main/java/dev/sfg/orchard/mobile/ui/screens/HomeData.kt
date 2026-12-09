@@ -37,6 +37,9 @@ import dev.sfg.orchard.mobile.model.LoadState
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.components.CatalogSectionBottomSheet
+import android.content.res.Resources
+import androidx.compose.ui.platform.LocalContext
+import dev.sfg.orchard.connect.R
 
 class HomeActions(
     val refresh: () -> Unit,
@@ -90,6 +93,9 @@ class HomeData internal constructor(
     /** Rail whose "See all" sheet is open. */
     var sheet by mutableStateOf<HomeSectionSheetState?>(null)
 
+    /** In the chosen language; names the rails Home builds from downloads. Set by [rememberHomeData]. */
+    internal lateinit var resources: Resources
+
     val offline get() = isOffline || state is LoadState.Error
 
     /** Why Home fell back to downloads while the network is up; null when it is really offline. */
@@ -132,9 +138,9 @@ class HomeData internal constructor(
     }
 
     val offlinePlaylists get() = run {
-        offlinePlaylistItems(downloadedTracks, downloadedTrackIds, library.savedPlaylists)
+        offlinePlaylistItems(downloadedTracks, downloadedTrackIds, library.savedPlaylists, resources)
     }
-    val offlineArtists get() = offlineArtistItems(downloadedTracks, library.savedArtists)
+    val offlineArtists get() = offlineArtistItems(downloadedTracks, library.savedArtists, resources)
     val offlineAlbums get() = offlineAlbumItems(downloadedTracks)
 
     internal val spotlight get() = discoverEntries(state, library, java.time.LocalDate.now().toEpochDay())
@@ -188,8 +194,10 @@ fun rememberHomeData(
     downloadedTrackIds: Set<String>,
     isOffline: Boolean,
     actions: HomeActions,
-): HomeData =
-    remember { HomeData(settings, state, library, auth, downloads, downloadedTrackIds, isOffline, actions) }.apply {
+): HomeData {
+    val chosenResources = LocalContext.current.resources
+    return remember { HomeData(settings, state, library, auth, downloads, downloadedTrackIds, isOffline, actions) }.apply {
+        this.resources = chosenResources
         this.settings = settings
         this.state = state
         this.library = library
@@ -199,6 +207,7 @@ fun rememberHomeData(
         this.isOffline = isOffline
         this.actions = actions
     }
+}
 
 /** "See all" sheet for the rail named by [HomeData.sheet]. */
 @Composable
@@ -217,10 +226,23 @@ internal fun HomeSectionSheet(data: HomeData) {
     )
 }
 
-/** Title and detail line of the banner over Home's downloads-only fallback. */
+/** Title and detail line of the banner over Home's downloads-only fallback; [text] reads string resources, [showing] the downloads count line. */
+internal fun offlineBannerText(
+    downloadedCount: Int,
+    loadError: String?,
+    text: (Int) -> String,
+    showing: (Int) -> String,
+): Pair<String, String> {
+    if (loadError != null) return text(R.string.home_load_failed) to loadError.ifBlank { text(R.string.home_load_failed_sub) }
+    val detail = if (downloadedCount > 0) showing(downloadedCount) else text(R.string.home_offline_no_connection)
+    return text(R.string.home_offline_mode) to detail
+}
+
+/** [offlineBannerText] in the chosen language. */
+@Composable
 internal fun offlineBannerText(downloadedCount: Int, loadError: String?): Pair<String, String> {
-    if (loadError != null) return "Home couldn't load" to loadError.ifBlank { "Something went wrong. Pull down to try again." }
-    val detail = if (downloadedCount > 0) "Showing downloaded music ($downloadedCount ${if (downloadedCount == 1) "song" else "songs"})"
-    else "No internet connection detected"
-    return "Offline Mode" to detail
+    val resources = LocalContext.current.resources
+    return offlineBannerText(downloadedCount, loadError, { resources.getString(it) }) {
+        resources.getQuantityString(R.plurals.home_offline_showing, it, it)
+    }
 }

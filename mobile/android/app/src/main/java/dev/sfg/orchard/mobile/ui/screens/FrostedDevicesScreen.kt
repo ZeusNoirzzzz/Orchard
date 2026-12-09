@@ -66,6 +66,8 @@ import dev.sfg.orchard.mobile.model.PlaybackTargetState
 import dev.sfg.orchard.mobile.social.PartyState
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun FrostedDevicesScreenContent(
@@ -110,15 +112,15 @@ internal fun FrostedDevicesScreenContent(
                 Spacer(Modifier.height(14.dp))
             }
 
-            FrostedSectionHeader(title = "Orchard Connect")
+            FrostedSectionHeader(title = stringResource(R.string.devices_orchard_connect))
             Spacer(Modifier.height(8.dp))
             when {
                 !connect.available -> FrostedMessageBanner(
-                    "Sign in to your Orchard account in Settings to play on your other devices.",
+                    stringResource(R.string.devices_connect_sign_in),
                 )
-                !connect.online -> FrostedMessageBanner("Reaching Orchard Connect…")
+                !connect.online -> FrostedMessageBanner(stringResource(R.string.devices_connect_reaching))
                 availableDevices.isEmpty() -> FrostedMessageBanner(
-                    "No other devices are online. Open Orchard on your computer and sign in to the same Orchard account.",
+                    stringResource(R.string.devices_connect_none),
                 )
             }
             if (availableDevices.isNotEmpty()) {
@@ -140,7 +142,7 @@ internal fun FrostedDevicesScreenContent(
             Spacer(Modifier.height(14.dp))
 
             // Google Cast / Chromecast
-            FrostedSectionHeader(title = "Chromecast")
+            FrostedSectionHeader(title = stringResource(R.string.settings_cast_chromecast))
             Spacer(Modifier.height(8.dp))
             Box(Modifier.riseIn(4)) { ChromecastConnectRow() }
             Spacer(Modifier.height(14.dp))
@@ -176,7 +178,7 @@ internal fun FrostedDevicesScreenContent(
 @Composable
 private fun FrostedHeader() {
     Text(
-        "Connect",
+        stringResource(R.string.devices_connect_title),
         style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
         color = CanopyColors.Text,
         modifier = Modifier.padding(bottom = 12.dp),
@@ -221,7 +223,7 @@ private fun FrostedActiveDeviceHeroCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Current output",
+                        text = stringResource(R.string.devices_current_output),
                         style =
                             MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
@@ -243,7 +245,7 @@ private fun FrostedActiveDeviceHeroCard(
                             IconButton(onClick = onRename, modifier = Modifier.size(28.dp)) {
                                 Icon(
                                     Icons.Rounded.Edit,
-                                    contentDescription = "Rename ${device.displayName}",
+                                    contentDescription = stringResource(R.string.devices_rename_named, device.displayName),
                                     tint = CanopyColors.Muted,
                                     modifier = Modifier.size(15.dp),
                                 )
@@ -256,9 +258,9 @@ private fun FrostedActiveDeviceHeroCard(
                         text =
                             subtitlePrefix +
                                 when {
-                                    controlledBy.isNotEmpty() -> "Controlled by ${controlledBy.joinToString()}"
-                                    device.isLocal -> "This $deviceWord"
-                                    else -> "Playing there, controlled from here"
+                                    controlledBy.isNotEmpty() -> stringResource(R.string.devices_controlled_by, controlledBy.joinToString())
+                                    device.isLocal -> deviceWord
+                                    else -> stringResource(R.string.devices_playing_there)
                                 },
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
@@ -266,7 +268,7 @@ private fun FrostedActiveDeviceHeroCard(
                 }
 
                 // Live Equalizer wave animation
-                Icon(Icons.Rounded.CheckCircle, "Current output", tint = accent)
+                Icon(Icons.Rounded.CheckCircle, stringResource(R.string.devices_current_output), tint = accent)
             }
 
             if (isTransferring) {
@@ -287,7 +289,7 @@ private fun FrostedActiveDeviceHeroCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Connecting…",
+                        text = stringResource(R.string.common_connecting),
                         style =
                             MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = CanopyColors.Text,

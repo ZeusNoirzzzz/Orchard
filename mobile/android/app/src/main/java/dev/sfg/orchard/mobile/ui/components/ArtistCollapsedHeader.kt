@@ -62,6 +62,8 @@ import dev.sfg.orchard.mobile.model.BrowseDetail
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** A section the collapsed artist header can jump to. */
 data class ArtistAnchor(val label: String, val index: Int)
@@ -93,7 +95,7 @@ fun ArtistCollapsedHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = CanopyColors.Text)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = CanopyColors.Text)
             }
             ArtistName(
                 detail = detail,
@@ -109,7 +111,7 @@ fun ArtistCollapsedHeader(
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = palette.deep),
                     modifier = Modifier.padding(end = 8.dp).size(44.dp),
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play ${detail.title}")
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.detail_play_title, detail.title))
                 }
             }
         }

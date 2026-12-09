@@ -29,76 +29,78 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
 
 /** Pages under the settings hub. Home has no title bar blurb. */
-internal enum class SettingsPage(val title: String, val blurb: String, val icon: ImageVector?) {
-    Home("Settings", "", null),
-    Playback("Playback", "Quality, sound, queue and casting.", Icons.Rounded.GraphicEq),
-    Mixing("Mixing & skipping", "Crossfade, talking intros and AI-generated songs.", Icons.Rounded.Waves),
-    Appearance("Appearance", "Colours, background, Home and the player.", Icons.Rounded.Palette),
-    Artwork("Artwork", "Animated covers, quality and sources.", Icons.Rounded.Image),
-    Lyrics("Lyrics", "Motion, providers and translation.", Icons.Rounded.Lyrics),
-    Connections("Connections", "Connect SooFye to other apps.", Icons.Rounded.Link),
-    Storage("Storage", "Cache and downloads.", Icons.Rounded.Storage),
-    About("About", "Version and updates.", Icons.Rounded.Info),
+internal enum class SettingsPage(@StringRes val titleRes: Int, @StringRes val blurbRes: Int?, val icon: ImageVector?) {
+    Home(R.string.settings_title, null, null),
+    Playback(R.string.settings_page_playback, R.string.settings_page_playback_blurb, Icons.Rounded.GraphicEq),
+    Mixing(R.string.settings_page_mixing, R.string.settings_page_mixing_blurb, Icons.Rounded.Waves),
+    Appearance(R.string.settings_page_appearance, R.string.settings_page_appearance_blurb, Icons.Rounded.Palette),
+    Artwork(R.string.settings_page_artwork, R.string.settings_page_artwork_blurb, Icons.Rounded.Image),
+    Lyrics(R.string.settings_page_lyrics, R.string.settings_page_lyrics_blurb, Icons.Rounded.Lyrics),
+    Connections(R.string.settings_page_connections, R.string.settings_page_connections_blurb, Icons.Rounded.Link),
+    Storage(R.string.settings_page_storage, R.string.settings_page_storage_blurb, Icons.Rounded.Storage),
+    About(R.string.settings_page_about, R.string.settings_page_about_blurb, Icons.Rounded.Info),
 }
 
 /** One searchable setting; [keywords] catches words the title does not contain. */
 internal data class SettingsEntry(
-    val title: String,
-    val subtitle: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
     val page: SettingsPage,
     val keywords: String = "",
 )
 
 private val entries = listOf(
-    SettingsEntry("Audio quality", "Uses the least data to highest bitrate", SettingsPage.Playback, "bitrate stream data saver"),
-    SettingsEntry("Audio equalizer", "Shape the sound with presets or bands", SettingsPage.Playback, "eq bass treble"),
-    SettingsEntry("Show audio bitrate", "Streaming bitrate under the scrubber", SettingsPage.Playback),
-    SettingsEntry("Volume normalization", "Even out volume between songs", SettingsPage.Playback, "loudness replaygain"),
-    SettingsEntry("Exponential volume", "Finer control at low volumes", SettingsPage.Playback, "quiet media buttons"),
-    SettingsEntry("Autoplay", "Keep playing related music", SettingsPage.Playback, "queue radio"),
-    SettingsEntry("Crossfade", "Blend the end of a track into the next", SettingsPage.Mixing, "adaptive mix smart overlap transition"),
-    SettingsEntry("Chromecast", "Cast to speakers and TVs", SettingsPage.Playback, "cast tv speaker"),
-    SettingsEntry("Home screen layout", "Reorder and hide sections on Home", SettingsPage.Appearance, "sections home"),
-    SettingsEntry("Player gestures", "Swipe to skip and tap to like", SettingsPage.Appearance),
-    SettingsEntry("Use system colours", "Match your wallpaper", SettingsPage.Appearance, "theme material you accent"),
-    SettingsEntry("Animated artwork", "Move artwork while music plays", SettingsPage.Artwork, "motion cover"),
-    SettingsEntry("Artwork source order", "Choose which animated artwork source is tried first", SettingsPage.Artwork, "mirror m8tec boidu spotify canvas"),
-    SettingsEntry("Download animated artwork", "Save motion covers offline", SettingsPage.Artwork),
-    SettingsEntry("Animated background", "Cover colours drift behind the app", SettingsPage.Appearance, "kawarp wallpaper"),
-    SettingsEntry("Blur distant lines", "Blur lyrics further from the current line", SettingsPage.Lyrics, "lyrics focus motion"),
-    SettingsEntry("Fade distant lines", "Dim lyrics further from the current line", SettingsPage.Lyrics, "lyrics opacity motion"),
-    SettingsEntry("Staggered scrolling", "Lyric lines glide into place one after another", SettingsPage.Lyrics, "lyrics scroll animation cascade"),
-    SettingsEntry("Translate lyrics", "Show foreign lyrics in English", SettingsPage.Lyrics, "translation language english korean japanese"),
-    SettingsEntry("Lyrics providers", "Enable sources and change their priority", SettingsPage.Lyrics, "lyrics source order betterlyrics bini lyricsplus lrclib youtube"),
-    SettingsEntry("Translation quality", "Standard or High translation models", SettingsPage.Lyrics, "lyrics model size"),
-    SettingsEntry("Translation source", "Local, OpenAI, Claude, Gemini, or a custom API", SettingsPage.Lyrics, "lyrics api provider"),
-    SettingsEntry("Discord", "Share what you are listening to", SettingsPage.Connections, "presence"),
-    SettingsEntry("Last.fm", "Now-playing updates and listens", SettingsPage.Connections, "scrobble"),
-    SettingsEntry("ListenBrainz", "Send listens with a user token", SettingsPage.Connections, "scrobble"),
-    SettingsEntry("Spotify", "Spotify Canvas animated artwork", SettingsPage.Connections, "canvas cookie"),
-    SettingsEntry("Qobuz", "Lossless and Hi-Res audio", SettingsPage.Connections, "hires streaming"),
-    SettingsEntry("Orchard Account", "Sign in with Google and manage devices", SettingsPage.Connections, "account devices google"),
-    SettingsEntry("YouTube Music language", "Choose the language for song titles and catalog information", SettingsPage.Playback, "system korean metadata"),
-    SettingsEntry("Save plays to YouTube Music history", "Add played songs to your YouTube Music history", SettingsPage.Playback, "listening history tracking"),
-    SettingsEntry("Cached audio", "Cache limit for played tracks", SettingsPage.Storage, "size limit"),
-    SettingsEntry("Clear cache", "Free temporary audio and artwork", SettingsPage.Storage, "storage delete"),
-    SettingsEntry("Check for updates", "Look for newer releases", SettingsPage.About, "version upgrade"),
-    SettingsEntry("Release notes", "What changed in this version", SettingsPage.About, "changelog"),
-    SettingsEntry("Licencia y código fuente", "Basado en Orchard, AGPL-3.0-or-later", SettingsPage.About, "license licencia source codigo orchard agpl"),
-    SettingsEntry("Beta channel", "Get beta builds from GitHub", SettingsPage.About),
-    SettingsEntry("Skip non-music parts", "Talking intros, skits and applause", SettingsPage.Mixing, "sponsorblock intro skit"),
-    SettingsEntry("AI-generated music", "Label or skip AI songs", SettingsPage.Mixing, "slop ai"),
-    SettingsEntry("Downloads on SD card", "Store downloads on removable storage", SettingsPage.Storage, "sd card offline"),
+    SettingsEntry(R.string.settings_find_audio_quality, R.string.settings_find_audio_quality_sub, SettingsPage.Playback, "bitrate stream data saver"),
+    SettingsEntry(R.string.settings_find_equalizer, R.string.settings_find_equalizer_sub, SettingsPage.Playback, "eq bass treble"),
+    SettingsEntry(R.string.settings_find_bitrate, R.string.settings_find_bitrate_sub, SettingsPage.Playback),
+    SettingsEntry(R.string.settings_find_normalization, R.string.settings_find_normalization_sub, SettingsPage.Playback, "loudness replaygain"),
+    SettingsEntry(R.string.settings_find_exponential_volume, R.string.settings_find_exponential_volume_sub, SettingsPage.Playback, "quiet media buttons"),
+    SettingsEntry(R.string.settings_find_autoplay, R.string.settings_find_autoplay_sub, SettingsPage.Playback, "queue radio"),
+    SettingsEntry(R.string.settings_find_crossfade, R.string.settings_find_crossfade_sub, SettingsPage.Mixing, "adaptive mix smart overlap transition"),
+    SettingsEntry(R.string.settings_find_chromecast, R.string.settings_find_chromecast_sub, SettingsPage.Playback, "cast tv speaker"),
+    SettingsEntry(R.string.settings_find_home_layout, R.string.settings_find_home_layout_sub, SettingsPage.Appearance, "sections home"),
+    SettingsEntry(R.string.settings_find_gestures, R.string.settings_find_gestures_sub, SettingsPage.Appearance),
+    SettingsEntry(R.string.settings_find_system_colours, R.string.settings_find_system_colours_sub, SettingsPage.Appearance, "theme material you accent"),
+    SettingsEntry(R.string.settings_find_animated_artwork, R.string.settings_find_animated_artwork_sub, SettingsPage.Artwork, "motion cover"),
+    SettingsEntry(R.string.settings_find_artwork_order, R.string.settings_find_artwork_order_sub, SettingsPage.Artwork, "mirror m8tec boidu spotify canvas"),
+    SettingsEntry(R.string.settings_find_artwork_download, R.string.settings_find_artwork_download_sub, SettingsPage.Artwork),
+    SettingsEntry(R.string.settings_find_animated_background, R.string.settings_find_animated_background_sub, SettingsPage.Appearance, "kawarp wallpaper"),
+    SettingsEntry(R.string.settings_find_lyrics_blur, R.string.settings_find_lyrics_blur_sub, SettingsPage.Lyrics, "lyrics focus motion"),
+    SettingsEntry(R.string.settings_find_lyrics_fade, R.string.settings_find_lyrics_fade_sub, SettingsPage.Lyrics, "lyrics opacity motion"),
+    SettingsEntry(R.string.settings_find_lyrics_stagger, R.string.settings_find_lyrics_stagger_sub, SettingsPage.Lyrics, "lyrics scroll animation cascade"),
+    SettingsEntry(R.string.settings_find_translate_lyrics, R.string.settings_find_translate_lyrics_sub, SettingsPage.Lyrics, "translation language english korean japanese"),
+    SettingsEntry(R.string.settings_find_lyrics_providers, R.string.settings_find_lyrics_providers_sub, SettingsPage.Lyrics, "lyrics source order betterlyrics bini lyricsplus lrclib youtube"),
+    SettingsEntry(R.string.settings_find_translation_quality, R.string.settings_find_translation_quality_sub, SettingsPage.Lyrics, "lyrics model size"),
+    SettingsEntry(R.string.settings_find_translation_source, R.string.settings_find_translation_source_sub, SettingsPage.Lyrics, "lyrics api provider"),
+    SettingsEntry(R.string.settings_find_discord, R.string.settings_find_discord_sub, SettingsPage.Connections, "presence"),
+    SettingsEntry(R.string.settings_find_lastfm, R.string.settings_find_lastfm_sub, SettingsPage.Connections, "scrobble"),
+    SettingsEntry(R.string.settings_find_listenbrainz, R.string.settings_find_listenbrainz_sub, SettingsPage.Connections, "scrobble"),
+    SettingsEntry(R.string.settings_find_spotify, R.string.settings_find_spotify_sub, SettingsPage.Connections, "canvas cookie"),
+    SettingsEntry(R.string.settings_find_qobuz, R.string.settings_find_qobuz_sub, SettingsPage.Connections, "hires streaming"),
+    SettingsEntry(R.string.settings_find_orchard_account, R.string.settings_find_orchard_account_sub, SettingsPage.Connections, "account devices google"),
+    SettingsEntry(R.string.settings_find_youtube_language, R.string.settings_find_youtube_language_sub, SettingsPage.Playback, "system korean metadata"),
+    SettingsEntry(R.string.settings_find_youtube_history, R.string.settings_find_youtube_history_sub, SettingsPage.Playback, "listening history tracking"),
+    SettingsEntry(R.string.settings_find_cached_audio, R.string.settings_find_cached_audio_sub, SettingsPage.Storage, "size limit"),
+    SettingsEntry(R.string.settings_find_clear_cache, R.string.settings_find_clear_cache_sub, SettingsPage.Storage, "storage delete"),
+    SettingsEntry(R.string.settings_find_updates, R.string.settings_find_updates_sub, SettingsPage.About, "version upgrade"),
+    SettingsEntry(R.string.settings_find_release_notes, R.string.settings_find_release_notes_sub, SettingsPage.About, "changelog"),
+    SettingsEntry(R.string.settings_find_license, R.string.settings_find_license_sub, SettingsPage.About, "license licencia source codigo orchard agpl"),
+    SettingsEntry(R.string.settings_find_beta, R.string.settings_find_beta_sub, SettingsPage.About),
+    SettingsEntry(R.string.settings_find_non_music, R.string.settings_find_non_music_sub, SettingsPage.Mixing, "sponsorblock intro skit"),
+    SettingsEntry(R.string.settings_find_ai_music, R.string.settings_find_ai_music_sub, SettingsPage.Mixing, "slop ai"),
+    SettingsEntry(R.string.settings_find_sd_card, R.string.settings_find_sd_card_sub, SettingsPage.Storage, "sd card offline"),
 )
 
-/** Case-insensitive match on every word of [query] against title, subtitle and keywords. */
-internal fun searchSettings(query: String): List<SettingsEntry> {
+/** Case-insensitive match on every word of [query] against title, subtitle (in [text]'s language) and keywords. */
+internal fun searchSettings(query: String, text: (Int) -> String): List<SettingsEntry> {
     val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
     if (words.isEmpty()) return emptyList()
     return entries.filter { entry ->
-        val haystack = "${entry.title} ${entry.subtitle} ${entry.keywords}".lowercase()
+        val haystack = "${text(entry.titleRes)} ${text(entry.subtitleRes)} ${entry.keywords}".lowercase()
         words.all { it in haystack }
     }
 }

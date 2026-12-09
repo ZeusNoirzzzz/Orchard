@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Edit-mode buttons beside a playlist row: up, down and remove. A null action greys its button, so
@@ -45,9 +47,9 @@ internal fun ReorderControls(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        ControlButton(Icons.Rounded.KeyboardArrowUp, "Move up", onMoveUp)
-        ControlButton(Icons.Rounded.KeyboardArrowDown, "Move down", onMoveDown)
-        ControlButton(Icons.Rounded.Close, "Remove from playlist", onRemove)
+        ControlButton(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.detail_move_up), onMoveUp)
+        ControlButton(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.detail_move_down), onMoveDown)
+        ControlButton(Icons.Rounded.Close, stringResource(R.string.detail_remove_from_playlist), onRemove)
     }
 }
 

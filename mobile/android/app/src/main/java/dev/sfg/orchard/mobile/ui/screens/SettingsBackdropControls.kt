@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Speed, intensity, saturation and brightness of the animated background, shown while it is on. */
 @Composable
@@ -41,15 +43,15 @@ internal fun BackdropControls(settings: OrchardSettings, onSettings: (OrchardSet
         Column {
             PanelDivider()
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                BackdropSlider("Speed", settings.backdropSpeed, 0f..3f) { onSettings(settings.copy(backdropSpeed = it)) }
-                BackdropSlider("Intensity", settings.backdropIntensity, 0f..2f) { onSettings(settings.copy(backdropIntensity = it)) }
-                BackdropSlider("Saturation", settings.backdropSaturation, 0f..3f) { onSettings(settings.copy(backdropSaturation = it)) }
-                BackdropSlider("Brightness", settings.backdropBrightness, 0f..2f) { onSettings(settings.copy(backdropBrightness = it)) }
+                BackdropSlider(stringResource(R.string.settings_backdrop_speed), settings.backdropSpeed, 0f..3f) { onSettings(settings.copy(backdropSpeed = it)) }
+                BackdropSlider(stringResource(R.string.settings_backdrop_intensity), settings.backdropIntensity, 0f..2f) { onSettings(settings.copy(backdropIntensity = it)) }
+                BackdropSlider(stringResource(R.string.settings_backdrop_saturation), settings.backdropSaturation, 0f..3f) { onSettings(settings.copy(backdropSaturation = it)) }
+                BackdropSlider(stringResource(R.string.settings_backdrop_brightness), settings.backdropBrightness, 0f..2f) { onSettings(settings.copy(backdropBrightness = it)) }
             }
             PanelDivider()
             SettingsRow(
-                title = "Reset controls",
-                subtitle = "Restore the default background look",
+                title = stringResource(R.string.settings_backdrop_reset),
+                subtitle = stringResource(R.string.settings_backdrop_reset_sub),
                 modifier = Modifier.clickable {
                     onSettings(
                         settings.copy(
@@ -74,7 +76,7 @@ private fun BackdropSlider(
 ) {
     Row(Modifier.fillMaxWidth()) {
         Text(label, color = SettingsStyle.Caption, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-        Text("${(value * 100).roundToInt()}%", color = SettingsStyle.Caption, style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.common_percent, (value * 100).roundToInt()), color = SettingsStyle.Caption, style = MaterialTheme.typography.labelMedium)
     }
     Slider(
         value = value,

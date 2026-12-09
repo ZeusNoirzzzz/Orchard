@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import dev.sfg.orchard.connect.R
 
 /** An Apple Music station feeding the queue titled [contextTitle]; it refills with Autoplay off. */
 internal data class StationQueue(val stationId: String, val contextTitle: String)
@@ -147,7 +148,7 @@ internal class AutoplayController(
             }
                 .onSuccess { candidates -> append(trigger.seedId, candidates, generated = !fromStation) }
                 .onFailure {
-                    mutableError.value = it.message ?: "Could not load Autoplay recommendations."
+                    mutableError.value = it.message ?: graph.text(R.string.error_autoplay_load)
                     // A connection that reports online but carries nothing still has the downloads.
                     if (!fromStation) appendDownloads()
                 }
@@ -168,7 +169,7 @@ internal class AutoplayController(
             .map { if (generated) it.copy(autoplayGenerated = true) else it }
         if (additions.isEmpty()) {
             exhaustedSeed = seedId
-            mutableError.value = "No more recommendations were found."
+            mutableError.value = graph.text(R.string.error_autoplay_none)
             return
         }
         // Appended, never written back as a whole tail: the tail in this snapshot is already stale.

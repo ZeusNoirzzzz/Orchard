@@ -38,6 +38,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /**
  * Songs and playlists that live on this phone instead of YouTube Music. The files stay where the
@@ -50,6 +52,7 @@ class LocalLibraryRepository(
     private val notify: (String) -> Unit,
     root: File = File(context.filesDir, "local"),
 ) {
+    private val appContext = context.applicationContext
     private val store = LocalStore(root)
     private val importer = LocalImporter(context, store)
     private val mutableLibrary = MutableStateFlow(store.load())
@@ -123,7 +126,7 @@ class LocalLibraryRepository(
         background {
             val uris = importer.listTree(tree)
             if (uris.isEmpty()) {
-                notify("No audio files found in that folder.")
+                notify(AppLanguage.text(appContext, R.string.local_no_audio_folder))
                 return@background
             }
             commitImport(importer.importUris(uris, mutableLibrary.value.songsById.keys), playlistId)
@@ -142,9 +145,10 @@ class LocalLibraryRepository(
         }
         notify(
             when {
-                result.ids.isEmpty() -> "No audio files found."
-                playlistId != null -> "Added ${result.ids.size} song(s) to the playlist."
-                else -> "Added ${result.songs.size} song(s) to your library."
+                result.ids.isEmpty() -> AppLanguage.text(appContext, R.string.local_no_audio)
+                playlistId != null ->
+                    AppLanguage.wrap(appContext).resources.getQuantityString(R.plurals.local_added_to_playlist, result.ids.size, result.ids.size)
+                else -> AppLanguage.wrap(appContext).resources.getQuantityString(R.plurals.local_added_to_library, result.songs.size, result.songs.size)
             },
         )
     }
@@ -169,7 +173,7 @@ class LocalLibraryRepository(
         val id = LOCAL_PLAYLIST_PREFIX + UUID.randomUUID()
         val playlist = LocalPlaylist(
             id = id,
-            title = title.trim().ifBlank { "New playlist" },
+            title = title.trim().ifBlank { AppLanguage.text(appContext, R.string.library_new_playlist) },
             trackIds = songIds.filter { it in mutableLibrary.value.songsById },
             createdAt = System.currentTimeMillis(),
         )
@@ -210,7 +214,7 @@ class LocalLibraryRepository(
     fun setPlaylistCover(id: String, uri: Uri) = background {
         val picture = importer.ingestPicture(uri, "pl-${id.removePrefix(LOCAL_PLAYLIST_PREFIX)}")
         if (picture == null) {
-            notify("Pick a PNG, JPEG, WebP, GIF or MP4 file.")
+            notify(AppLanguage.text(appContext, R.string.local_pick_picture))
             return@background
         }
         mutableLibrary.value.playlists.firstOrNull { it.id == id }?.let { deleteFiles(it.coverPath, it.animatedPath) }
@@ -225,7 +229,7 @@ class LocalLibraryRepository(
     fun setSongCover(songId: String, uri: Uri) = background {
         val picture = importer.ingestPicture(uri, "tr-${songId.removePrefix(LOCAL_TRACK_PREFIX)}")
         if (picture == null) {
-            notify("Pick a PNG, JPEG, WebP, GIF or MP4 file.")
+            notify(AppLanguage.text(appContext, R.string.local_pick_picture))
             return@background
         }
         mutableLibrary.value.songsById[songId]?.takeIf { it.customCover }?.let { deleteFiles(it.coverPath, it.animatedPath) }
@@ -244,11 +248,11 @@ class LocalLibraryRepository(
     fun setSongLyrics(songId: String, uri: Uri) = background {
         val path = importer.ingestLyrics(uri, songId.removePrefix(LOCAL_TRACK_PREFIX))
         if (path == null) {
-            notify("That file does not look like lyrics. Try an .lrc, .srt or .txt file.")
+            notify(AppLanguage.text(appContext, R.string.local_not_lyrics))
             return@background
         }
         updateSong(songId) { it.copy(lyricsPath = path) }
-        notify("Lyrics saved.")
+        notify(AppLanguage.text(appContext, R.string.local_lyrics_saved))
     }
 
     fun clearSongLyrics(songId: String) {
@@ -287,11 +291,11 @@ class LocalLibraryRepository(
         id = playlist.id,
         kind = CatalogKind.PLAYLIST,
         title = playlist.title,
-        subtitle = "Local playlist",
+        subtitle = AppLanguage.text(appContext, R.string.local_playlist),
         description = playlist.description,
         artworkUrl = formatLocalFileUri(playlist.artworkPath),
         tracks = playlist.trackIds.mapNotNull { snapshot.songsById[it]?.toTrack() },
-        artist = "You",
+        artist = AppLanguage.text(appContext, R.string.library_playlist_author_you),
         editable = true,
     )
 

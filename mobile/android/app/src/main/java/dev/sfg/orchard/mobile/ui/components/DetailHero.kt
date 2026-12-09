@@ -100,6 +100,9 @@ import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import android.content.res.Resources
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Side margin for hero titles and controls. */
 internal val HeroGutter = 32.dp
@@ -262,7 +265,7 @@ fun HeroPlayRow(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.Rounded.PlayArrow,
-                    contentDescription = "Play",
+                    contentDescription = stringResource(R.string.play),
                     tint = playIconTint,
                     // The play glyph is visually left-heavy; nudge it to the optical centre.
                     modifier = Modifier.size(36.dp).offset(x = 2.dp),
@@ -348,7 +351,7 @@ fun HeroAbout(
         )
         if (overflows || expanded) {
             Text(
-                text = if (expanded) "Less" else "More",
+                text = stringResource(if (expanded) R.string.detail_less else R.string.detail_more),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = CanopyColors.Text,
                 modifier = Modifier
@@ -383,7 +386,7 @@ fun FeaturedReleaseCard(
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = item.album.year.ifBlank { "Latest release" },
+                    text = item.album.year.ifBlank { stringResource(R.string.detail_latest_release) },
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text.copy(alpha = 0.6f),
                     maxLines = 1,
@@ -396,7 +399,7 @@ fun FeaturedReleaseCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = item.album.artist.ifBlank { "Album" },
+                    text = item.album.artist.ifBlank { stringResource(R.string.common_album) },
                     style = MaterialTheme.typography.bodySmall,
                     color = CanopyColors.Text.copy(alpha = 0.5f),
                     maxLines = 1,
@@ -414,14 +417,17 @@ fun FeaturedReleaseCard(
 }
 
 /** "Album • 2022 • 12 tracks • 45m": the one-line summary under a collection title. */
-fun heroInfoLine(kindLabel: String, year: String, trackCount: Int, totalMs: Long): String = buildString {
+fun heroInfoLine(kindLabel: String, year: String, trackCount: Int, totalMs: Long, resources: Resources): String = buildString {
     append(kindLabel)
     if (year.isNotBlank()) append(" • $year")
-    if (trackCount > 0) append(" • $trackCount ${if (trackCount == 1) "track" else "tracks"}")
+    if (trackCount > 0) append(" • ").append(resources.getQuantityString(R.plurals.detail_track_count, trackCount, trackCount))
     val totalMinutes = totalMs / 60_000
     if (totalMinutes > 0) {
         val hours = totalMinutes / 60
-        append(if (hours > 0) " • ${hours}h ${totalMinutes % 60}m" else " • ${totalMinutes}m")
+        append(" • ").append(
+            if (hours > 0) resources.getString(R.string.detail_duration_hours, hours, totalMinutes % 60)
+            else resources.getString(R.string.detail_duration_minutes, totalMinutes),
+        )
     }
 }
 

@@ -70,6 +70,8 @@ import androidx.compose.ui.draw.scale
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)? = null) {
@@ -368,12 +370,13 @@ fun MessagePanel(title: String, message: String, actionLabel: String? = null, on
     }
 }
 
+@Composable
 internal fun catalogSubtitle(item: CatalogItem): String = when (item) {
     is CatalogItem.Song -> item.track.artist
     // On an artist page the artist name is dropped upstream, so the year is
     // usually all that is left; elsewhere it reads as "SZA • 2022".
     is CatalogItem.Record -> albumSubtitle(item.album)
-    is CatalogItem.Performer -> item.artist.subtitle.ifBlank { "Artist" }
+    is CatalogItem.Performer -> item.artist.subtitle.ifBlank { stringResource(R.string.common_artist) }
     is CatalogItem.Collection -> item.playlist.subtitle
     is CatalogItem.Category -> ""
 }
@@ -397,10 +400,13 @@ private fun albumSubtitle(album: Album): String {
 private val ALBUM_KIND_WORDS = setOf("album", "single", "ep", "compilation")
 private val YEAR_ONLY = Regex("""\d{4}""")
 
-private fun catalogKind(item: CatalogItem): String = when (item) {
-    is CatalogItem.Song -> "Song"
-    is CatalogItem.Record -> "Album"
-    is CatalogItem.Performer -> "Artist"
-    is CatalogItem.Collection -> "Playlist"
-    is CatalogItem.Category -> "Category"
-}
+@Composable
+private fun catalogKind(item: CatalogItem): String = stringResource(
+    when (item) {
+        is CatalogItem.Song -> R.string.common_song
+        is CatalogItem.Record -> R.string.common_album
+        is CatalogItem.Performer -> R.string.common_artist
+        is CatalogItem.Collection -> R.string.common_playlist
+        is CatalogItem.Category -> R.string.common_category
+    },
+)

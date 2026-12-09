@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dev.sfg.orchard.connect.R
 
 data class MusicVideoState(
     val trackId: String = "",
@@ -188,14 +189,14 @@ internal class NowPlayingMetadata(
                         .fold(
                             onSuccess = {
                                 if (it.isEmpty()) LoadState.Empty(
-                                    if (track.isLocal) "Lyrics are not available for this track."
+                                    if (track.isLocal) graph.text(R.string.lyrics_unavailable_track)
                                     else if (providers.isEmpty())
-                                        "All lyrics providers are disabled. Enable one in Settings, Appearance."
-                                    else "Lyrics are not available from the selected providers. Try another lyrics source.",
+                                        graph.text(R.string.lyrics_providers_disabled)
+                                    else graph.text(R.string.lyrics_unavailable_providers),
                                 )
                                 else LoadState.Content(it)
                             },
-                            onFailure = { LoadState.Error(it.message ?: "Lyrics could not be loaded.") },
+                            onFailure = { LoadState.Error(it.message ?: graph.text(R.string.lyrics_load_error)) },
                         )
                 }
         }

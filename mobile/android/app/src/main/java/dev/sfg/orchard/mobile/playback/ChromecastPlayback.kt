@@ -28,6 +28,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /** Owns the local/receiver handoff while keeping one authoritative Media3 queue. */
 @UnstableApi
@@ -39,6 +41,7 @@ class ChromecastPlayback(
     private val onCastEnded: (Player) -> Unit,
     private val onError: (String) -> Unit,
 ) : AutoCloseable {
+    private val appContext = context.applicationContext
     val player: RemoteCastPlayer =
         RemoteCastPlayer.Builder(context).setMediaItemConverter(converter).build()
 
@@ -99,7 +102,7 @@ class ChromecastPlayback(
                 Log.w(TAG, "Could not transfer playback to Cast", error)
                 isActive = false
                 local.playWhenReady = state.playWhenReady
-                onError(error.message ?: "Could not start Chromecast playback")
+                onError(error.message ?: AppLanguage.text(appContext, R.string.error_cast_start))
             }
     }
 
@@ -131,7 +134,7 @@ class ChromecastPlayback(
             .onFailure { error ->
                 Log.w(TAG, "Could not return Cast playback to phone", error)
                 onCastEnded(local)
-                onError(error.message ?: "Could not return playback to this phone")
+                onError(error.message ?: AppLanguage.text(appContext, R.string.error_cast_return))
             }
     }
 

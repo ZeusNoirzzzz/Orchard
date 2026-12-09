@@ -67,15 +67,18 @@ import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
-data class BottomDestination(val route: String, val label: String, val icon: ImageVector)
+data class BottomDestination(val route: String, @StringRes val labelRes: Int, val icon: ImageVector)
 
 private val destinations = listOf(
-    BottomDestination(Routes.HOME, "Home", Icons.Rounded.Home),
-    BottomDestination(Routes.LIBRARY, "Library", Icons.Rounded.LibraryMusic),
+    BottomDestination(Routes.HOME, R.string.home_title, Icons.Rounded.Home),
+    BottomDestination(Routes.LIBRARY, R.string.library_title, Icons.Rounded.LibraryMusic),
 )
 
-private val settingsDestination = BottomDestination(Routes.SETTINGS, "Settings", Icons.Rounded.Person)
+private val settingsDestination = BottomDestination(Routes.SETTINGS, R.string.settings_title, Icons.Rounded.Person)
 
 /**
  * Height the resting dock occupies. Screens reserve this much bottom content padding so their
@@ -133,7 +136,7 @@ fun OrchardDock(
                     ) {
                         Icon(
                             imageVector = (selected ?: destinations.first()).icon,
-                            contentDescription = "Show tabs",
+                            contentDescription = stringResource(R.string.common_show_tabs),
                             tint = Color.White,
                         )
                     }
@@ -142,7 +145,7 @@ fun OrchardDock(
             Box { player() }
             Box(Modifier.dockGlass()) {
                 IconButton(onClick = onSearch, modifier = Modifier.fillMaxSize()) {
-                    Icon(Icons.Rounded.Search, contentDescription = "Search", tint = Color.White)
+                    Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search_title), tint = Color.White)
                 }
             }
         },
@@ -203,7 +206,7 @@ private fun DockTabs(
                 icon = { Icon(destination.icon, contentDescription = null) },
                 label = {
                     Text(
-                        destination.label,
+                        stringResource(destination.labelRes),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         maxLines = 1,
                     )

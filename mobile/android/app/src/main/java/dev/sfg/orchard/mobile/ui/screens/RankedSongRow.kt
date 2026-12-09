@@ -71,6 +71,8 @@ import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.components.ExplicitBadge
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Apple Music style ranked / latest song row with explicit badge, heart like, and options menu.
@@ -157,7 +159,7 @@ internal fun RankedSongRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = track.artist.ifBlank { "Unknown Artist" },
+                    text = track.artist.ifBlank { stringResource(R.string.common_unknown_artist) },
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = CanopyColors.Muted,
                     maxLines = 1,
@@ -170,7 +172,7 @@ internal fun RankedSongRow(
             ) {
                 Icon(
                     if (liked) Icons.Filled.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = if (liked) "Unlike" else "Like",
+                    contentDescription = stringResource(if (liked) R.string.video_unlike else R.string.video_like),
                     tint = if (liked) CanopyColors.Favorite else CanopyColors.Muted,
                     // A like deserves a little heartbeat; an unlike leaves quietly.
                     modifier = Modifier.size(18.dp).popOnChange(liked, peak = 1.5f, onlyOn = true),
@@ -182,7 +184,7 @@ internal fun RankedSongRow(
             ) {
                 Icon(
                     Icons.Rounded.MoreHoriz,
-                    contentDescription = "Options",
+                    contentDescription = stringResource(R.string.common_options),
                     tint = CanopyColors.Muted,
                     modifier = Modifier.size(18.dp),
                 )

@@ -25,6 +25,7 @@ import dev.sfg.orchard.mobile.model.LyricTranslationLanguage
 import java.net.InetSocketAddress
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -56,8 +57,8 @@ class RemoteLyricTranslationTest {
         val quota = requireNotNull(parseAccountQuota(body, now = 1000))
         assertEquals(50L, quota.dailyLimit)
         assertEquals(37L, quota.remaining)
-        assertTrue(quota.description(now = 1000).contains("37 translations left"))
-        assertTrue(quota.description(now = 2000).contains("unavailable"))
+        assertTrue(quota.available(now = 1000))
+        assertFalse(quota.available(now = 2000))
         assertNull(parseAccountQuota(body, now = 2000))
         assertNull(parseAccountQuota(JSONObject(), now = 1000))
         assertNull(parseAccountQuota(JSONObject("""{"quota":{"daily_limit":50,"resets_at":2000}}"""), now = 1000))

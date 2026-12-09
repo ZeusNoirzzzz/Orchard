@@ -62,6 +62,8 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Observes the active CastSession name so UI dynamically updates when connected. */
 @Composable
@@ -166,13 +168,13 @@ internal fun ChromecastSettingsRow(modifier: Modifier = Modifier) {
     ) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(
-                "Chromecast",
+                stringResource(R.string.settings_cast_chromecast),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                 color = CanopyColors.Text,
             )
             Text(
-                if (isConnected) "Connected to $castDeviceName"
-                else "Play on speakers and displays",
+                if (isConnected) stringResource(R.string.settings_cast_connected_to, castDeviceName.orEmpty())
+                else stringResource(R.string.settings_cast_play_on),
                 color = if (isConnected) LocalAccent.current else CanopyColors.Muted,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -226,7 +228,7 @@ internal fun ChromecastConnectRow(modifier: Modifier = Modifier) {
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Chromecast",
+                    text = stringResource(R.string.settings_cast_chromecast),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                 )
@@ -242,8 +244,8 @@ internal fun ChromecastConnectRow(modifier: Modifier = Modifier) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text =
-                            if (isConnected) "Connected to $castDeviceName"
-                            else "Cast to speakers and displays",
+                            if (isConnected) stringResource(R.string.settings_cast_connected_to, castDeviceName.orEmpty())
+                            else stringResource(R.string.settings_cast_cast_to),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )

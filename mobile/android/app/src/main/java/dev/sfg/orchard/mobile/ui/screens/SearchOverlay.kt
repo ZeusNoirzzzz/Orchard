@@ -89,6 +89,8 @@ import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassBackdrop
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyColumn as LazyColumn
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 // Opaque enough that the screen underneath does not compete with results.
 private val PageScrim = Color(0xD914110E)
@@ -206,7 +208,7 @@ private fun SearchBar(query: String, actions: SearchActions, focus: FocusRequest
             Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
                 val textStyle = MaterialTheme.typography.bodyLarge.copy(color = BoxText, fontSize = 16.sp)
                 if (query.isEmpty()) {
-                    Text(if (youtubeCatalog) "Songs, artists, albums" else "Search Apple Music", style = textStyle, color = BoxPlaceholder, maxLines = 1)
+                    Text(stringResource(if (youtubeCatalog) R.string.search_hint else R.string.search_hint_apple), style = textStyle, color = BoxPlaceholder, maxLines = 1)
                 }
                 BasicTextField(
                     value = query,
@@ -224,11 +226,11 @@ private fun SearchBar(query: String, actions: SearchActions, focus: FocusRequest
                     Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .clickable(onClickLabel = "Clear search") { actions.onQueryChange("") },
+                        .clickable(onClickLabel = stringResource(R.string.common_clear_search)) { actions.onQueryChange("") },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(22.dp).background(BoxClear, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Close, "Clear search", tint = BoxText, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Close, stringResource(R.string.common_clear_search), tint = BoxText, modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -238,7 +240,7 @@ private fun SearchBar(query: String, actions: SearchActions, focus: FocusRequest
             Modifier.height(48.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = actions.onClose).padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Cancel", style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium), color = BoxText)
+            Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium), color = BoxText)
         }
     }
 }
@@ -266,13 +268,13 @@ private fun SearchPanel(
                 LoadState.Loading -> items(4) { TrackRowShimmer() }
                 is LoadState.Content -> results(state.value, query, scope, { scope = it }, downloadedTrackIds, downloadingTrackIds, actions)
                 is LoadState.Empty -> item {
-                    PanelMessage(Icons.Rounded.SearchOff, state.message, "Check the spelling, or try an artist or album name.")
+                    PanelMessage(Icons.Rounded.SearchOff, state.message, stringResource(R.string.search_no_results_sub))
                 }
                 is LoadState.Error -> {
-                    item { PanelMessage(Icons.Rounded.CloudOff, "Search is unavailable", state.message) }
+                    item { PanelMessage(Icons.Rounded.CloudOff, stringResource(R.string.search_unavailable), state.message) }
                     item {
                         Text(
-                            "Try again",
+                            stringResource(R.string.common_try_again),
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                             color = SettingsStyle.Sage,
                             modifier = Modifier.fillMaxWidth().clickable { actions.onSubmit(query) }.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -286,11 +288,11 @@ private fun SearchPanel(
 
 private fun LazyListScope.idle(history: List<String>, actions: SearchActions, youtubeCatalog: Boolean) {
     if (youtubeCatalog) {
-        item { SectionHeading("Browse") }
+        item { SectionHeading(stringResource(R.string.search_browse)) }
         item { BrowseTiles(actions.onOpenDetail) }
     }
     if (history.isEmpty()) return
-    item { SectionHeading("Recent searches", "Clear", actions.onClearHistory) }
+    item { SectionHeading(stringResource(R.string.search_recent), stringResource(R.string.common_clear), actions.onClearHistory) }
     items(history.size, key = { history[it] }) { index ->
         val value = history[index]
         HistoryRow(
@@ -323,7 +325,7 @@ private fun LazyListScope.results(
     }
     val songs = results.tracks.filterNot { top is CatalogItem.Song && it.id == top.track.id }
     if ((all || scope == SearchScope.Songs) && songs.isNotEmpty()) {
-        item { SectionHeading("Songs", "See all".takeIf { all && songs.size > SongsOnAll }) { onScope(SearchScope.Songs) } }
+        item { SectionHeading(stringResource(R.string.search_songs), stringResource(R.string.common_see_all).takeIf { all && songs.size > SongsOnAll }) { onScope(SearchScope.Songs) } }
         itemsIndexed(if (all) songs.take(SongsOnAll) else songs, key = { index, it -> "track:${it.id}_$index" }) { _, track ->
             TrackRow(
                 track = track,
@@ -343,13 +345,13 @@ private fun LazyListScope.results(
         }
     }
     videoResults(results.videos, scope, onScope, OthersOnAll, actions.onPlayVideo)
-    shelf("Albums", SearchScope.Albums, scope, onScope, results.albums.map { CatalogItem.Record(it) }, { it.album.artist }, false, actions)
-    shelf("Artists", SearchScope.Artists, scope, onScope, results.artists.map { CatalogItem.Performer(it) }, { it.artist.subtitle }, true, actions)
-    shelf("Playlists", SearchScope.Playlists, scope, onScope, results.playlists.map { CatalogItem.Collection(it) }, { it.playlist.author }, false, actions)
+    shelf(R.string.search_albums, SearchScope.Albums, scope, onScope, results.albums.map { CatalogItem.Record(it) }, { it.album.artist }, false, actions)
+    shelf(R.string.search_artists, SearchScope.Artists, scope, onScope, results.artists.map { CatalogItem.Performer(it) }, { it.artist.subtitle }, true, actions)
+    shelf(R.string.search_playlists, SearchScope.Playlists, scope, onScope, results.playlists.map { CatalogItem.Collection(it) }, { it.playlist.author }, false, actions)
 }
 
 private fun <T : CatalogItem> LazyListScope.shelf(
-    title: String,
+    title: Int,
     own: SearchScope,
     scope: SearchScope,
     onScope: (SearchScope) -> Unit,
@@ -360,7 +362,7 @@ private fun <T : CatalogItem> LazyListScope.shelf(
 ) {
     val all = scope == SearchScope.All
     if (entries.isEmpty() || !(all || scope == own)) return
-    item { SectionHeading(title, "See all".takeIf { all && entries.size > ShelfOnAll }) { onScope(own) } }
+    item { SectionHeading(stringResource(title), stringResource(R.string.common_see_all).takeIf { all && entries.size > ShelfOnAll }) { onScope(own) } }
     if (all) {
         item(key = "$title:shelf") {
             CoverShelf(entries.distinctBy { it.stableId }.take(ShelfOnAll), subtitle, round) { actions.onOpenDetail(it.stableId) }

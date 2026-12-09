@@ -19,11 +19,14 @@
 
 package dev.sfg.orchard.mobile.model
 
-enum class AnimatedArtworkQuality(val label: String, val description: String) {
-    AUTOMATIC("Automatic", "Adjust quality to your connection speed"),
-    DATA_SAVER("Data saver", "Smaller motion covers with less data use"),
-    BALANCED("Balanced", "Sharper motion covers with moderate data use"),
-    HIGHEST("Highest", "Best available quality; may buffer on slow connections");
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
+
+enum class AnimatedArtworkQuality(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
+    AUTOMATIC(R.string.settings_artwork_quality_automatic, R.string.settings_artwork_quality_automatic_sub),
+    DATA_SAVER(R.string.settings_artwork_quality_saver, R.string.settings_artwork_quality_saver_sub),
+    BALANCED(R.string.settings_artwork_quality_balanced, R.string.settings_artwork_quality_balanced_sub),
+    HIGHEST(R.string.settings_artwork_quality_highest, R.string.settings_artwork_quality_highest_sub);
 
     companion object {
         fun fromStoredValue(value: String?): AnimatedArtworkQuality =

@@ -49,6 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.audio.rememberSystemVolume
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Thickness of the volume track line. */
 private val TRACK_HEIGHT = 5.dp
@@ -90,7 +92,7 @@ fun DeviceVolumeSlider(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.VolumeMute,
-                contentDescription = "Mute",
+                contentDescription = stringResource(R.string.player_mute),
                 tint = tint,
                 modifier = Modifier.size(18.dp),
             )
@@ -154,7 +156,7 @@ fun DeviceVolumeSlider(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
-                contentDescription = "Volume Up",
+                contentDescription = stringResource(R.string.player_volume_up),
                 tint = tint,
                 modifier = Modifier.size(20.dp),
             )

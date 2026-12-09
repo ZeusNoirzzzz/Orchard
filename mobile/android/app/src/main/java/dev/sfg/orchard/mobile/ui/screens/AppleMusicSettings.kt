@@ -38,11 +38,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sfg.orchard.connect.BuildConfig
 import dev.sfg.orchard.mobile.applemusic.AppleMusicAuth
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** SooFye only offers YouTube Music, so Apple-only options stay hidden even after an old sign-in. */
 @Composable
 internal fun appleMusicConnectionStatus(): ConnectionStatus =
-    ConnectionStatus(false, ConnectionService.AppleMusic.blurb)
+    ConnectionStatus(false, stringResource(ConnectionService.AppleMusic.blurbRes))
 
 @Composable
 internal fun AppleMusicSettingsCard(onConnect: () -> Unit) {
@@ -55,24 +57,24 @@ internal fun AppleMusicSettingsCard(onConnect: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (BuildConfig.APPLE_MUSIC_LOGO) AppleMusicLogo(Modifier.size(44.dp))
-            Text("Apple Music", style = MaterialTheme.typography.titleMedium, color = SettingsStyle.Title)
+            Text(stringResource(R.string.settings_connection_apple_music), style = MaterialTheme.typography.titleMedium, color = SettingsStyle.Title)
         }
         Text(
-            if (state.connected) "Your Apple Music account is connected to Orchard."
-            else "Sign in to connect Orchard to your Apple Music account. An Apple Music subscription is required.",
+            if (state.connected) stringResource(R.string.settings_apple_music_connected)
+            else stringResource(R.string.settings_apple_music_sign_in_sub),
             style = MaterialTheme.typography.bodyMedium, color = SettingsStyle.Description,
         )
         if (state.error.isNotBlank()) {
             Text(state.error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         when {
-            state.connected -> IntegrationAction("Disconnect", destructive = true, onClick = auth::disconnect)
+            state.connected -> IntegrationAction(stringResource(R.string.settings_disconnect), destructive = true, onClick = auth::disconnect)
             // The worker only issues developer tokens to Orchard sessions.
             !accountState.signedIn -> Text(
-                "Sign in to your Orchard account first, under Orchard Account in Connections.",
+                stringResource(R.string.settings_apple_music_orchard_first),
                 style = MaterialTheme.typography.bodySmall, color = SettingsStyle.Description,
             )
-            else -> IntegrationAction("Sign in to Apple Music", onClick = onConnect)
+            else -> IntegrationAction(stringResource(R.string.login_apple_music_title), onClick = onConnect)
         }
     }
 }

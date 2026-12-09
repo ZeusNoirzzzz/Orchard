@@ -20,6 +20,8 @@
 package dev.sfg.orchard.mobile.audio
 
 import android.content.Context
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 /** Physical class of the route audio is currently leaving the phone through. */
 enum class AudioOutputType {
@@ -52,7 +54,7 @@ enum class AudioOutputType {
  */
 data class AudioOutput(
     val type: AudioOutputType = AudioOutputType.PHONE_SPEAKER,
-    val name: String = "This Device",
+    val name: String = "",
 ) {
     /** True when audio is playing out of the phone itself rather than an attached device. */
     val isPhoneItself: Boolean
@@ -78,15 +80,21 @@ fun Context.isFoldableHardware(): Boolean {
 }
 
 /** What this device should call itself in output pickers: "This Tablet", "This Foldable", or "This Phone". */
-fun Context.selfDeviceLabel(): String = when {
-    isTabletForm() && isFoldableHardware() -> "This Foldable"
-    isTabletForm() -> "This Tablet"
-    else -> "This Phone"
-}
+fun Context.selfDeviceLabel(): String = AppLanguage.text(
+    this,
+    when {
+        isTabletForm() && isFoldableHardware() -> R.string.devices_this_foldable
+        isTabletForm() -> R.string.devices_this_tablet
+        else -> R.string.devices_this_phone
+    },
+)
 
-/** The same distinction in lowercase, for use inside a sentence. */
-fun Context.selfDeviceWord(): String = when {
-    isTabletForm() && isFoldableHardware() -> "foldable"
-    isTabletForm() -> "tablet"
-    else -> "phone"
-}
+/** The same phrase in sentence case ("This phone"), for a device row's subtitle. */
+fun Context.selfDeviceWord(): String = AppLanguage.text(
+    this,
+    when {
+        isTabletForm() && isFoldableHardware() -> R.string.devices_this_foldable_sentence
+        isTabletForm() -> R.string.devices_this_tablet_sentence
+        else -> R.string.devices_this_phone_sentence
+    },
+)

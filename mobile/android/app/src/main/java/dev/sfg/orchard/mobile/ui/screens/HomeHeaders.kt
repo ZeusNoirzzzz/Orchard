@@ -65,6 +65,8 @@ import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.components.OrchardMark
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Masthead: mark and greeting as an eyebrow over the large title, avatar on the right. */
 @Composable
@@ -72,9 +74,11 @@ internal fun GlassHomeHeader(
     auth: AuthState,
     onProfile: () -> Unit,
 ) {
-    val firstName = remember(auth) { firstNameOf(auth) }
+    val listener = stringResource(R.string.home_listener)
+    val firstName = remember(auth, listener) { firstNameOf(auth, listener) }
     val avatarUrl = (auth as? AuthState.SignedIn)?.avatarUrl.orEmpty()
-    val greeting = remember(firstName) { "${greetingFor(java.time.LocalTime.now().hour)}, $firstName" }
+    val greetingRes = remember(firstName) { greetingFor(java.time.LocalTime.now().hour) }
+    val greeting = "${stringResource(greetingRes)}, $firstName"
 
     Row(
         modifier = Modifier
@@ -103,7 +107,7 @@ internal fun GlassHomeHeader(
             }
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "Listen now",
+                text = stringResource(R.string.home_listen_now),
                 fontSize = 34.sp,
                 lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold,
@@ -113,17 +117,17 @@ internal fun GlassHomeHeader(
                 modifier = Modifier.riseIn(1, distance = 22f),
             )
         }
-        HeaderAction(onClick = onProfile, description = "Profile") {
+        HeaderAction(onClick = onProfile, description = stringResource(R.string.home_profile)) {
             ProfileAvatar(avatarUrl, firstName, Modifier.size(36.dp))
         }
     }
 }
 
-internal fun greetingFor(hour: Int): String =
+internal fun greetingFor(hour: Int): Int =
     when (hour) {
-        in 5..11 -> "Good morning"
-        in 12..17 -> "Good afternoon"
-        else -> "Good evening"
+        in 5..11 -> R.string.home_good_morning
+        in 12..17 -> R.string.home_good_afternoon
+        else -> R.string.home_good_evening
     }
 
 /** 48dp touch target around a smaller glyph. */
@@ -160,9 +164,9 @@ internal fun ProfileAvatar(url: String, name: String, modifier: Modifier = Modif
     }
 }
 
-private fun firstNameOf(auth: AuthState): String =
+private fun firstNameOf(auth: AuthState, fallback: String): String =
     (auth as? AuthState.SignedIn)?.displayName?.trim()?.split(" ")?.firstOrNull()?.ifBlank { null }
-        ?: "Listener"
+        ?: fallback
 
 /** Rail header led by the account avatar, e.g. "Your playlists / Khyren Joseph". */
 @Composable
@@ -171,8 +175,9 @@ internal fun AccountSectionTitle(
     auth: AuthState,
     onClick: () -> Unit,
 ) {
-    val name = remember(auth) {
-        (auth as? AuthState.SignedIn)?.displayName?.trim()?.ifBlank { null } ?: "Your library"
+    val yourLibrary = stringResource(R.string.home_your_library)
+    val name = remember(auth, yourLibrary) {
+        (auth as? AuthState.SignedIn)?.displayName?.trim()?.ifBlank { null } ?: yourLibrary
     }
     val avatarUrl = (auth as? AuthState.SignedIn)?.avatarUrl.orEmpty()
     HomeSectionTitle(

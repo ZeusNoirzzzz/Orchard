@@ -20,6 +20,8 @@
 package dev.sfg.orchard.mobile
 
 import android.content.Context
+import androidx.annotation.StringRes
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.model.AudioQuality
 import dev.sfg.orchard.mobile.model.atmosQualityAvailable
 import dev.sfg.orchard.mobile.model.audioQualityForNetwork
@@ -56,12 +58,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import androidx.annotation.PluralsRes
 
 /**
  * Explicit process graph; presentation code receives repositories, not Android
  * singletons or transport objects. The graph owns only application-lifetime work.
  */
 class OrchardGraph(context: Context) {
+    private val appContext = context.applicationContext
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(12, TimeUnit.SECONDS)
@@ -226,6 +230,12 @@ class OrchardGraph(context: Context) {
     fun postWarning(message: String) {
         warningEvent.tryEmit(message)
     }
+
+    /** Text for warnings and states built outside the UI, in the language chosen in Settings. */
+    fun text(@StringRes id: Int, vararg args: Any): String = AppLanguage.text(appContext, id, *args)
+
+    fun plural(@PluralsRes id: Int, count: Int, vararg args: Any): String =
+        AppLanguage.wrap(appContext).resources.getQuantityString(id, count, *args)
 
     val updates = UpdateManager(context) { settings.settings.value.betaChannelEnabled }
     val releaseNotes = ReleaseNotesPrompt(context, settings, applicationScope)

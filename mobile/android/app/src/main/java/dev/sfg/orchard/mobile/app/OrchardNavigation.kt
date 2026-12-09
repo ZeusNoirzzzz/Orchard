@@ -49,6 +49,8 @@ import dev.sfg.orchard.mobile.ui.screens.NativeLoginScreen
 import dev.sfg.orchard.mobile.ui.screens.SettingsScreen
 import dev.sfg.orchard.mobile.ui.screens.SettingsHomeLayout
 import dev.sfg.orchard.mobile.ui.screens.WelcomeScreen
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun OrchardNavigation(
@@ -127,6 +129,7 @@ internal fun OrchardNavigation(
             )
         }
         composable(Routes.HOME) {
+            val homeTitle = stringResource(R.string.home_title)
             HomeScreen(
                 rememberHomeData(
                     settings = settings,
@@ -139,7 +142,7 @@ internal fun OrchardNavigation(
                     actions = HomeActions(
                         refresh = viewModel::refreshHome,
                         search = onOpenSearch,
-                        play = { viewModel.play(it, "Home") },
+                        play = { viewModel.play(it, homeTitle) },
                         openDetail = { id -> viewModel.openDetail(id); nav.navigate(Routes.detail(id)) },
                         editLayout = { nav.navigate(Routes.SETTINGS_HOME_LAYOUT) },
                         toggleLike = viewModel::toggleLiked,
@@ -157,6 +160,7 @@ internal fun OrchardNavigation(
             )
         }
         composable(Routes.LIBRARY) {
+            val sourceTitle = libraryFilter.sourceTitle()
             LibraryScreen(
                 library = library,
                 filter = libraryFilter,
@@ -165,12 +169,12 @@ internal fun OrchardNavigation(
                 downloadedTrackIds = downloadedTrackIds,
                 downloadingTrackIds = downloadingTrackIds,
                 totalBytesUsed = totalBytesUsed,
-                onPlay = { viewModel.play(it, libraryFilter.sourceTitle()) },
+                onPlay = { viewModel.play(it, sourceTitle) },
                 onPlayAll = { tracks, shuffle ->
-                    if (shuffle) viewModel.shuffleAll(tracks, libraryFilter.sourceTitle())
-                    else viewModel.playAll(tracks, contextTitle = libraryFilter.sourceTitle())
+                    if (shuffle) viewModel.shuffleAll(tracks, sourceTitle)
+                    else viewModel.playAll(tracks, contextTitle = sourceTitle)
                 },
-                onPlayFrom = { tracks, index -> viewModel.playAll(tracks, startIndex = index, contextTitle = libraryFilter.sourceTitle()) },
+                onPlayFrom = { tracks, index -> viewModel.playAll(tracks, startIndex = index, contextTitle = sourceTitle) },
                 onPlayNext = if (canControlQueue) viewModel::playNext else null,
                 onAddToQueue = if (canControlQueue) viewModel::addToQueue else null,
                 onOpenDetail = { id -> viewModel.openDetail(id); nav.navigate(Routes.detail(id)) },
@@ -189,10 +193,11 @@ internal fun OrchardNavigation(
             )
         }
         composable(Routes.DOWNLOADS) {
+            val downloadsTitle = stringResource(R.string.library_filter_downloads)
             dev.sfg.orchard.mobile.ui.screens.DownloadsScreen(
                 downloads = downloadsList,
                 totalBytesUsed = totalBytesUsed,
-                onPlay = { viewModel.play(it, "Downloads") },
+                onPlay = { viewModel.play(it, downloadsTitle) },
                 onRemoveDownload = viewModel::removeDownload,
             )
         }
@@ -209,13 +214,13 @@ internal fun OrchardNavigation(
                 onClearCache = {
                     viewModel.clearCache { bytesCleared ->
                         val formatted = dev.sfg.orchard.mobile.settings.CacheManager.formatStorageSize(bytesCleared)
-                        android.widget.Toast.makeText(context, "Cache cleared ($formatted freed)", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, context.getString(R.string.settings_cache_cleared, formatted), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
                 downloadedBytes = totalBytesUsed,
                 onDeleteAllDownloads = {
                     viewModel.removeAllDownloads()
-                    android.widget.Toast.makeText(context, "Downloads deleted", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, context.getString(R.string.settings_downloads_deleted), android.widget.Toast.LENGTH_SHORT).show()
                 },
                 onRefreshCacheSize = viewModel::refreshCacheSize,
                 onSettings = viewModel::updateSettings,

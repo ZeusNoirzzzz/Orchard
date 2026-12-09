@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import dev.sfg.orchard.connect.R
 
 /** Home shelves from [OrchardGraph.homeFeeds], reloaded when the chosen source or connectivity changes. */
 internal class HomeController(
@@ -72,7 +73,7 @@ internal class HomeController(
                 onSuccess = { result ->
                     result.warning?.let(showWarning)
                     val sections = result.feed.sections
-                    if (sections.isEmpty()) LoadState.Empty("No recommendations are available yet.") else LoadState.Content(sections)
+                    if (sections.isEmpty()) LoadState.Empty(graph.text(R.string.home_no_recommendations)) else LoadState.Content(sections)
                 },
                 onFailure = { if (it is CancellationException) throw it else offlineState(it) },
             )
@@ -89,9 +90,9 @@ internal class HomeController(
         val hasDownloads = graph.downloads.downloads.value.values.any { it.status == DownloadStatus.COMPLETED }
         return if (!graph.networkMonitor.isOnline.value &&
             (hasDownloads || graph.library.library.value.recentlyPlayed.isNotEmpty())) {
-            LoadState.Error("SooFye is offline. Your downloaded music is available.", true)
+            LoadState.Error(graph.text(R.string.home_offline_available), true)
         } else {
-            LoadState.Error(error.message ?: "Home could not be loaded.")
+            LoadState.Error(error.message ?: graph.text(R.string.home_load_error))
         }
     }
 }

@@ -44,6 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Names a new playlist, on the streaming [service] or on this phone. [service] is null when no
@@ -67,21 +69,21 @@ internal fun NewPlaylistSheet(
         dragHandle = { GlassSheetHandle() },
     ) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
-            Text("New playlist", style = MaterialTheme.typography.titleLarge, color = CanopyColors.Text)
+            Text(stringResource(R.string.library_new_playlist), style = MaterialTheme.typography.titleLarge, color = CanopyColors.Text)
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = !local,
                     enabled = service != null,
                     onClick = { local = false },
-                    label = { Text(service ?: "Online") },
+                    label = { Text(service ?: stringResource(R.string.library_online)) },
                 )
-                FilterChip(selected = local, onClick = { local = true }, label = { Text("On this phone") })
+                FilterChip(selected = local, onClick = { local = true }, label = { Text(stringResource(R.string.library_on_this_phone)) })
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                if (local) "Songs stay where they are on your phone. SooFye only remembers the list."
-                else "Created on $service, private until you share it.",
+                if (local) stringResource(R.string.library_local_playlist_sub)
+                else stringResource(R.string.library_online_playlist_sub, service.orEmpty()),
                 style = MaterialTheme.typography.bodySmall,
                 color = CanopyColors.Muted,
             )
@@ -89,16 +91,16 @@ internal fun NewPlaylistSheet(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it.take(150) },
-                label = { Text("Playlist name") },
+                label = { Text(stringResource(R.string.library_playlist_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (local) {
-                    OutlinedButton(enabled = canCreate, onClick = { onCreate(title, true, true) }) { Text("Create and add songs") }
+                    OutlinedButton(enabled = canCreate, onClick = { onCreate(title, true, true) }) { Text(stringResource(R.string.library_create_and_add)) }
                 }
-                Button(enabled = canCreate, onClick = { onCreate(title, local, false) }) { Text("Create") }
+                Button(enabled = canCreate, onClick = { onCreate(title, local, false) }) { Text(stringResource(R.string.library_create)) }
             }
         }
     }

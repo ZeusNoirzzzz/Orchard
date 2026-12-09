@@ -75,6 +75,10 @@ import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import android.content.res.Resources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Playlists credit the most frequent artist when the owner is YouTube Music itself. */
 internal fun collectionArtistName(detail: BrowseDetail): String {
@@ -91,14 +95,14 @@ internal fun collectionArtistName(detail: BrowseDetail): String {
 }
 
 /** Release type for the hero info line: "EP", "Single", "Album" or "Playlist". */
-internal fun collectionKindLabel(detail: BrowseDetail): String {
-    if (detail.kind == CatalogKind.PLAYLIST) return "Playlist"
+internal fun collectionKindLabel(detail: BrowseDetail, resources: Resources): String {
+    if (detail.kind == CatalogKind.PLAYLIST) return resources.getString(R.string.common_playlist)
     val clean = detail.subtitle.trim()
     val visibilityOnly = clean.equals("unlisted", true) || clean.equals("public", true) || clean.equals("private", true)
     return when {
         clean.isNotBlank() && !visibilityOnly -> clean
-        detail.kind == CatalogKind.ALBUM -> "Album"
-        else -> "Playlist"
+        detail.kind == CatalogKind.ALBUM -> resources.getString(R.string.common_album)
+        else -> resources.getString(R.string.common_playlist)
     }
 }
 
@@ -174,12 +178,12 @@ internal fun shareCollection(context: Context, detail: BrowseDetail, onShare: ((
         return
     }
     val artistName = collectionArtistName(detail)
-    val target = if (artistName.isNotBlank()) "${detail.title} by $artistName" else detail.title
+    val target = if (artistName.isNotBlank()) context.getString(R.string.detail_share_by, detail.title, artistName) else detail.title
     val intent = Intent(Intent.ACTION_SEND).apply {
-        putExtra(Intent.EXTRA_TEXT, "Listen to $target on SooFye")
+        putExtra(Intent.EXTRA_TEXT, context.getString(R.string.detail_share_text, target))
         type = "text/plain"
     }
-    context.startActivity(Intent.createChooser(intent, "Share ${detail.title}"))
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.detail_share_title, detail.title)))
 }
 
 @Composable
@@ -238,7 +242,7 @@ internal fun BestMixButton(isSorting: Boolean, statusText: String, onClick: () -
             } else {
                 Icon(
                     Icons.Rounded.AutoAwesome,
-                    contentDescription = "Best mix",
+                    contentDescription = stringResource(R.string.detail_best_mix),
                     tint = LocalAccent.current,
                     modifier = Modifier
                         .size(18.dp)
@@ -250,7 +254,7 @@ internal fun BestMixButton(isSorting: Boolean, statusText: String, onClick: () -
             }
             Spacer(Modifier.width(8.dp))
             Text(
-                text = if (isSorting) statusText.ifBlank { "Sorting Best Mix..." } else "Best mix",
+                text = if (isSorting) statusText.ifBlank { stringResource(R.string.detail_best_mix_sorting) } else stringResource(R.string.detail_best_mix),
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 color = Color.White,
@@ -277,19 +281,19 @@ internal fun BestMixDownloadPrompt(
                     modifier = Modifier.size(24.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("Best Mix Offline Analysis", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.detail_best_mix_offline_title), fontWeight = FontWeight.Bold)
             }
         },
         text = {
             Column {
                 Text(
-                    "Best Mix analyzes harmonic keys, tempo, and cue points locally to arrange your music seamlessly.",
+                    stringResource(R.string.detail_best_mix_offline_sub),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.85f),
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Downloading $trackCount song${if (trackCount == 1) "" else "s"} could take up to ~$estimatedMb MB of storage.",
+                    pluralStringResource(R.plurals.detail_best_mix_download, trackCount, trackCount, estimatedMb),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = LocalAccent.current,
                 )
@@ -300,12 +304,12 @@ internal fun BestMixDownloadPrompt(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = LocalAccent.current),
             ) {
-                Text("Download & Sort", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.detail_best_mix_download_sort), color = Color.Black, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                Text(stringResource(R.string.common_cancel), color = Color.White.copy(alpha = 0.7f))
             }
         },
         shape = RoundedCornerShape(20.dp),

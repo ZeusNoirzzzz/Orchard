@@ -62,6 +62,8 @@ import dev.sfg.orchard.mobile.model.Track
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Selects one of the user's saved playlists, keeping duplicate adds unavailable. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,7 +87,7 @@ internal fun PlaylistPickerSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
         ) {
-            Text("Add to playlist", style = MaterialTheme.typography.titleLarge, color = CanopyColors.Text)
+            Text(stringResource(R.string.detail_add_to_playlist), style = MaterialTheme.typography.titleLarge, color = CanopyColors.Text)
             Text(
                 track.title,
                 style = MaterialTheme.typography.bodyMedium,
@@ -98,13 +100,13 @@ internal fun PlaylistPickerSheet(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Filter playlists") },
+                label = { Text(stringResource(R.string.detail_filter_playlists)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear filter")
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.detail_clear_filter))
                         }
                     }
                 },
@@ -117,8 +119,8 @@ internal fun PlaylistPickerSheet(
                 if (matches.isEmpty()) {
                     item {
                         Text(
-                            if (playlists.isEmpty()) "No saved playlists yet. Save or create a playlist first."
-                            else "No matching playlists. Try another name.",
+                            if (playlists.isEmpty()) stringResource(R.string.detail_no_saved_playlists)
+                            else stringResource(R.string.detail_no_matching_playlists),
                             style = MaterialTheme.typography.bodyMedium,
                             color = CanopyColors.Muted,
                             modifier = Modifier.padding(vertical = 16.dp),
@@ -142,7 +144,7 @@ internal fun PlaylistPickerSheet(
                                 Column(Modifier.weight(1f)) {
                                     Text(playlist.title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CanopyColors.Text)
                                     Text(
-                                        if (containsTrack) "Already added" else playlist.subtitle,
+                                        if (containsTrack) stringResource(R.string.detail_already_added) else playlist.subtitle,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = CanopyColors.Muted,
                                     )

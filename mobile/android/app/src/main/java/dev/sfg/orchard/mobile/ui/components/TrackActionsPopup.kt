@@ -73,6 +73,8 @@ import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import dev.sfg.orchard.mobile.ui.glass.GlassSheetHandle
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Bottom sheet popup shown when tapping the "..." button on a track row. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,71 +144,71 @@ internal fun TrackActionsPopup(
             // Action items cascade in as the sheet rises; slot counts only the rows shown.
             var slot = 0
             onPlay?.let { action ->
-                PopupActionRow(Icons.Rounded.PlayArrow, "Play Now", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.PlayArrow, stringResource(R.string.player_play_now), slot++) { onDismiss(); action() }
             }
             onPlayNext?.let { action ->
-                PopupActionRow(Icons.Rounded.SkipNext, "Play Next", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.SkipNext, stringResource(R.string.player_play_next), slot++) { onDismiss(); action() }
             }
             onAddToQueue?.let { action ->
-                PopupActionRow(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to Queue", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.player_add_to_queue), slot++) { onDismiss(); action() }
             }
             LocalStartMix.current?.takeUnless { track.isLocal }?.let { start ->
-                PopupActionRow(Icons.Rounded.AutoAwesome, "Start Mix", slot++) { onDismiss(); start(track) }
+                PopupActionRow(Icons.Rounded.AutoAwesome, stringResource(R.string.player_start_mix), slot++) { onDismiss(); start(track) }
             }
             onAddToPlaylist?.let { action ->
-                PopupActionRow(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to Playlist", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.player_add_to_playlist), slot++) { onDismiss(); action() }
             }
             onRemoveFromPlaylist?.let { action ->
-                PopupActionRow(Icons.Rounded.Delete, "Remove from Playlist", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.Delete, stringResource(R.string.player_remove_from_playlist), slot++) { onDismiss(); action() }
             }
             onMoveUp?.let { action ->
-                PopupActionRow(Icons.Rounded.KeyboardArrowUp, "Move Up", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.player_move_up), slot++) { onDismiss(); action() }
             }
             onMoveDown?.let { action ->
-                PopupActionRow(Icons.Rounded.KeyboardArrowDown, "Move Down", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.player_move_down), slot++) { onDismiss(); action() }
             }
             onViewQueue?.let { action ->
-                PopupActionRow(Icons.AutoMirrored.Rounded.List, "View Queue", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.AutoMirrored.Rounded.List, stringResource(R.string.player_view_queue), slot++) { onDismiss(); action() }
             }
             onDownload?.takeUnless { track.isLocal }?.let { action ->
-                PopupActionRow(Icons.Rounded.Download, "Download Offline", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.Download, stringResource(R.string.player_download_offline), slot++) { onDismiss(); action() }
             }
             onRemoveDownload?.let { action ->
-                PopupActionRow(Icons.Rounded.Delete, "Remove Download", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.Delete, stringResource(R.string.player_remove_download), slot++) { onDismiss(); action() }
             }
             onWatchVideo?.let { action ->
-                PopupActionRow(Icons.Rounded.Videocam, "Watch Music Video", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.Videocam, stringResource(R.string.player_watch_video), slot++) { onDismiss(); action() }
             }
             onViewAlbum?.let { action ->
                 if (track.albumId.isNotBlank()) {
-                    PopupActionRow(Icons.Rounded.Album, "View Album", slot++) { onDismiss(); action() }
+                    PopupActionRow(Icons.Rounded.Album, stringResource(R.string.player_view_album), slot++) { onDismiss(); action() }
                 }
             }
             onViewArtist?.let { action ->
-                PopupActionRow(Icons.Rounded.Person, "View Artist", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.Person, stringResource(R.string.detail_view_artist), slot++) { onDismiss(); action() }
             }
             onShare?.takeUnless { track.isLocal }?.let { action ->
-                PopupActionRow(Icons.Rounded.Share, "Share Song", slot++) { onDismiss(); action() }
+                PopupActionRow(Icons.Rounded.Share, stringResource(R.string.player_share_song), slot++) { onDismiss(); action() }
             }
             tallArt?.let { art ->
-                val label = if (art.rejected) "Show Tall Cover" else "Show Whole Cover"
+                val label = stringResource(if (art.rejected) R.string.player_show_tall_cover else R.string.player_show_whole_cover)
                 PopupActionRow(Icons.Rounded.Crop, label, slot++) { onDismiss(); art.onToggle() }
             }
             LocalLibraryUiLocal.current?.takeIf { track.isLocal }?.let { ui ->
                 val song = ui.repository.library.collectAsState().value.songsById[track.id]
-                PopupActionRow(Icons.Rounded.Image, "Set Cover", slot++) { onDismiss(); ui.pickCover(track.id) }
+                PopupActionRow(Icons.Rounded.Image, stringResource(R.string.player_set_cover), slot++) { onDismiss(); ui.pickCover(track.id) }
                 if (song?.customCover == true) {
-                    PopupActionRow(Icons.Rounded.Restore, "Use the File's Own Cover", slot++) {
+                    PopupActionRow(Icons.Rounded.Restore, stringResource(R.string.player_use_file_cover), slot++) {
                         onDismiss(); ui.repository.clearSongCover(track.id)
                     }
                 }
-                PopupActionRow(Icons.Rounded.Lyrics, "Set Lyrics", slot++) { onDismiss(); ui.pickLyrics(track.id) }
+                PopupActionRow(Icons.Rounded.Lyrics, stringResource(R.string.player_set_lyrics), slot++) { onDismiss(); ui.pickLyrics(track.id) }
                 if (song?.lyricsPath?.isNotBlank() == true) {
-                    PopupActionRow(Icons.Rounded.Delete, "Remove Custom Lyrics", slot++) {
+                    PopupActionRow(Icons.Rounded.Delete, stringResource(R.string.player_remove_lyrics), slot++) {
                         onDismiss(); ui.repository.clearSongLyrics(track.id)
                     }
                 }
-                PopupActionRow(Icons.Rounded.Delete, "Remove from Library", slot++) {
+                PopupActionRow(Icons.Rounded.Delete, stringResource(R.string.player_remove_from_library), slot++) {
                     onDismiss(); ui.repository.removeSong(track.id)
                 }
             }

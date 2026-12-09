@@ -74,6 +74,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import dev.sfg.orchard.mobile.ui.components.MessagePanel
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** How far down the collapse must have travelled on release for the dismiss to commit. */
 private const val COMMIT_FRACTION = 0.3f
@@ -168,30 +171,33 @@ internal fun SleepTimerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sleep timer") },
+        title = { Text(stringResource(R.string.player_sleep_timer)) },
         text = {
             Column {
                 val status = when {
-                    endOfTrack -> "Playback will pause at the end of this track."
-                    remainingSeconds > 0 -> "Playback will pause in ${remainingSeconds / 60}:${(remainingSeconds % 60).toString().padStart(2, '0')}."
-                    else -> "Choose when playback should pause."
+                    endOfTrack -> stringResource(R.string.player_sleep_end_of_track_status)
+                    remainingSeconds > 0 -> stringResource(
+                        R.string.player_sleep_remaining,
+                        "${remainingSeconds / 60}:${(remainingSeconds % 60).toString().padStart(2, '0')}",
+                    )
+                    else -> stringResource(R.string.player_sleep_choose)
                 }
                 Text(status)
                 listOf(15, 30, 45, 60, 90).forEach { minutes ->
                     TextButton(onClick = { onStart(minutes); onDismiss() }) {
-                        Text("$minutes minutes")
+                        Text(pluralStringResource(R.plurals.player_sleep_minutes, minutes, minutes))
                     }
                 }
                 TextButton(onClick = { onStartAtEndOfTrack(); onDismiss() }) {
-                    Text("End of current track")
+                    Text(stringResource(R.string.player_sleep_end_of_current))
                 }
             }
         },
         confirmButton = {
             if (remainingSeconds > 0 || endOfTrack) {
-                TextButton(onClick = { onCancel(); onDismiss() }) { Text("Cancel timer") }
+                TextButton(onClick = { onCancel(); onDismiss() }) { Text(stringResource(R.string.player_sleep_cancel)) }
             } else {
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
         },
         containerColor = CanopyColors.Frost,
@@ -358,8 +364,8 @@ internal fun NothingPlaying(onBack: () -> Unit) {
             .padding(16.dp),
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.Rounded.ExpandMore, "Close player", tint = Color.White)
+            Icon(Icons.Rounded.ExpandMore, stringResource(R.string.player_close), tint = Color.White)
         }
-        MessagePanel("Nothing playing", "Choose a song from Home, Search, or Library.")
+        MessagePanel(stringResource(R.string.widget_nothing_playing), stringResource(R.string.player_nothing_playing_sub))
     }
 }

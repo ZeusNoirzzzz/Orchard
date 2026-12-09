@@ -19,10 +19,13 @@
 
 package dev.sfg.orchard.mobile.qobuz
 
-enum class QobuzQuality(val id: String, val label: String, val formatId: Int) {
-    AUTO("auto", "Best available", 27),
-    LOSSLESS("lossless", "CD lossless", 6),
-    HIRES("hires", "Hi-Res", 27);
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
+
+enum class QobuzQuality(val id: String, @StringRes val labelRes: Int, val formatId: Int) {
+    AUTO("auto", R.string.settings_qobuz_best, 27),
+    LOSSLESS("lossless", R.string.settings_qobuz_lossless, 6),
+    HIRES("hires", R.string.settings_qobuz_hires, 27);
 
     companion object {
         fun fromId(id: String?): QobuzQuality =

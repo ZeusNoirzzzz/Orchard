@@ -48,6 +48,8 @@ import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.spotify.SpotifyCanvasRepository
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 fun SpotifySettingsCard(
@@ -66,19 +68,19 @@ fun SpotifySettingsCard(
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
             SpotifyToggleRow(
-                title = "Spotify Canvas",
-                subtitle = "Animated artwork from Spotify",
+                title = stringResource(R.string.settings_spotify_canvas),
+                subtitle = stringResource(R.string.settings_spotify_canvas_sub),
                 checked = settings.spotifyCanvasEnabled,
                 onChecked = { onSettings(settings.copy(spotifyCanvasEnabled = it)) },
             )
             Spacer(Modifier.height(8.dp))
             if (isConnected) {
-                IntegrationAction("Sign out of Spotify", destructive = true) {
+                IntegrationAction(stringResource(R.string.settings_spotify_sign_out), destructive = true) {
                     onSettings(settings.copy(spotifySpdc = ""))
                 }
             } else {
-                IntegrationAction("Sign in to Spotify", onClick = onConnectSpotify)
-                IntegrationAction("Use a session cookie") { showSpdcDialog = true }
+                IntegrationAction(stringResource(R.string.settings_spotify_sign_in), onClick = onConnectSpotify)
+                IntegrationAction(stringResource(R.string.settings_spotify_cookie)) { showSpdcDialog = true }
             }
         }
     }
@@ -87,11 +89,11 @@ fun SpotifySettingsCard(
         var input by remember { mutableStateOf(settings.spotifySpdc) }
         AlertDialog(
             onDismissRequest = { showSpdcDialog = false },
-            title = { Text("Spotify sp_dc Cookie", color = CanopyColors.Text) },
+            title = { Text(stringResource(R.string.settings_spotify_cookie_title), color = CanopyColors.Text) },
             text = {
                 Column {
                     Text(
-                        "Paste your sp_dc cookie value from spotify.com browser session:",
+                        stringResource(R.string.settings_spotify_cookie_sub),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )
@@ -99,7 +101,7 @@ fun SpotifySettingsCard(
                     OutlinedTextField(
                         value = input,
                         onValueChange = { input = it },
-                        placeholder = { Text("Paste sp_dc cookie here...") },
+                        placeholder = { Text(stringResource(R.string.settings_spotify_cookie_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
@@ -111,12 +113,12 @@ fun SpotifySettingsCard(
                     onSettings(settings.copy(spotifySpdc = extracted))
                     showSpdcDialog = false
                 }) {
-                    Text("Save", color = LocalAccent.current)
+                    Text(stringResource(R.string.common_save), color = LocalAccent.current)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSpdcDialog = false }) {
-                    Text("Cancel", color = CanopyColors.Muted)
+                    Text(stringResource(R.string.common_cancel), color = CanopyColors.Muted)
                 }
             },
             containerColor = CanopyColors.Frost,

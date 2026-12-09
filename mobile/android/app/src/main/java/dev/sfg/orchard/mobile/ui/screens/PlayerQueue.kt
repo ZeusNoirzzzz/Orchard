@@ -63,6 +63,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.PlaybackSnapshot
 import dev.sfg.orchard.mobile.model.RepeatMode
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * The queue as a mode of the player rather than a destination: the transport below stays put and
@@ -117,7 +120,7 @@ fun PlayerQueuePanel(
                     )
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    QueueNotice("Queue is empty", "Play an album, playlist, or song to get started.")
+                    QueueNotice(stringResource(R.string.player_queue_empty), stringResource(R.string.player_queue_empty_sub))
                 }
             }
         }
@@ -146,7 +149,7 @@ fun PlayerQueuePanel(
             }
         }
         if (history.isNotEmpty()) {
-            item { QueueSectionHeader("Played") }
+            item { QueueSectionHeader(stringResource(R.string.player_queue_played)) }
             itemsIndexed(history, key = { index, track -> "history:$index:${track.id}" }) { offset, track ->
                 val index = historyStart + offset
                 QueueTrackRow(
@@ -159,7 +162,7 @@ fun PlayerQueuePanel(
         }
         item {
             QueueSectionHeader(
-                title = "Playing next",
+                title = stringResource(R.string.player_queue_playing_next),
                 trailing = if (playback.upcoming.isNotEmpty() && editable) {
                     {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -180,7 +183,7 @@ fun PlayerQueuePanel(
             )
         }
         if (playback.upcoming.isEmpty()) {
-            item { QueueNotice("End of the queue", "Add more music from Search or Library.") }
+            item { QueueNotice(stringResource(R.string.player_queue_end), stringResource(R.string.player_queue_end_sub)) }
         }
         itemsIndexed(playback.upcoming, key = { index, track -> "upcoming:$index:${track.id}" }) { offset, track ->
             val index = playback.currentIndex + 1 + offset
@@ -221,8 +224,8 @@ fun QueueTopControls(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QueueModeTile(
                     icon = Icons.Rounded.Shuffle,
-                    title = "Shuffle",
-                    status = if (shuffle) "On" else "Off",
+                    title = stringResource(R.string.common_shuffle),
+                    status = stringResource(if (shuffle) R.string.common_on else R.string.common_off),
                     active = shuffle,
                     tint = ShuffleTint,
                     onClick = onShuffle,
@@ -230,11 +233,11 @@ fun QueueTopControls(
                 )
                 QueueModeTile(
                     icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                    title = "Repeat",
+                    title = stringResource(R.string.player_repeat),
                     status = when (repeatMode) {
-                        RepeatMode.OFF -> "Off"
-                        RepeatMode.ALL -> "All"
-                        RepeatMode.ONE -> "One"
+                        RepeatMode.OFF -> stringResource(R.string.common_off)
+                        RepeatMode.ALL -> stringResource(R.string.player_repeat_short_all)
+                        RepeatMode.ONE -> stringResource(R.string.player_repeat_short_one)
                     },
                     active = repeatMode != RepeatMode.OFF,
                     tint = RepeatTint,
@@ -246,11 +249,13 @@ fun QueueTopControls(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QueueModeTile(
                 icon = Icons.Rounded.Bedtime,
-                title = "Sleep timer",
+                title = stringResource(R.string.player_sleep_timer),
                 status = when {
-                    sleepTimerEndOfTrack -> "End of track"
-                    sleepTimerRemainingSeconds > 0 -> "${(sleepTimerRemainingSeconds + 59) / 60} min left"
-                    else -> "Off"
+                    sleepTimerEndOfTrack -> stringResource(R.string.player_sleep_end_of_track)
+                    sleepTimerRemainingSeconds > 0 -> ((sleepTimerRemainingSeconds + 59) / 60).toInt().let {
+                        pluralStringResource(R.plurals.player_sleep_minutes_left, it, it)
+                    }
+                    else -> stringResource(R.string.common_off)
                 },
                 active = sleepActive,
                 tint = SleepTint,
@@ -260,12 +265,12 @@ fun QueueTopControls(
             if (onAutoplayEnabled != null) {
                 QueueModeTile(
                     icon = Icons.Rounded.AllInclusive,
-                    title = "Autoplay",
+                    title = stringResource(R.string.settings_autoplay),
                     status = when {
-                        !autoplayEnabled -> "Off"
-                        autoplayLoading -> "Finding songs…"
+                        !autoplayEnabled -> stringResource(R.string.common_off)
+                        autoplayLoading -> stringResource(R.string.player_autoplay_finding)
                         autoplayError.isNotBlank() -> autoplayError
-                        else -> "On"
+                        else -> stringResource(R.string.common_on)
                     },
                     active = autoplayEnabled,
                     tint = AutoplayTint,

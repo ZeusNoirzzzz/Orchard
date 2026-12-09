@@ -53,6 +53,9 @@ import dev.sfg.orchard.mobile.ui.components.filterCatalogItems
 import dev.sfg.orchard.mobile.ui.components.filterTracks
 import dev.sfg.orchard.mobile.ui.components.normalizeSearchText
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyColumn as LazyColumn
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 private const val NEW_RELEASES_ID = "FEmusic_new_releases"
 
@@ -91,19 +94,19 @@ fun LibraryScreen(
     val browse = { onOpenDetail(NEW_RELEASES_ID) }.takeUnless { searching }
     val completedDownloads = downloads.count { it.status == DownloadStatus.COMPLETED }
 
-    fun LazyListScope.shelf(key: String, values: List<CatalogItem>, noun: Pair<String, String>, columns: Int, empty: ShelfEmpty) {
+    fun LazyListScope.shelf(key: String, values: List<CatalogItem>, noun: Int, columns: Int, empty: ShelfEmpty) {
         if (values.isEmpty()) return emptyShelf(key, empty)
         item(key = "$key:toolbar") {
-            LibraryToolbar(countLabel(values.size, noun.first, noun.second), sort, { sort = it }, grid, { grid = it })
+            LibraryToolbar(pluralStringResource(noun, values.size, values.size), sort, { sort = it }, grid, { grid = it })
         }
         collections(key, values.sortedBy(sort), grid, columns, onOpenDetail)
     }
 
-    fun LazyListScope.songs(key: String, values: List<Track>, count: String, sortable: Boolean, empty: ShelfEmpty, local: Boolean = false) {
+    fun LazyListScope.songs(key: String, values: List<Track>, count: Int, sortable: Boolean, empty: ShelfEmpty, local: Boolean = false) {
         if (values.isEmpty()) return emptyShelf(key, empty)
         val shown = if (sortable) values.sortedBy(sort) else values
         item(key = "$key:play") { LibraryPlayButtons({ onPlayAll(shown, false) }, { onPlayAll(shown, true) }) }
-        item(key = "$key:toolbar") { LibraryToolbar(count, sort.takeIf { sortable }, { sort = it }) }
+        item(key = "$key:toolbar") { LibraryToolbar(pluralStringResource(count, values.size, values.size), sort.takeIf { sortable }, { sort = it }) }
         tracks(
             key = key,
             values = shown,
@@ -137,7 +140,7 @@ fun LibraryScreen(
                 )
                 LibraryChips(filter, onFilterChange)
                 if (playlistFilter || searchOpen || searching) {
-                    LibraryFilterField(searchQuery, "Filter ${filter.label.lowercase()}", autoFocus = !playlistFilter) { searchQuery = it }
+                    LibraryFilterField(searchQuery, stringResource(R.string.library_filter_hint, filter.label.lowercase()), autoFocus = !playlistFilter) { searchQuery = it }
                 }
             }
         }
@@ -156,62 +159,62 @@ fun LibraryScreen(
                 shelf(
                     "playlists",
                     filterCatalogItems(library.savedPlaylists.map { CatalogItem.Collection(it) }, searchQuery),
-                    "playlist" to "playlists", 2,
-                    if (searching) ShelfEmpty(Icons.Rounded.LibraryMusic, "No matching playlists", "No playlists matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.LibraryMusic, "No saved playlists", "Save a playlist and it will stay close at hand.", browse),
+                    R.plurals.library_playlist_count, 2,
+                    if (searching) ShelfEmpty(Icons.Rounded.LibraryMusic, R.string.library_no_matching_playlists, R.string.library_no_playlists_matching, query = searchQuery)
+                    else ShelfEmpty(Icons.Rounded.LibraryMusic, R.string.library_no_saved_playlists, R.string.library_no_saved_playlists_sub, browse),
                 )
             }
             LibraryFilter.ARTISTS -> shelf(
                 "artists",
                 filterCatalogItems(library.savedArtists.map { CatalogItem.Performer(it) }, searchQuery),
-                "artist" to "artists", 3,
-                if (searching) ShelfEmpty(Icons.Rounded.Person, "No matching artists", "No artists matching \"$searchQuery\"")
-                else ShelfEmpty(Icons.Rounded.Person, "No saved artists", "Follow an artist to build this shelf.", browse),
+                R.plurals.library_artist_count, 3,
+                if (searching) ShelfEmpty(Icons.Rounded.Person, R.string.library_no_matching_artists, R.string.library_no_artists_matching, query = searchQuery)
+                else ShelfEmpty(Icons.Rounded.Person, R.string.library_no_saved_artists, R.string.library_no_saved_artists_sub, browse),
             )
             LibraryFilter.ALBUMS -> shelf(
                 "albums",
                 filterCatalogItems(library.savedAlbums.map { CatalogItem.Record(it) }, searchQuery),
-                "album" to "albums", 2,
-                if (searching) ShelfEmpty(Icons.Rounded.Album, "No matching albums", "No albums matching \"$searchQuery\"")
-                else ShelfEmpty(Icons.Rounded.Album, "No saved albums", "Albums you save will be available here.", browse),
+                R.plurals.library_album_count, 2,
+                if (searching) ShelfEmpty(Icons.Rounded.Album, R.string.library_no_matching_albums, R.string.library_no_albums_matching, query = searchQuery)
+                else ShelfEmpty(Icons.Rounded.Album, R.string.library_no_saved_albums, R.string.library_no_saved_albums_sub, browse),
             )
             LibraryFilter.SONGS -> {
                 val values = filterTracks(library.likedTracks, searchQuery)
                 songs(
-                    "liked", values, countLabel(values.size, "liked song", "liked songs"), sortable = true,
-                    empty = if (searching) ShelfEmpty(Icons.Rounded.MusicNote, "No matching songs", "No songs matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.MusicNote, "No songs saved", "Save songs to your library to see them here", browse),
+                    "liked", values, R.plurals.library_liked_song_count, sortable = true,
+                    empty = if (searching) ShelfEmpty(Icons.Rounded.MusicNote, R.string.library_no_matching_songs, R.string.library_no_songs_matching, query = searchQuery)
+                    else ShelfEmpty(Icons.Rounded.MusicNote, R.string.library_no_saved_songs, R.string.library_no_saved_songs_sub, browse),
                 )
             }
             LibraryFilter.RECENT -> {
                 val values = filterTracks(library.recentlyPlayed, searchQuery)
                 songs(
-                    "recent", values, countLabel(values.size, "song played recently", "songs played recently"), sortable = false,
-                    empty = if (searching) ShelfEmpty(Icons.Rounded.History, "No matching recent tracks", "No recently played tracks matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.History, "Nothing played yet", "Start a song and SooFye will remember it here."),
+                    "recent", values, R.plurals.library_recent_song_count, sortable = false,
+                    empty = if (searching) ShelfEmpty(Icons.Rounded.History, R.string.library_no_matching_recent, R.string.library_no_recent_matching, query = searchQuery)
+                    else ShelfEmpty(Icons.Rounded.History, R.string.library_nothing_played, R.string.library_nothing_played_sub),
                 )
             }
             LibraryFilter.LOCAL -> {
                 val playlists = filterCatalogItems(localSnapshot.playlists.map { CatalogItem.Collection(it.toPlaylist()) }, searchQuery)
                 val songs = filterTracks(localSnapshot.songs.map { it.toTrack() }, searchQuery)
                 val albums = filterCatalogItems(localSnapshot.albums().map { CatalogItem.Record(it.toAlbum()) }, searchQuery)
-                item(key = "local:playlists-label") { LibraryLabel("Playlists on this phone") }
+                item(key = "local:playlists-label") { LibraryLabel(stringResource(R.string.library_local_playlists)) }
                 shelf(
-                    "local-playlists", playlists, "playlist" to "playlists", 2,
-                    if (searching) ShelfEmpty(Icons.Rounded.LibraryMusic, "No matching playlists", "No playlists matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.LibraryMusic, "No local playlists", "Tap + and choose New playlist, then add songs from this phone."),
+                    "local-playlists", playlists, R.plurals.library_playlist_count, 2,
+                    if (searching) ShelfEmpty(Icons.Rounded.LibraryMusic, R.string.library_no_matching_playlists, R.string.library_no_playlists_matching, query = searchQuery)
+                    else ShelfEmpty(Icons.Rounded.LibraryMusic, R.string.library_no_local_playlists, R.string.library_no_local_playlists_sub),
                 )
-                item(key = "local:albums-label") { LibraryLabel("Albums on this phone") }
+                item(key = "local:albums-label") { LibraryLabel(stringResource(R.string.library_local_albums)) }
                 shelf(
-                    "local-albums", albums, "album" to "albums", 2,
-                    if (searching) ShelfEmpty(Icons.Rounded.Album, "No matching albums", "No albums matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.Album, "No local albums", "Songs with an album tag are grouped into albums here."),
+                    "local-albums", albums, R.plurals.library_album_count, 2,
+                    if (searching) ShelfEmpty(Icons.Rounded.Album, R.string.library_no_matching_albums, R.string.library_no_albums_matching, query = searchQuery)
+                    else ShelfEmpty(Icons.Rounded.Album, R.string.library_no_local_albums, R.string.library_no_local_albums_sub),
                 )
-                item(key = "local:songs-label") { LibraryLabel("Songs on this phone") }
+                item(key = "local:songs-label") { LibraryLabel(stringResource(R.string.library_local_songs)) }
                 songs(
-                    "local-songs", songs, countLabel(songs.size, "song", "songs"), sortable = true, local = true,
-                    empty = if (searching) ShelfEmpty(Icons.Rounded.MusicNote, "No matching songs", "No songs matching \"$searchQuery\"")
-                    else ShelfEmpty(Icons.Rounded.MusicNote, "No local songs", "Tap + and choose Add songs or Add a folder."),
+                    "local-songs", songs, R.plurals.library_song_count, sortable = true, local = true,
+                    empty = if (searching) ShelfEmpty(Icons.Rounded.MusicNote, R.string.library_no_matching_songs, R.string.library_no_songs_matching, query = searchQuery)
+                    else ShelfEmpty(Icons.Rounded.MusicNote, R.string.library_no_local_songs, R.string.library_no_local_songs_sub),
                 )
             }
             LibraryFilter.DOWNLOADS -> {
@@ -254,10 +257,16 @@ private fun List<CatalogItem>.sortedBy(sort: LibrarySort): List<CatalogItem> =
 private fun List<Track>.sortedBy(sort: LibrarySort): List<Track> =
     if (sort == LibrarySort.TITLE) sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }) else this
 
+@Composable
 private fun LibrarySnapshot.summary(localSongs: Int): String {
     if (likedTracks.isEmpty() && savedAlbums.isEmpty() && savedArtists.isEmpty() && savedPlaylists.isEmpty() && localSongs == 0) {
-        return "Nothing saved yet"
+        return stringResource(R.string.library_nothing_saved)
     }
-    val local = if (localSongs > 0) " · $localSongs on this phone" else ""
-    return "${likedTracks.size} songs · ${savedAlbums.size} albums · ${savedArtists.size} artists$local"
+    val parts = listOf(
+        pluralStringResource(R.plurals.library_summary_songs, likedTracks.size, likedTracks.size),
+        pluralStringResource(R.plurals.library_summary_albums, savedAlbums.size, savedAlbums.size),
+        pluralStringResource(R.plurals.library_summary_artists, savedArtists.size, savedArtists.size),
+    )
+    val local = if (localSongs > 0) listOf(stringResource(R.string.library_summary_local, localSongs)) else emptyList()
+    return (parts + local).joinToString(" · ")
 }

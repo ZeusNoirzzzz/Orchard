@@ -68,6 +68,8 @@ import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Hero art for a collection page: a square motion loop over the still cover. */
 data class HeroArt(val animatedUrl: String = "")
@@ -229,7 +231,7 @@ private fun PlayDisc(
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 Icons.Rounded.PlayArrow,
-                contentDescription = "Play",
+                contentDescription = stringResource(R.string.play),
                 tint = iconTint,
                 // The play glyph is visually left-heavy; nudge it to the optical centre.
                 modifier = Modifier.size(34.dp).offset(x = 2.dp),

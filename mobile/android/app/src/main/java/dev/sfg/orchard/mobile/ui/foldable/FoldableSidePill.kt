@@ -48,12 +48,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.ui.components.dockGlass
 import dev.sfg.orchard.mobile.ui.navigation.Routes
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
-private data class PillItem(val route: String, val label: String, val icon: ImageVector)
+private data class PillItem(val route: String, @StringRes val labelRes: Int, val icon: ImageVector)
 
-private val homeItem = PillItem(Routes.HOME, "Home", Icons.Rounded.Home)
-private val libraryItem = PillItem(Routes.LIBRARY, "Library", Icons.Rounded.LibraryMusic)
-private val settingsItem = PillItem(Routes.SETTINGS, "Settings", Icons.Rounded.Person)
+private val homeItem = PillItem(Routes.HOME, R.string.home_title, Icons.Rounded.Home)
+private val libraryItem = PillItem(Routes.LIBRARY, R.string.library_title, Icons.Rounded.LibraryMusic)
+private val settingsItem = PillItem(Routes.SETTINGS, R.string.settings_title, Icons.Rounded.Person)
 
 /** Icon-only vertical glass pill at the end edge for tablets and unfolded foldables. */
 @Composable
@@ -74,9 +77,9 @@ fun FoldableSidePill(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         items.forEach { item ->
-            PillButton(item.icon, item.label, item == selected) { onSelect(item.route) }
+            PillButton(item.icon, stringResource(item.labelRes), item == selected) { onSelect(item.route) }
         }
-        PillButton(Icons.Rounded.Search, "Search", false, onSearch)
+        PillButton(Icons.Rounded.Search, stringResource(R.string.search_title), false, onSearch)
     }
 }
 

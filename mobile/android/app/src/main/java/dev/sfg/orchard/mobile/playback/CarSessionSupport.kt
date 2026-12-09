@@ -111,7 +111,7 @@ internal class CarPlaybackErrors(
             else -> error.errorCode
         }
         val extras = if (code != error.errorCode) resolutionExtras(sessionActivity) else Bundle.EMPTY
-        session().setPlaybackException(PlaybackException(playbackErrorMessage(error), error, code, extras))
+        session().setPlaybackException(PlaybackException(playbackErrorMessage(error) { graph.text(it) }, error, code, extras))
         overridden = true
     }
 

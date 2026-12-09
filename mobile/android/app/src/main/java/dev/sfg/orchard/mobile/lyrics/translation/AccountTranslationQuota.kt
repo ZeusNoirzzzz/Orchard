@@ -4,11 +4,16 @@
 package dev.sfg.orchard.mobile.lyrics.translation
 
 import org.json.JSONObject
+import android.content.Context
+import dev.sfg.orchard.connect.R
 
 data class AccountTranslationQuota(val dailyLimit: Long, val remaining: Long, val resetsAt: Long) {
-    fun description(now: Long = System.currentTimeMillis() / 1000): String =
-        if (resetsAt <= now) "Translation allowance unavailable."
-        else "$remaining translations left today. Your account allows up to $dailyLimit per day."
+    /** False once the allowance has reset without a fresh reading. */
+    fun available(now: Long = System.currentTimeMillis() / 1000): Boolean = resetsAt > now
+
+    fun description(context: Context, now: Long = System.currentTimeMillis() / 1000): String =
+        if (!available(now)) context.getString(R.string.settings_translate_allowance_unavailable)
+        else context.resources.getQuantityString(R.plurals.settings_translate_allowance, remaining.toInt(), remaining, dailyLimit)
 }
 
 internal fun parseAccountQuota(body: JSONObject, now: Long = System.currentTimeMillis() / 1000): AccountTranslationQuota? {

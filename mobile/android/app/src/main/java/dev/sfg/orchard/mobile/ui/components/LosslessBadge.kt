@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 val LosslessGold = Color(0xFFDFB15B)
 
@@ -53,12 +55,13 @@ private fun kHz(rate: Int): String {
 }
 
 /** "Hi-Res · 24-bit / 44.1 kHz · FLAC", leaving out what the stream has not reported. */
+@Composable
 private fun qobuzLabel(detail: StreamDetail): String {
     val format = listOfNotNull(
         if (detail.bitDepth > 0) "${detail.bitDepth}-bit" else null,
         if (detail.sampleRate > 0) kHz(detail.sampleRate) else null,
     ).joinToString(" / ")
-    return listOf(if (detail.hiRes) "Hi-Res" else "Lossless", format, detail.codec).filter { it.isNotBlank() }.joinToString(" · ")
+    return listOf(if (detail.hiRes) "Hi-Res" else stringResource(R.string.player_lossless), format, detail.codec).filter { it.isNotBlank() }.joinToString(" · ")
 }
 
 /**

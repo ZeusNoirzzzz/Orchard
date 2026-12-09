@@ -44,6 +44,8 @@ import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Helper to produce the collection download / delete callback based on current download state.
@@ -83,8 +85,8 @@ fun CollectionTopBar(
     searchQuery: String = "",
     onSearchQueryChange: ((String) -> Unit)? = null,
     onCloseSearch: (() -> Unit)? = null,
-    searchPlaceholder: String = "Find in playlist",
-    aboutLabel: String = "About",
+    searchPlaceholder: String = stringResource(R.string.detail_find_in_playlist),
+    aboutLabel: String = stringResource(R.string.detail_about),
     onDownload: (() -> Unit)? = null,
     isDownloaded: Boolean = false,
     saveInBar: Boolean = false,
@@ -103,25 +105,25 @@ fun CollectionTopBar(
     }
 
     var menuOpen by remember { mutableStateOf(false) }
-    val noun = if (aboutLabel.contains("album", true)) "album" else "playlist"
+    val album = aboutLabel == stringResource(R.string.detail_about_album)
 
     // No frosted backing: the icons sit directly on the art or page tint.
     DetailFloatingChrome(onBack = onBack, scrimProgress = scrimProgress, modifier = modifier, transparent = true) {
         if (onSearch != null) {
-            ChromeAction(Icons.Rounded.Search, "Search in collection", onSearch)
+            ChromeAction(Icons.Rounded.Search, stringResource(R.string.detail_search_collection), onSearch)
         }
         if (!saveInBar) {
-            ChromeAction(Icons.Rounded.IosShare, "Share", onShare)
+            ChromeAction(Icons.Rounded.IosShare, stringResource(R.string.common_share), onShare)
         } else if (canSave) {
             ChromeAction(
                 icon = if (isSaved) Icons.Rounded.Check else Icons.Rounded.Add,
-                contentDescription = if (isSaved) "Remove from library" else "Add to library",
+                contentDescription = stringResource(if (isSaved) R.string.detail_remove_from_library else R.string.detail_add_to_library),
                 onClick = onSave,
                 tint = if (isSaved) LocalAccent.current else CanopyColors.Text,
             )
         }
         Box {
-            ChromeAction(Icons.Rounded.MoreHoriz, "More options", { menuOpen = true })
+            ChromeAction(Icons.Rounded.MoreHoriz, stringResource(R.string.common_more_options), { menuOpen = true })
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
@@ -130,7 +132,17 @@ fun CollectionTopBar(
             ) {
                 if (onDownload != null) {
                     DropdownMenuItem(
-                        text = { Text(if (isDownloaded) "Remove download" else "Download $noun") },
+                        text = {
+                            Text(
+                                stringResource(
+                                    when {
+                                        isDownloaded -> R.string.detail_remove_download
+                                        album -> R.string.detail_download_album
+                                        else -> R.string.detail_download_playlist
+                                    },
+                                ),
+                            )
+                        },
                         onClick = {
                             menuOpen = false
                             onDownload()
@@ -139,7 +151,7 @@ fun CollectionTopBar(
                 }
                 if (saveInBar) {
                     DropdownMenuItem(
-                        text = { Text("Share") },
+                        text = { Text(stringResource(R.string.common_share)) },
                         onClick = {
                             menuOpen = false
                             onShare()
@@ -147,7 +159,7 @@ fun CollectionTopBar(
                     )
                 } else {
                     DropdownMenuItem(
-                        text = { Text(if (isSaved) "Remove from library" else "Add to library") },
+                        text = { Text(stringResource(if (isSaved) R.string.detail_remove_from_library else R.string.detail_add_to_library)) },
                         onClick = {
                             menuOpen = false
                             onSave()
@@ -165,7 +177,7 @@ fun CollectionTopBar(
                 }
                 if (onBestMix != null) {
                     DropdownMenuItem(
-                        text = { Text("Play with Best Mix") },
+                        text = { Text(stringResource(R.string.detail_play_best_mix)) },
                         onClick = {
                             menuOpen = false
                             onBestMix()

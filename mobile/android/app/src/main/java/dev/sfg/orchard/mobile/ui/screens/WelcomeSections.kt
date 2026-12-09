@@ -88,6 +88,9 @@ import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun WelcomeHeroHeader() {
@@ -130,7 +133,7 @@ internal fun WelcomeHeroHeader() {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Welcome to SooFye",
+            text = stringResource(R.string.welcome_title),
             style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 28.sp,
@@ -143,7 +146,7 @@ internal fun WelcomeHeroHeader() {
         Spacer(Modifier.height(6.dp))
 
         Text(
-            text = "Personalize your sound, visuals, and music experience",
+            text = stringResource(R.string.welcome_sub),
             style = MaterialTheme.typography.bodyLarge,
             color = CanopyColors.Muted,
             textAlign = TextAlign.Center,
@@ -159,8 +162,8 @@ internal fun WelcomeAuthSection(
     onSignOut: () -> Unit,
 ) {
     WelcomeSectionCard(
-        title = "YouTube Music Account",
-        subtitle = "Connect to sync your library, likes, and recommendations",
+        title = stringResource(R.string.welcome_account),
+        subtitle = stringResource(R.string.welcome_account_sub),
     ) {
         val isSignedIn = auth is AuthState.SignedIn
         val avatarUrl = (auth as? AuthState.SignedIn)?.avatarUrl.orEmpty()
@@ -200,12 +203,12 @@ internal fun WelcomeAuthSection(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isSignedIn) displayName else "Not Connected",
+                    text = if (isSignedIn) displayName else stringResource(R.string.welcome_not_connected),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = CanopyColors.Text,
                 )
                 Text(
-                    text = if (isSignedIn) "Signed in and ready to stream" else "Guest mode active",
+                    text = stringResource(if (isSignedIn) R.string.welcome_signed_in else R.string.welcome_guest),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isSignedIn) LocalAccent.current else CanopyColors.Muted,
                 )
@@ -219,7 +222,7 @@ internal fun WelcomeAuthSection(
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().height(44.dp),
                 ) {
-                    Text("Sign out / Switch account", color = CanopyColors.Danger)
+                    Text(stringResource(R.string.welcome_sign_out_switch), color = CanopyColors.Danger)
                 }
             } else {
                 Button(
@@ -231,7 +234,7 @@ internal fun WelcomeAuthSection(
                     ),
                     modifier = Modifier.fillMaxWidth().height(46.dp),
                 ) {
-                    Text("Sign in with YouTube Music", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.welcome_sign_in), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -245,29 +248,29 @@ internal fun WelcomeVisualsSection(
     onUpdateSettings: (OrchardSettings) -> Unit,
 ) {
     WelcomeSectionCard(
-        title = "Visuals & Appearance",
-        subtitle = "Customize ambient lighting and animated artwork",
+        title = stringResource(R.string.welcome_visuals),
+        subtitle = stringResource(R.string.welcome_visuals_sub),
     ) {
         WelcomeToggleRow(
             icon = Icons.Rounded.Gradient,
-            title = "Animated Background",
-            subtitle = "Drifting cover colors behind the app",
+            title = stringResource(R.string.welcome_animated_background),
+            subtitle = stringResource(R.string.welcome_animated_background_sub),
             checked = settings.animatedBackground,
             onChecked = { onUpdateSettings(settings.copy(animatedBackground = it)) },
         )
         WelcomeDivider()
         WelcomeToggleRow(
             icon = Icons.Rounded.Image,
-            title = "Animated Artwork",
-            subtitle = "Play dynamic motion artwork for supported tracks",
+            title = stringResource(R.string.welcome_animated_artwork),
+            subtitle = stringResource(R.string.welcome_animated_artwork_sub),
             checked = settings.animatedArtwork,
             onChecked = { onUpdateSettings(settings.copy(animatedArtwork = it)) },
         )
         WelcomeDivider()
         WelcomeToggleRow(
             icon = Icons.Rounded.Palette,
-            title = "System Colours",
-            subtitle = "Match accent colors to your device wallpaper",
+            title = stringResource(R.string.welcome_system_colours),
+            subtitle = stringResource(R.string.welcome_system_colours_sub),
             checked = settings.useSystemColors,
             onChecked = { onUpdateSettings(settings.copy(useSystemColors = it)) },
         )
@@ -280,13 +283,17 @@ internal fun WelcomeCrossfadeSection(
     onUpdateSettings: (OrchardSettings) -> Unit,
 ) {
     WelcomeSectionCard(
-        title = "Crossfade & Transitions",
-        subtitle = "Seamless blending between tracks",
+        title = stringResource(R.string.welcome_crossfade),
+        subtitle = stringResource(R.string.welcome_crossfade_sub),
     ) {
         WelcomeToggleRow(
             icon = Icons.Rounded.MultipleStop,
-            title = "Crossfade Playback",
-            subtitle = if (settings.crossfadeEnabled) "Tracks blend for ${settings.crossfadeSeconds}s" else "Smooth transition between songs",
+            title = stringResource(R.string.welcome_crossfade_playback),
+            subtitle = if (settings.crossfadeEnabled) {
+                stringResource(R.string.welcome_crossfade_on, settings.crossfadeSeconds)
+            } else {
+                stringResource(R.string.welcome_crossfade_off)
+            },
             checked = settings.crossfadeEnabled,
             onChecked = { onUpdateSettings(settings.copy(crossfadeEnabled = it)) },
         )
@@ -299,12 +306,12 @@ internal fun WelcomeCrossfadeSection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Duration",
+                        stringResource(R.string.welcome_duration),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                         color = CanopyColors.Text,
                     )
                     Text(
-                        "${settings.crossfadeSeconds} seconds",
+                        pluralStringResource(R.plurals.welcome_seconds, settings.crossfadeSeconds, settings.crossfadeSeconds),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = LocalAccent.current,
                     )
@@ -326,7 +333,7 @@ internal fun WelcomeCrossfadeSection(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    "Transition Type",
+                    stringResource(R.string.welcome_transition_type),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = CanopyColors.Text,
                 )
@@ -340,16 +347,16 @@ internal fun WelcomeCrossfadeSection(
                 ) {
                     val smart = settings.smartCrossfade
                     WelcomeOptionChip(
-                        title = "Adaptive mix",
-                        subtitle = "Beat-matched overlap",
+                        title = stringResource(R.string.settings_adaptive_mix),
+                        subtitle = stringResource(R.string.welcome_adaptive_sub),
                         icon = Icons.Rounded.AutoAwesome,
                         selected = smart,
                         modifier = Modifier.weight(1f),
                         onClick = { onUpdateSettings(settings.copy(smartCrossfade = true)) },
                     )
                     WelcomeOptionChip(
-                        title = "Standard",
-                        subtitle = "Linear volume ramp",
+                        title = stringResource(R.string.welcome_standard),
+                        subtitle = stringResource(R.string.welcome_standard_sub),
                         icon = Icons.Rounded.GraphicEq,
                         selected = !smart,
                         modifier = Modifier.weight(1f),
@@ -370,13 +377,13 @@ internal fun WelcomeQualityAndStorageSection(
     val linked = LocalQobuzLinked.current
     val quality = visibleAudioQuality(settings.audioQuality, atmosAvailable, linked)
     WelcomeSectionCard(
-        title = "Audio Quality & Cache",
-        subtitle = "Streaming fidelity and offline cache limit",
+        title = stringResource(R.string.welcome_quality),
+        subtitle = stringResource(R.string.welcome_quality_sub),
     ) {
         WelcomeToggleRow(
             icon = Icons.AutoMirrored.Rounded.VolumeUp,
-            title = "Exponential volume",
-            subtitle = "Finer control at low volumes with the media-volume buttons",
+            title = stringResource(R.string.settings_exponential_volume),
+            subtitle = stringResource(R.string.settings_exponential_volume_sub),
             checked = settings.exponentialVolumeEnabled,
             onChecked = { onUpdateSettings(settings.copy(exponentialVolumeEnabled = it)) },
         )
@@ -387,7 +394,7 @@ internal fun WelcomeQualityAndStorageSection(
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
-                        "Streaming Quality",
+                        stringResource(R.string.welcome_streaming_quality),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = CanopyColors.Text,
                     )
@@ -445,12 +452,12 @@ internal fun WelcomeQualityAndStorageSection(
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "Audio Cache Size",
+                        stringResource(R.string.welcome_cache_size),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = CanopyColors.Text,
                     )
                     Text(
-                        "Store up to ${formatCacheSize(steps[index])} of played music",
+                        stringResource(R.string.welcome_cache_sub, formatCacheSize(steps[index])),
                         style = MaterialTheme.typography.bodySmall,
                         color = CanopyColors.Muted,
                     )

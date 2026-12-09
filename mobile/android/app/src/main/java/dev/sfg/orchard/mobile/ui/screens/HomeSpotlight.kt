@@ -69,13 +69,16 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
+import androidx.annotation.StringRes
 
 internal val HomeGutter = 20.dp
 private val HomeSectionGap = 28.dp
 private val HomeCardCorner = 20.dp
 
 /** Spotlight entry: the item plus the line shown at the card's foot. */
-internal data class DiscoverEntry(val item: CatalogItem, val caption: String)
+internal data class DiscoverEntry(val item: CatalogItem, val caption: String, @StringRes val captionRes: Int? = null)
 
 /**
  * Section header: optional hairline rule, avatar and eyebrow, then the title. A plain "see all"
@@ -138,7 +141,7 @@ internal fun HomeSectionTitle(
                     if (onClick != null && onPlayAllClick == null && actionLabel == null) {
                         Icon(
                             Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = "See all",
+                            contentDescription = stringResource(R.string.common_see_all),
                             tint = CanopyColors.Muted,
                             modifier = Modifier.size(26.dp),
                         )
@@ -161,7 +164,7 @@ internal fun HomeSectionTitle(
                             Spacer(Modifier.width(4.dp))
                         }
                         Text(
-                            text = actionLabel ?: "Play all",
+                            text = actionLabel ?: stringResource(R.string.home_play_all),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                             color = CanopyColors.Text,
                             maxLines = 1,
@@ -231,7 +234,7 @@ private fun DiscoverCard(
                 modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(16.dp),
             ) {
                 Text(
-                    text = entry.caption.uppercase(),
+                    text = (entry.captionRes?.let { stringResource(it) } ?: entry.caption).uppercase(),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.08.em),
                     color = Color.White.copy(alpha = 0.7f),
                     maxLines = 1,

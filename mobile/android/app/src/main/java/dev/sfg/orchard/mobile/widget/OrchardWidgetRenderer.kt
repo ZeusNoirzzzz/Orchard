@@ -45,6 +45,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import okhttp3.OkHttpClient
+import dev.sfg.orchard.mobile.app.AppLanguage
 
 internal object OrchardWidgetRenderer {
     suspend fun updateAll(
@@ -115,16 +116,16 @@ internal object OrchardWidgetRenderer {
         }
         views.setTextViewText(
             R.id.widget_eyebrow,
-            if (track == null) context.getString(R.string.widget_ready)
-            else context.getString(R.string.widget_now_playing),
+            if (track == null) AppLanguage.text(context, R.string.widget_ready)
+            else AppLanguage.text(context, R.string.widget_now_playing),
         )
         views.setTextViewText(
             R.id.widget_title,
-            track?.title ?: context.getString(R.string.widget_nothing_playing),
+            track?.title ?: AppLanguage.text(context, R.string.widget_nothing_playing),
         )
         views.setTextViewText(
             R.id.widget_artist,
-            track?.artist ?: context.getString(R.string.widget_open_orchard),
+            track?.artist ?: AppLanguage.text(context, R.string.widget_open_orchard),
         )
         if (expanded) {
             views.setTextViewText(R.id.widget_album, track?.album.orEmpty())
@@ -145,7 +146,7 @@ internal object OrchardWidgetRenderer {
         )
         views.setContentDescription(
             R.id.widget_play_pause,
-            context.getString(if (state.isPlaying) R.string.pause else R.string.play),
+            AppLanguage.text(context, if (state.isPlaying) R.string.pause else R.string.play),
         )
         views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
         views.setOnClickPendingIntent(
@@ -223,7 +224,7 @@ internal object OrchardWidgetRenderer {
                 views.setTextViewText(labels[index], track.title)
                 views.setContentDescription(
                     covers[index],
-                    context.getString(R.string.widget_play_track, track.title, track.artist),
+                    AppLanguage.text(context, R.string.widget_play_track, track.title, track.artist),
                 )
                 views.setOnClickPendingIntent(
                     cells[index],

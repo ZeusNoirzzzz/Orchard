@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.auth.AuthState
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /**
  * Modern onboarding and welcome screen providing new and existing users with an intuitive
@@ -141,7 +143,7 @@ fun WelcomeScreen(
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        "Get Started",
+                        stringResource(R.string.welcome_get_started),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     )
                     Spacer(Modifier.width(8.dp))

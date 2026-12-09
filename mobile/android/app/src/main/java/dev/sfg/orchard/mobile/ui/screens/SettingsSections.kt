@@ -43,46 +43,48 @@ import dev.sfg.orchard.connect.BuildConfig
 import dev.sfg.orchard.mobile.MobileUpdateMetadata
 import dev.sfg.orchard.mobile.UpdateState
 import dev.sfg.orchard.mobile.model.OrchardSettings
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun MixingPage(settings: OrchardSettings, onSettings: (OrchardSettings) -> Unit) {
-    SectionLabel("Transitions")
+    SectionLabel(stringResource(R.string.settings_section_transitions))
     SettingsPanel(index = 1) { CrossfadeRow(settings, onSettings) }
 
-    SectionLabel("Non-music", 2)
+    SectionLabel(stringResource(R.string.settings_section_non_music), 2)
     SettingsPanel(index = 3) {
         NonMusicSkipRow(settings.nonMusicSkip) { onSettings(settings.copy(nonMusicSkip = it)) }
     }
 
-    SectionLabel("AI-generated music", 4)
+    SectionLabel(stringResource(R.string.settings_section_ai_music), 4)
     SettingsPanel(index = 5) { SlopSettingsRow(settings, onSettings) }
 }
 
 @Composable
 internal fun ArtworkPage(settings: OrchardSettings, onSettings: (OrchardSettings) -> Unit) {
-    SectionLabel("Motion")
+    SectionLabel(stringResource(R.string.settings_section_motion))
     SettingsPanel(index = 1) {
         ToggleRow(
-            title = "Animated artwork",
-            subtitle = "Move artwork while music plays",
+            title = stringResource(R.string.settings_animated_artwork),
+            subtitle = stringResource(R.string.settings_animated_artwork_sub),
             icon = Icons.Rounded.Image,
             checked = settings.animatedArtwork,
             onChecked = { onSettings(settings.copy(animatedArtwork = it)) },
         )
         PanelDivider()
         ToggleRow(
-            title = "Download animated artwork",
-            subtitle = "Save motion covers for offline playback, within the artwork cache limit",
+            title = stringResource(R.string.settings_download_artwork),
+            subtitle = stringResource(R.string.settings_download_artwork_sub),
             icon = Icons.Rounded.Download,
             checked = settings.downloadAnimatedArtwork,
             onChecked = { onSettings(settings.copy(downloadAnimatedArtwork = it)) },
         )
     }
 
-    SectionLabel("Quality", 2)
+    SectionLabel(stringResource(R.string.settings_section_quality), 2)
     SettingsPanel(index = 3) { ArtworkQualityRows(settings, onSettings) }
 
-    SectionLabel("Sources", 4)
+    SectionLabel(stringResource(R.string.settings_section_sources), 4)
     SettingsPanel(index = 5) { ArtworkSourceOrder(settings, onSettings) }
 }
 
@@ -111,35 +113,39 @@ internal fun AboutPage(
         if (BuildConfig.CODENAME.isNotBlank()) RowSubtitle("\"${BuildConfig.CODENAME}\"")
     }
 
-    SectionLabel("Updates", 1)
+    SectionLabel(stringResource(R.string.settings_section_updates), 1)
     SettingsPanel(index = 2) {
         val available = (updateState as? UpdateState.Available)?.metadata
         if (available != null) {
             ActionRow(
-                title = "Update available (${available.version})",
-                subtitle = if (available.codename.isNotBlank()) "\"${available.codename}\" • Tap to install" else "Tap to install",
+                title = stringResource(R.string.settings_update_available_version, available.version),
+                subtitle = if (available.codename.isNotBlank()) {
+                    stringResource(R.string.settings_update_codename_tap, available.codename)
+                } else {
+                    stringResource(R.string.settings_tap_to_install)
+                },
                 icon = Icons.Rounded.SystemUpdate,
                 onClick = { onInstallUpdate(available) },
             )
             PanelDivider()
             ActionRow(
-                title = "Release notes",
-                subtitle = "View changes in Orchard ${available.version}",
+                title = stringResource(R.string.settings_release_notes),
+                subtitle = stringResource(R.string.settings_view_changes, available.version),
                 icon = Icons.Rounded.Description,
                 onClick = onShowNotes,
             )
         } else {
             ActionRow(
-                title = "Release notes",
-                subtitle = updateSubtitle(settings),
+                title = stringResource(R.string.settings_release_notes),
+                subtitle = stringResource(updateSubtitle(settings)),
                 icon = Icons.Rounded.Description,
                 onClick = onShowNotes,
             )
             if (BuildConfig.UPDATER_ENABLED) {
                 PanelDivider()
                 ActionRow(
-                    title = "Check for updates",
-                    subtitle = "Check for newer Orchard releases",
+                    title = stringResource(R.string.settings_check_updates),
+                    subtitle = stringResource(R.string.settings_check_updates_sub),
                     icon = Icons.Rounded.SystemUpdate,
                     onClick = onCheckForUpdates,
                 )
@@ -148,8 +154,8 @@ internal fun AboutPage(
         if (BuildConfig.UPDATER_ENABLED) {
             PanelDivider()
             ToggleRow(
-                title = "Beta channel",
-                subtitle = "Get beta builds from GitHub releases. Beta builds may be less stable.",
+                title = stringResource(R.string.settings_beta_channel),
+                subtitle = stringResource(R.string.settings_beta_channel_sub),
                 icon = Icons.Rounded.Science,
                 checked = settings.betaChannelEnabled,
                 onChecked = { onSettings(settings.copy(betaChannelEnabled = it)) },
@@ -159,26 +165,26 @@ internal fun AboutPage(
 
     val uriHandler = LocalUriHandler.current
     // AGPL-3.0 section 13: the build must tell its users where its exact source is.
-    SectionLabel("Licencia y código fuente", 3)
+    SectionLabel(stringResource(R.string.settings_license_section), 3)
     SettingsPanel(index = 4) {
         ActionRow(
-            title = "Código fuente de SooFye",
-            subtitle = "SooFye para Android es una versión modificada de Orchard. Licencia GNU AGPL-3.0-or-later.",
+            title = stringResource(R.string.settings_source_code),
+            subtitle = stringResource(R.string.settings_source_code_sub),
             icon = Icons.Rounded.Code,
             // openUri throws when no app handles the link.
             onClick = { runCatching { uriHandler.openUri(SOOFYE_SOURCE_URL) } },
         )
         PanelDivider()
         ActionRow(
-            title = "Basado en Orchard",
-            subtitle = "Creado por SFG545 y los colaboradores de Orchard. El motor de mezcla adaptativa usa la licencia PolyForm Shield 1.0.0.",
+            title = stringResource(R.string.settings_based_on_orchard),
+            subtitle = stringResource(R.string.settings_based_on_orchard_sub),
             icon = Icons.Rounded.Gavel,
             onClick = { runCatching { uriHandler.openUri(ORCHARD_UPSTREAM_URL) } },
         )
         PanelDivider()
         ActionRow(
-            title = "SooFye para escritorio",
-            subtitle = "El programa de escritorio de SooFye",
+            title = stringResource(R.string.settings_desktop),
+            subtitle = stringResource(R.string.settings_desktop_sub),
             icon = Icons.Rounded.Computer,
             onClick = { runCatching { uriHandler.openUri(SOOFYE_DESKTOP_URL) } },
         )
@@ -189,8 +195,8 @@ internal const val SOOFYE_SOURCE_URL = "https://github.com/ZeusNoirzzzz/Orchard/
 internal const val ORCHARD_UPSTREAM_URL = "https://github.com/SFG5453/Orchard"
 internal const val SOOFYE_DESKTOP_URL = "https://github.com/ZeusNoirzzzz/Orchard-Spoti"
 
-private fun updateSubtitle(settings: OrchardSettings): String = when {
-    !BuildConfig.UPDATER_ENABLED -> "Updates disabled"
-    settings.betaChannelEnabled -> "Beta channel • Up to date"
-    else -> "Up to date"
+private fun updateSubtitle(settings: OrchardSettings): Int = when {
+    !BuildConfig.UPDATER_ENABLED -> R.string.settings_updates_disabled
+    settings.betaChannelEnabled -> R.string.settings_beta_up_to_date
+    else -> R.string.settings_up_to_date
 }

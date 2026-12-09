@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.auth.AuthState
 import dev.sfg.orchard.mobile.ui.screens.ProfileAvatar
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** Page title with the account avatar at the end edge. */
 @Composable
@@ -52,13 +54,13 @@ internal fun FoldableHomeHeader(auth: AuthState, onProfile: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = "Home",
+            text = stringResource(R.string.home_title),
             style = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp),
             color = CanopyColors.Text,
         )
         ProfileAvatar(
             url = avatarUrl,
-            name = name.ifBlank { "Account" },
+            name = name.ifBlank { stringResource(R.string.home_account) },
             modifier = Modifier.size(42.dp).clip(CircleShape).clickable(onClick = onProfile),
         )
     }

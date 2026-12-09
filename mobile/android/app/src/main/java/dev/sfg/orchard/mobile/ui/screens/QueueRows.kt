@@ -59,6 +59,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import dev.sfg.orchard.mobile.ui.motion.pressScale
 import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 import dev.sfg.orchard.mobile.ui.components.ExplicitBadge
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 @Composable
 internal fun QueueSectionHeader(title: String, trailing: (@Composable () -> Unit)? = null) {
@@ -84,7 +86,7 @@ internal fun QueueShuffleButton(onShuffleUpcoming: () -> Unit) {
     IconButton(onClick = onShuffleUpcoming, modifier = Modifier.size(36.dp)) {
         Icon(
             Icons.Rounded.Shuffle,
-            "Shuffle upcoming queue",
+            stringResource(R.string.player_queue_shuffle),
             tint = Color.White.copy(alpha = 0.75f),
             modifier = Modifier.size(20.dp),
         )
@@ -112,7 +114,7 @@ internal fun QueueBestMixButton(
         } else {
             Icon(
                 Icons.Rounded.AutoAwesome,
-                "Order upcoming for the best mix",
+                stringResource(R.string.player_queue_best_mix),
                 tint = Color.White.copy(alpha = 0.75f),
                 modifier = Modifier.size(20.dp),
             )
@@ -125,7 +127,7 @@ internal fun QueueClearButton(onClearUpcoming: () -> Unit) {
     IconButton(onClick = onClearUpcoming, modifier = Modifier.size(36.dp)) {
         Icon(
             Icons.Rounded.ClearAll,
-            "Clear upcoming queue",
+            stringResource(R.string.player_queue_clear),
             tint = Color.White.copy(alpha = 0.75f),
             modifier = Modifier.size(20.dp),
         )
@@ -175,7 +177,7 @@ internal fun QueueTrackRow(
             Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ArtworkTile(track.artworkUrl, "Artwork for ${track.title}", Modifier.size(44.dp), 8)
+            ArtworkTile(track.artworkUrl, stringResource(R.string.common_artwork_for, track.title), Modifier.size(44.dp), 8)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -204,19 +206,19 @@ internal fun QueueTrackRow(
             if (editable && !isHistory) {
                 QueueRowButton(
                     icon = Icons.Rounded.KeyboardArrowUp,
-                    description = "Move ${track.title} up",
+                    description = stringResource(R.string.common_move_up, track.title),
                     enabled = index > 0,
                     onClick = { onMove(index, index - 1) },
                 )
                 QueueRowButton(
                     icon = Icons.Rounded.KeyboardArrowDown,
-                    description = "Move ${track.title} down",
+                    description = stringResource(R.string.common_move_down, track.title),
                     enabled = index < queueSize - 1,
                     onClick = { onMove(index, index + 1) },
                 )
                 QueueRowButton(
                     icon = Icons.Rounded.DeleteOutline,
-                    description = "Remove ${track.title} from queue",
+                    description = stringResource(R.string.player_queue_remove, track.title),
                     enabled = true,
                     onClick = { onRemove(index) },
                 )

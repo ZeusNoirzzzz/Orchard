@@ -65,6 +65,8 @@ import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.OrchardColors
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.compose.ui.res.stringResource
+import dev.sfg.orchard.connect.R
 
 /** In-app Android login that captures only YouTube's completed cookie session. */
 @SuppressLint("SetJavaScriptEnabled")
@@ -164,10 +166,10 @@ fun NativeLoginScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(if (switchingAccount) "Choose a YouTube account" else "Sign in to YouTube Music") },
+            title = { Text(stringResource(if (switchingAccount) R.string.login_choose_account else R.string.login_youtube_title)) },
             navigationIcon = {
                 IconButton(onClick = ::close) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -212,7 +214,7 @@ fun NativeLoginScreen(
                                 super.onReceivedError(view, request, error)
                                 if (request.isForMainFrame) {
                                     pageError = error.description?.toString().orEmpty()
-                                        .ifBlank { "The sign-in page could not be loaded." }
+                                        .ifBlank { context.getString(R.string.login_page_failed) }
                                 }
                             }
                         }
@@ -255,7 +257,7 @@ fun NativeLoginScreen(
                                 onBegin()
                                 webView?.reload()
                             },
-                        ) { Text(if (switchingAccount) "Retry account switch" else "Reload sign-in") }
+                        ) { Text(stringResource(if (switchingAccount) R.string.login_retry_switch else R.string.login_reload)) }
                     }
                 }
             }
