@@ -69,12 +69,12 @@ internal class GlassFrostGradient(private val spec: GlassSpec) {
     private var filmTint = Color.Unspecified
     private var filmBlurred: Boolean? = null
 
-    // Light from the top left: bright leading edge, dim trailing edge.
+    // Light from the top left: bright leading edge, faint white catch light on the trailing edge.
     private val rim =
         Brush.linearGradient(
-            0f to Color.White.copy(alpha = 0.40f),
-            0.45f to Color.White.copy(alpha = 0.08f),
-            1f to Color.Black.copy(alpha = 0.16f),
+            0f to Color.White.copy(alpha = 0.60f),
+            0.45f to Color.White.copy(alpha = 0.14f),
+            1f to Color.White.copy(alpha = 0.10f),
             start = Offset.Zero,
             end = Offset.Infinite,
         )

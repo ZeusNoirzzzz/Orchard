@@ -63,7 +63,7 @@ internal val DockHeight = 56.dp
 private val DockInset = 4.dp
 /** Resting fill for the player's transport and dock controls. */
 internal val ControlSurface = Color(0xFF2D2A25)
-internal val DockContent = Color(0xFF0E1520)
+internal val DockContent = Color(0xFF14110E)
 internal val DockHighlight = Color.White.copy(alpha = 0.92f)
 
 /**

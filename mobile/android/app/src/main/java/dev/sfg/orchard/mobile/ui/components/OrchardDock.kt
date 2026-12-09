@@ -21,7 +21,6 @@ package dev.sfg.orchard.mobile.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -62,9 +61,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
-import dev.sfg.orchard.mobile.ui.glass.LocalGlass
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.navigation.Routes
+import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -243,12 +242,8 @@ fun rememberDockCollapse(): DockCollapseState {
 
 /** Shared pill treatment so the tabs, search and player read as one set. */
 @Composable
-internal fun Modifier.dockGlass(): Modifier {
-    val glassTint = LocalGlass.current.tint
-    val tint = if (glassTint != Color.Unspecified && glassTint.alpha > 0f) glassTint else LocalAccent.current
-    return this
+internal fun Modifier.dockGlass(): Modifier =
+    this
         .glassPane(CircleShape, GlassTone.CHROME)
         .clip(CircleShape)
-        .background(tint.copy(alpha = 0.18f))
-        .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
-}
+        .border(1.dp, CanopyColors.GlassBorder, CircleShape)

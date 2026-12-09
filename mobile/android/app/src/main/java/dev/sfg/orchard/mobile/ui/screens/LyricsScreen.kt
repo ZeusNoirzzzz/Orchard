@@ -359,7 +359,7 @@ internal fun LyricLines(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 20.dp)
                     .background(
-                        color = Color(0xFF1E1E24).copy(alpha = 0.90f),
+                        color = Color(0xFF221D18).copy(alpha = 0.90f),
                         shape = RoundedCornerShape(999.dp),
                     )
                     .border(

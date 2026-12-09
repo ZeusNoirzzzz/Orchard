@@ -37,63 +37,65 @@ internal class GlassSpec(
     val solidUndercoat: Float,
 )
 
+// Every tone is the same warm white film over a warm black undercoat; tones differ only in how
+// much film and how much undercoat they lay down. No cover tint: colour is kept for state.
 private val PanelSpec =
     GlassSpec(
         base = CanopyColors.Glass,
-        film = 0.14f,
-        tintMix = 0.06f,
-        contrastUndercoat = 0.12f,
+        film = 0.07f,
+        tintMix = 0.0f,
+        contrastUndercoat = 0.22f,
         solidBase = CanopyColors.Surface,
         solidFilm = 0.94f,
-        solidTintMix = 0.03f,
+        solidTintMix = 0.0f,
         solidUndercoat = 0.0f,
     )
 
 private val SecondarySpec =
     GlassSpec(
         base = CanopyColors.Glass,
-        film = 0.18f,
-        tintMix = 0.05f,
-        contrastUndercoat = 0.18f,
+        film = 0.09f,
+        tintMix = 0.0f,
+        contrastUndercoat = 0.26f,
         solidBase = CanopyColors.SurfaceHover,
         solidFilm = 0.95f,
-        solidTintMix = 0.02f,
+        solidTintMix = 0.0f,
         solidUndercoat = 0.0f,
     )
 
 private val ChromeSpec =
     GlassSpec(
-        base = CanopyColors.GlassChrome,
-        film = 0.18f,
-        tintMix = 0.07f,
-        contrastUndercoat = 0.18f,
+        base = CanopyColors.Glass,
+        film = 0.08f,
+        tintMix = 0.0f,
+        contrastUndercoat = 0.46f,
         solidBase = CanopyColors.Chrome,
         solidFilm = 0.98f,
-        solidTintMix = 0.04f,
+        solidTintMix = 0.0f,
         solidUndercoat = 0.0f,
     )
 
 private val OverlaySpec =
     GlassSpec(
-        base = CanopyColors.GlassChrome,
-        film = 0.74f,
-        tintMix = 0.05f,
-        contrastUndercoat = 0.58f,
+        base = CanopyColors.Glass,
+        film = 0.10f,
+        tintMix = 0.0f,
+        contrastUndercoat = 0.70f,
         solidBase = CanopyColors.Chrome,
         solidFilm = 0.98f,
-        solidTintMix = 0.03f,
+        solidTintMix = 0.0f,
         solidUndercoat = 0.0f,
     )
 
 private val ControlSpec =
     GlassSpec(
         base = CanopyColors.Glass,
-        film = 0.16f,
-        tintMix = 0.05f,
-        contrastUndercoat = 0.14f,
+        film = 0.12f,
+        tintMix = 0.0f,
+        contrastUndercoat = 0.20f,
         solidBase = CanopyColors.Surface,
         solidFilm = 0.92f,
-        solidTintMix = 0.03f,
+        solidTintMix = 0.0f,
         solidUndercoat = 0.0f,
     )
 

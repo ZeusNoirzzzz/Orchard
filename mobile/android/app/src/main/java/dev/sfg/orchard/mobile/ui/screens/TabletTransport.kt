@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.RepeatMode
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 
-private val InkColor = Color(0xFF0B0D0A)
+private val InkColor = Color(0xFF14110E)
 private val PrimaryInk = Color(0xFFF7F5F0)
 private val DisabledInk = Color(0xFF6B6F68)
 

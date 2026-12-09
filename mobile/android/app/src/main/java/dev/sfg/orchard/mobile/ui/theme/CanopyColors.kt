@@ -22,27 +22,27 @@ package dev.sfg.orchard.mobile.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Orchard Mobile theme palette - inspired by SimpMusic visual design.
- * Rich dark AMOLED surfaces, vibrant accents, dynamic color overlays, and semantic tokens.
+ * SooFye palette: warm black surfaces with transparent white glass on top. Accent colours are
+ * kept for state (selection, progress, favourites) rather than for surfaces.
  */
 object CanopyColors {
-    /** Main app background (AMOLED dark tone). */
-    val Chrome = Color(0xFF0B0E11)
+    /** Main app background: warm black. */
+    val Chrome = Color(0xFF14110E)
 
     /** Secondary background / surface container low. */
-    val Canvas = Color(0xFF13171F)
+    val Canvas = Color(0xFF1A1612)
 
     /** Card / container background. */
-    val Surface = Color(0xFF1D232D)
-    val SurfaceHover = Color(0xFF28303E)
-    val ReadoutBg = Color(0xFF222935)
+    val Surface = Color(0xFF221D18)
+    val SurfaceHover = Color(0xFF2B251F)
+    val ReadoutBg = Color(0xFF241F1A)
 
     /** Borders and dividers. */
-    val Rule = Color(0xFFFFFFFF).copy(alpha = 0.08f)
-    val RuleStrong = Color(0xFFFFFFFF).copy(alpha = 0.18f)
+    val Rule = Color(0xFFFFFFFF).copy(alpha = 0.10f)
+    val RuleStrong = Color(0xFFFFFFFF).copy(alpha = 0.20f)
 
     /** Muted labels and subtitles. */
-    val Eyebrow = Color(0xFF9AA7B4)
+    val Eyebrow = Color(0xFFB0A79C)
 
     /** Primary brand accent (vivid mint green). */
     val Accent = Color(0xFF2FDF93)
@@ -52,9 +52,9 @@ object CanopyColors {
     val SecondaryAccent = Color(0xFF8ECAE6)
 
     /** Text colors. */
-    val Text = Color(0xFFF3F5F7)
-    val Muted = Color(0xFF9AA7B4)
-    val MutedStrong = Color(0xFFC5CFD8)
+    val Text = Color(0xFFF5F1EA)
+    val Muted = Color(0xFFB0A79C)
+    val MutedStrong = Color(0xFFD6CFC5)
 
     /** Semantic colors. */
     val Favorite = Color(0xFFFF4081)
@@ -64,22 +64,21 @@ object CanopyColors {
 
     /** Overlays and backdrop colors. */
     val Overlay = Color(0x40000000)
-    val PlayerBackdrop = Color(0xFF121212)
+    val PlayerBackdrop = Color(0xFF120F0C)
 
     /**
-     * Frosted panes. [Glass] is the film laid over a pane's blurred backdrop, and is nearly white
-     * on purpose — the film goes on at a fraction of full opacity, so anything darker just reads
-     * as a grey card sitting on the blur rather than as frost in it. [GlassChrome] is the darker
-     * film under bars, which have a scrolling list passing behind them to stay legible against.
+     * Frosted panes. [Glass] is the warm white film laid over a pane's blurred backdrop; it goes
+     * on at a fraction of full opacity, so the pane reads as clear glass over the warm black.
+     * [GlassChrome] and [GlassOverlay] are the dark grounds of bars and overlays.
      */
-    val Glass = Color(0xFFE7ECF8)
-    val GlassSecondary = Color(0xFFDCE4F0)
-    val GlassChrome = Color(0xFF141A24)
-    val GlassOverlay = Color(0xFF10141C)
+    val Glass = Color(0xFFFFFBF5)
+    val GlassSecondary = Color(0xFFFFF8F0)
+    val GlassChrome = Color(0xFF17130F)
+    val GlassOverlay = Color(0xFF15110E)
 
-    /** Subtle architectural glass perimeter borders. */
-    val GlassBorder = Color(0xFFFFFFFF).copy(alpha = 0.10f)
-    val GlassBorderHighlight = Color(0xFFFFFFFF).copy(alpha = 0.22f)
+    /** Glass rims: white hairlines, brighter where the light catches them. */
+    val GlassBorder = Color(0xFFFFFFFF).copy(alpha = 0.14f)
+    val GlassBorderHighlight = Color(0xFFFFFFFF).copy(alpha = 0.32f)
 
     val Warning = Color(0xFFFFC46B)
     val Danger = Color(0xFFFF746D)

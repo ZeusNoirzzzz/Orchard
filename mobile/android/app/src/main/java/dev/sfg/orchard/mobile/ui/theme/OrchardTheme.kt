@@ -41,30 +41,43 @@ import dev.sfg.orchard.connect.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// Every surface role is set so menus, dialogs, tracks and switches stay warm black and white
+// film instead of falling back to Material's baseline purple.
 private val OrchardColorScheme = darkColorScheme(
     primary = CanopyColors.Accent,
     onPrimary = Color.Black,
+    primaryContainer = CanopyColors.Accent.copy(alpha = 0.24f),
+    onPrimaryContainer = CanopyColors.Text,
     secondary = CanopyColors.SecondaryAccent,
     onSecondary = Color.Black,
+    secondaryContainer = Color.White.copy(alpha = 0.12f),
+    onSecondaryContainer = CanopyColors.Text,
     tertiary = CanopyColors.Favorite,
     background = CanopyColors.Chrome,
     onBackground = CanopyColors.Text,
     surface = CanopyColors.Canvas,
     onSurface = CanopyColors.Text,
-    surfaceVariant = CanopyColors.Surface,
+    surfaceVariant = Color.White.copy(alpha = 0.08f),
     onSurfaceVariant = CanopyColors.Muted,
+    surfaceDim = CanopyColors.Chrome,
+    surfaceBright = CanopyColors.SurfaceHover,
+    surfaceContainerLowest = CanopyColors.Chrome,
+    surfaceContainerLow = CanopyColors.Canvas,
+    surfaceContainer = CanopyColors.Surface,
+    surfaceContainerHigh = CanopyColors.Surface,
+    surfaceContainerHighest = CanopyColors.SurfaceHover,
     outline = CanopyColors.Rule,
     outlineVariant = CanopyColors.RuleStrong,
     error = CanopyColors.Danger,
 )
 
-/** Modern expressive rounded corners. */
+/** Generous rounded corners, like liquid glass. */
 private val OrchardShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 private val InterFontFamily = FontFamily(
@@ -180,7 +193,11 @@ fun OrchardTheme(useSystemColors: Boolean = false, content: @Composable () -> Un
 
     CompositionLocalProvider(LocalAccent provides accent) {
         MaterialTheme(
-            colorScheme = OrchardColorScheme.copy(primary = accent, secondary = accent),
+            colorScheme = OrchardColorScheme.copy(
+                primary = accent,
+                secondary = accent,
+                primaryContainer = accent.copy(alpha = 0.24f),
+            ),
             typography = OrchardTypography,
             shapes = OrchardShapes,
             content = content,

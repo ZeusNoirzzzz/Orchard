@@ -57,5 +57,5 @@ internal fun LyricsRoom(artworkUrl: String, isPlaying: Boolean, modifier: Modifi
 }
 
 // Desktop's inkColor, and the darker base it shows before the first warp frame lands.
-private val Ink = Color(0xFF0B0D0A)
-private val DeepInk = Color(0xFF080908)
+private val Ink = Color(0xFF0E0B09)
+private val DeepInk = Color(0xFF090706)

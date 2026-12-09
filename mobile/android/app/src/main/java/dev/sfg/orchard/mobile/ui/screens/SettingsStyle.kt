@@ -45,15 +45,15 @@ import androidx.compose.ui.unit.dp
 /** Settings palette, shared with the desktop settings dialog so both read as one app. */
 internal object SettingsStyle {
     val Panel = Color(0x0AFFFFFF)
-    val PanelBorder = Color(0x1CFFFFFF)
+    val PanelBorder = Color(0x24FFFFFF)
     val Divider = Color(0x12FFFFFF)
     val Tile = Color(0x12FFFFFF)
     val TileBorder = Color(0x10FFFFFF)
-    val TileIcon = Color(0xFFA8CDB6)
+    val TileIcon = Color(0xFFD6CFC5)
     val Title = Color(0xFFF0EEE7)
-    val Description = Color(0xFFA3ADA5)
-    val Caption = Color(0xFF8D968E)
-    val Chevron = Color(0xFF7C857F)
+    val Description = Color(0xFFB0A79C)
+    val Caption = Color(0xFF978E83)
+    val Chevron = Color(0xFF8A8177)
 
     /** Text and control accent; lighter than the switch fill so it holds up on the warped cover. */
     val Sage = Color(0xFF8CC4A0)
@@ -61,13 +61,13 @@ internal object SettingsStyle {
     val OnAccent = Color(0xFF14201A)
     val SwitchOn = Color(0xFF5F9A76)
     val SwitchOff = Color(0x2CFFFFFF)
-    val ThumbOff = Color(0xFFE4E9E6)
+    val ThumbOff = Color(0xFFEDE7DF)
     val Selected = Color(0x2CFFFFFF)
-    val SegmentIdle = Color(0xFFB4BEB9)
+    val SegmentIdle = Color(0xFFC2BAB0)
     val ButtonFill = Color(0x0FFFFFFF)
     val ButtonBorder = Color(0x26FFFFFF)
 
-    val PanelShape = RoundedCornerShape(16.dp)
+    val PanelShape = RoundedCornerShape(20.dp)
 }
 
 /**

@@ -148,7 +148,7 @@ fun NowPlayingArtworkCard(
                             ambientColor = Color.Black.copy(alpha = 0.30f),
                         )
                         .clip(RoundedCornerShape(22.dp))
-                        .background(Color(0xFF181A1B)),
+                        .background(Color(0xFF1A1613)),
                     contentAlignment = Alignment.Center,
                 ) {
                     RemoteArtwork(
@@ -196,7 +196,7 @@ fun NowPlayingArtworkCard(
                             ambientColor = Color.Black.copy(alpha = 0.35f),
                         )
                         .clip(RoundedCornerShape(22.dp))
-                        .background(Color(0xFF181A1B)),
+                        .background(Color(0xFF1A1613)),
                     contentAlignment = Alignment.Center,
                 ) {
                     RemoteArtwork(
@@ -239,7 +239,7 @@ fun NowPlayingArtworkCard(
                         ambientColor = Color.Black.copy(alpha = 0.35f),
                     )
                     .clip(RoundedCornerShape(22.dp))
-                    .background(Color(0xFF181A1B)),
+                    .background(Color(0xFF1A1613)),
                 contentAlignment = Alignment.Center,
             ) {
                 RemoteArtwork(

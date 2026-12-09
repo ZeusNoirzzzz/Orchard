@@ -79,10 +79,8 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -142,9 +140,6 @@ fun MiniPlayer(
         val end = (marker?.startMs ?: head.durationMs).coerceAtLeast(1)
         (head.positionMs.toFloat() / end).coerceIn(0f, 1f)
     }
-    // The pill picks up the cover's colours so it reads as part of the artwork.
-    val palette = rememberArtworkPalette(track.artworkUrl)
-
     val dragModifier = Modifier.draggable(
         orientation = Orientation.Vertical,
         state = rememberDraggableState { delta ->
@@ -193,17 +188,7 @@ fun MiniPlayer(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            lerp(palette.accent, Color.White, 0.18f),
-                            lerp(palette.bottom, Color.White, 0.06f),
-                        ),
-                    ),
-                    // Left as a wash over the pane rather than an opaque fill, so the frost the
-                    // pill is cut from is still the thing you see.
-                    alpha = 0.28f,
-                ),
+                .border(1.dp, CanopyColors.GlassBorder, MiniPlayerShape),
         ) {
             Row(
                 modifier = Modifier

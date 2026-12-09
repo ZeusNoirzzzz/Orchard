@@ -134,8 +134,8 @@ half4 main(float2 coord) {
     float ambientLeft = clamp(1.0 - uv.x * 1.20, 0.0, 1.0);
     float lightField = clamp(ambientTop * 0.72 + ambientLeft * 0.28, 0.0, 1.0);
 
-    // 1. Contrast floor undercoat: calm dark base protecting text legibility over bright art
-    float3 undercoatColor = float3(0.043, 0.055, 0.071);
+    // 1. Contrast floor undercoat: warm black base protecting text legibility over bright art
+    float3 undercoatColor = float3(0.078, 0.067, 0.055);
     float undercoatAlpha = uUndercoat;
 
     // 2. Frosted body tinting with subtle luminance transmission
@@ -154,23 +154,23 @@ half4 main(float2 coord) {
     body = body + (hash(coord + uSeed) - 0.5) * 0.004;
 
     // 4. Architectural etched edge treatment:
-    // Crisp 1.0px inner perimeter hairline (strictly inside shape: d in [-1.2, 0.0])
-    float innerHairline = smoothstep(-1.2, -0.1, d) * mask;
+    // Crisp inner perimeter hairline (strictly inside shape: d in [-2.2, 0.0])
+    float innerHairline = smoothstep(-2.2, -0.1, d) * mask;
     float topGlint = clamp(1.0 - uv.y * 1.9, 0.0, 1.0) * (0.58 + 0.42 * clamp(1.0 - uv.x * 1.3, 0.0, 1.0));
-    float rimHighlight = innerHairline * (0.22 + 0.65 * topGlint);
+    float rimHighlight = innerHairline * (0.34 + 0.85 * topGlint);
 
     // Soft subsurface perimeter light scattering (0 to 5px inside edge)
-    float innerScatter = smoothstep(-8.0, 0.0, d) * (ambientTop * 0.10 + ambientLeft * 0.05);
+    float innerScatter = smoothstep(-8.0, 0.0, d) * (ambientTop * 0.12 + ambientLeft * 0.06);
 
     float totalEdge = rimHighlight + innerScatter;
     body = body + totalEdge;
     alpha = min(alpha + totalEdge * 0.48, 1.0);
 
-    // 5. Dimensional grounding: subtle underside bevel contact occlusion
+    // 5. Faint white catch light along the underside bevel
     float bottomOcclusion = innerHairline * clamp((uv.y - 0.72) / 0.28, 0.0, 1.0);
     float rightOcclusion = innerHairline * clamp((uv.x - 0.82) / 0.18, 0.0, 1.0);
     float underside = (bottomOcclusion * 0.72 + rightOcclusion * 0.28);
-    body = body - underside * 0.070;
+    body = body + underside * 0.06;
     alpha = min(alpha + underside * 0.06, 1.0);
 
     alpha = clamp(alpha * mask, 0.0, 1.0);

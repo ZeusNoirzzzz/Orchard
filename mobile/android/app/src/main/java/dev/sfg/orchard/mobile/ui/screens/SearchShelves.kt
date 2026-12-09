@@ -57,7 +57,7 @@ import dev.sfg.orchard.mobile.ui.components.ArtworkTile
 
 // Desktop SearchView colours: light pill for the active filter, faint glass for cards.
 private val PillOn = Color(0xFFF1F0EC)
-private val PillOnText = Color(0xFF171B17)
+private val PillOnText = Color(0xFF1A1612)
 private val PillOff = Color(0x14FFFFFF)
 private val CardFill = Color(0x10FFFFFF)
 private val CardBorder = Color(0x14FFFFFF)

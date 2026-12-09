@@ -88,15 +88,15 @@ import dev.sfg.orchard.mobile.ui.components.TrackRowShimmer
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyColumn as LazyColumn
 
 // Opaque enough that the screen underneath does not compete with results.
-private val PageScrim = Color(0xD9080B09)
-private val PageFill = Color(0xFF0B0F0C)
+private val PageScrim = Color(0xD914110E)
+private val PageFill = Color(0xFF14110E)
 // Desktop SidebarSearch palette.
 private val BoxShape = RoundedCornerShape(12.dp)
 private val BoxIdle = Color(0x10FFFFFF)
 private val BoxFocused = Color(0x1AFFFFFF)
 private val BoxBorder = Color(0x24FFFFFF)
-private val BoxIcon = Color(0xFFA6ADB2)
-private val BoxPlaceholder = Color(0xFF929BA1)
+private val BoxIcon = Color(0xFFB4ABA0)
+private val BoxPlaceholder = Color(0xFF9E958A)
 private val BoxText = Color(0xFFF1EEE7)
 private val BoxClear = Color(0x26FFFFFF)
 private const val PanelMaxWidthDp = 640

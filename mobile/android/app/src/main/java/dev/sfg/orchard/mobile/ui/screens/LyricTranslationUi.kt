@@ -129,7 +129,7 @@ internal fun LyricTranslateChip(state: LyricTranslationState, modifier: Modifier
     val shape = RoundedCornerShape(999.dp)
     Row(
         modifier = modifier
-            .background(Color(0xFF1E1E24).copy(alpha = if (enabled) 0.82f else 0.55f), shape)
+            .background(Color(0xFF221D18).copy(alpha = if (enabled) 0.82f else 0.55f), shape)
             .border(1.dp, Color.White.copy(alpha = if (enabled) 0.18f else 0.10f), shape)
             .clickable {
                 if (enabled && state.status == Status.FAILED) graph.lyricTranslation.retry()

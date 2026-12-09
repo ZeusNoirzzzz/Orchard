@@ -18,5 +18,7 @@ Cambios respecto de Orchard (diciembre de 2026):
 - "Acerca de" muestra la licencia, el crédito a Orchard y el enlace a este código fuente.
 - Solo YouTube Music: la fuente queda fija en YouTube Music y se ocultan el selector de
   servicio, la conexión con Apple Music y sus opciones (el código de Apple Music sigue ahí).
+- Tema de cristal líquido: fondo negro cálido, cristal de blanco transparente con bordes
+  brillantes y esquinas más redondas; los colores de acento quedan solo para estados.
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.
