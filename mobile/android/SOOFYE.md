@@ -20,5 +20,9 @@ Cambios respecto de Orchard (diciembre de 2026):
   servicio, la conexión con Apple Music y sus opciones (el código de Apple Music sigue ahí).
 - Tema de cristal líquido: fondo negro cálido, cristal de blanco transparente con bordes
   brillantes y esquinas más redondas; los colores de acento quedan solo para estados.
+- Fondo de cintas de seda negra con burbujas de cristal: se apartan del dedo, la más cercana
+  late con un toque y vuelven a su sitio con un rebote; quietas si Android tiene las
+  animaciones apagadas. La portada deformada detrás de Inicio, Ajustes y Biblioteca solo
+  aparece con "Animated background".
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.

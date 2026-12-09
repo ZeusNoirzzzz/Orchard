@@ -63,8 +63,11 @@ import dev.sfg.orchard.mobile.ui.components.LocalPlayerClock
 import dev.sfg.orchard.mobile.ui.components.LocalArtworkMotionEnabled
 import dev.sfg.orchard.mobile.ui.components.rememberHandoffMarker
 import dev.sfg.orchard.mobile.ui.components.rememberPlayerPresentation
+import dev.sfg.orchard.mobile.ui.glass.BubbleField
+import dev.sfg.orchard.mobile.ui.glass.GlassBubbles
 import dev.sfg.orchard.mobile.ui.glass.LocalGlass
 import dev.sfg.orchard.mobile.ui.glass.LocalGlassScene
+import dev.sfg.orchard.mobile.ui.glass.bubbleTouch
 import dev.sfg.orchard.mobile.ui.glass.glassSceneSource
 import dev.sfg.orchard.mobile.ui.glass.glassWashSource
 import dev.sfg.orchard.mobile.ui.glass.rememberGlassScene
@@ -174,6 +177,7 @@ fun OrchardApp(viewModel: OrchardViewModel) {
     )
     val glass = rememberGlassStyle(glassTint)
     val glassScene = rememberGlassScene()
+    val bubbles = remember { BubbleField() }
     // Screen transitions scale panes in a layer, which moves them without a redraw.
     LaunchedEffect(route, searchOpen) {
         delay(600)
@@ -222,18 +226,26 @@ fun OrchardApp(viewModel: OrchardViewModel) {
             // blur a recording it is itself part of, which is why the pill and the bar were
             // lifted out of this box and into the overlay below.
             CompositionLocalProvider(LocalArtworkMotionEnabled provides !playerOpen) {
-                Box(Modifier.fillMaxSize().then(if (chromeHidden) Modifier else Modifier.glassSceneSource(glassScene))) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .bubbleTouch(bubbles)
+                        .then(if (chromeHidden) Modifier else Modifier.glassSceneSource(glassScene)),
+                ) {
                     Box(Modifier.fillMaxSize().glassWashSource(glassScene)) {
                         ArtworkBackdrop(
                             palette = backdropPalette,
                             animated = settings.animatedBackground,
                         )
-                        // Home, Settings and Library wear the current song; the shader idles once playback pauses.
+                        // With the animated background on, Home, Settings and Library wear the current
+                        // song; the shader idles once playback pauses.
                         dev.sfg.orchard.mobile.ui.components.HomeBackdrop(
-                            visible = route == Routes.HOME || route == Routes.SETTINGS || route == Routes.LIBRARY,
+                            visible = settings.animatedBackground &&
+                                (route == Routes.HOME || route == Routes.SETTINGS || route == Routes.LIBRARY),
                             artworkUrl = playerPlayback.currentTrack?.artworkUrl.orEmpty(),
                             isPlaying = playerPlayback.isPlaying && settings.animatedBackground,
                         )
+                        // Last, so they float over the backdrop and every pane bends them.
+                        GlassBubbles(bubbles, Modifier.fillMaxSize())
                     }
 
                     val contentModifier = Modifier.fillMaxSize().then(contentInset)
@@ -307,7 +319,8 @@ fun OrchardApp(viewModel: OrchardViewModel) {
                     backdropArtworkUrl = playerPlayback.currentTrack?.artworkUrl.orEmpty(),
                     backdropPlaying = playerPlayback.isPlaying && settings.animatedBackground,
                     // These routes already draw this backdrop underneath.
-                    showBackdrop = route != Routes.HOME && route != Routes.SETTINGS && route != Routes.LIBRARY,
+                    showBackdrop = settings.animatedBackground &&
+                        route != Routes.HOME && route != Routes.SETTINGS && route != Routes.LIBRARY,
                     onOpenPlayer = { playerOpen = true },
                     modifier = Modifier.zIndex(40f),
                 )
