@@ -183,10 +183,12 @@ internal class NowPlayingPublisher(
                     // A cover on this phone: other processes cannot open a file:// URI, so it travels as bytes.
                     java.io.File(android.net.Uri.parse(artworkUrl).path.orEmpty()).readBytes()
                 } else {
-                    graph.http.newCall(Request.Builder().url(highResolutionArtworkUrl(artworkUrl, EMBEDDED_ARTWORK_PX)).build()).execute().use { response ->
-                        if (!response.isSuccessful) return@use null
-                        response.body.bytes()
-                    }
+                    // A download keeps its cover, so Bluetooth screens and watches get one offline too.
+                    graph.downloads.store.coverFile(item.mediaId).takeIf { it.isFile }?.readBytes()
+                        ?: graph.http.newCall(Request.Builder().url(highResolutionArtworkUrl(artworkUrl, EMBEDDED_ARTWORK_PX)).build()).execute().use { response ->
+                            if (!response.isSuccessful) return@use null
+                            response.body.bytes()
+                        }
                 }
                 source?.let(::watchSizedJpeg)
             }.getOrNull() ?: return@launch

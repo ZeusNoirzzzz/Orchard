@@ -26,5 +26,7 @@ Cambios respecto de Orchard (diciembre de 2026):
   aparece con "Animated background".
 - Sin conexión, la reproducción automática sigue con otras canciones descargadas en vez de
   parar al final de la canción, y la lista de descargas tiene "Play" y "Shuffle".
+- Cada descarga guarda su portada, así que el estéreo del coche, el reloj y la pantalla de
+  bloqueo la muestran también sin conexión.
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.

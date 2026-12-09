@@ -109,6 +109,28 @@ class DownloadStoreTest {
     }
 
     @Test
+    fun removeAlsoDeletesTheKeptCover() {
+        val store = DownloadStore(baseDir = tempFolder.newFolder("downloads_cover_test"))
+        val audio = File(store.downloadDir, "track_cover.opus").apply { writeText("audio") }
+        store.save(
+            DownloadItem(
+                track = Track(id = "track_cover", title = "Cover", artist = "Artist"),
+                status = DownloadStatus.COMPLETED,
+                filePath = audio.absolutePath,
+                bytesDownloaded = audio.length(),
+            ),
+        )
+        val cover = store.coverFile("track_cover").apply { writeBytes(ByteArray(16)) }
+        assertEquals(store.downloadDir, cover.parentFile)
+        assertEquals("a_b.cover", store.coverFile("a/b").name)
+
+        store.remove("track_cover")
+
+        assertTrue(!cover.exists())
+        assertTrue(!audio.exists())
+    }
+
+    @Test
     fun totalBytesCalculatedCorrectly() {
         val baseDir = tempFolder.newFolder("downloads_bytes_test")
         val store = DownloadStore(baseDir = baseDir)

@@ -90,8 +90,9 @@ class DownloadStore(
         writeIndex(current.values.toList())
     }
 
-    /** Remove a download entry and delete its file from disk. */
+    /** Remove a download entry and delete its file and cover from disk. */
     fun remove(videoId: String): Boolean = synchronized(lock) {
+        coverFile(videoId).delete()
         val current = loadAll().toMutableMap()
         val removed = current.remove(videoId)
         if (removed != null) {
@@ -111,6 +112,15 @@ class DownloadStore(
     fun getTargetFile(videoId: String, extension: String): File {
         val safeName = videoId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
         return File(trackDir(), "$safeName.$extension")
+    }
+
+    /**
+     * The cover kept beside a download, so Bluetooth screens and watches still get one offline.
+     * Stays on primary storage with the index.
+     */
+    fun coverFile(videoId: String): File {
+        val safeName = videoId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+        return File(downloadDir, "$safeName.cover")
     }
 
     /** Gets temp download file path for a track. */

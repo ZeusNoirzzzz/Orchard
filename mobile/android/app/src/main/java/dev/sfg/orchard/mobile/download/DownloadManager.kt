@@ -22,6 +22,7 @@ package dev.sfg.orchard.mobile.download
 import android.content.Context
 import android.util.Log
 import dev.sfg.orchard.mobile.artwork.TrackArtwork
+import dev.sfg.orchard.mobile.artwork.highResolutionArtworkUrl
 import dev.sfg.orchard.mobile.model.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
@@ -34,8 +35,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 internal fun DownloadItem.completedFileOrNull(): File? {
@@ -84,6 +88,12 @@ class DownloadManager(
         mutableDownloads.value = initial
         updateDerivedStates(initial)
         scope.launch(Dispatchers.IO) { refreshTotalBytesUsed() }
+        // Downloads from before covers were kept get theirs the next time the phone is online.
+        scope.launch(Dispatchers.IO) {
+            for (item in initial.values) {
+                if (item.status == DownloadStatus.COMPLETED && !saveCover(item.track)) break
+            }
+        }
 
         // Start worker coroutines for queued downloads
         repeat(MAX_CONCURRENT_DOWNLOADS) {
@@ -263,6 +273,35 @@ class DownloadManager(
         if (result.status == DownloadStatus.COMPLETED) {
             store.save(result)
             refreshTotalBytesUsed()
+            withContext(Dispatchers.IO) { saveCover(result.track) }
+        }
+    }
+
+    /**
+     * Keeps a watch-sized cover beside the song for the media session to send to Bluetooth screens
+     * and watches when there is no network. Best effort: a download never fails over its cover.
+     * Returns false only when the network could not be reached.
+     */
+    private fun saveCover(track: Track): Boolean {
+        val cover = store.coverFile(track.id)
+        if (cover.isFile || track.artworkUrl.isBlank()) return true
+        return try {
+            val request = Request.Builder().url(highResolutionArtworkUrl(track.artworkUrl, COVER_PX)).build()
+            http.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    val partial = File(cover.path + ".tmp")
+                    partial.writeBytes(response.body.bytes())
+                    if (!partial.renameTo(cover)) partial.delete()
+                }
+            }
+            true
+        } catch (error: IOException) {
+            Log.w(TAG, "Could not save the cover for ${track.id}", error)
+            false
+        } catch (error: Exception) {
+            // Such as a URL OkHttp does not accept: nothing to keep for this song.
+            Log.w(TAG, "No cover kept for ${track.id}", error)
+            true
         }
     }
 
@@ -373,5 +412,7 @@ class DownloadManager(
         private const val MAX_CONCURRENT_DOWNLOADS = 3
         private const val MAX_DOWNLOAD_ATTEMPTS = 6
         private const val RETRY_BASE_DELAY_MS = 750L
+        /** Watches are under 500 px across; the session re-encodes to this size anyway. */
+        private const val COVER_PX = 480
     }
 }
