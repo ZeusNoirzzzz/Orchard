@@ -82,7 +82,6 @@ private val entries = listOf(
     SettingsEntry("Orchard Account", "Sign in with Google and manage devices", SettingsPage.Connections, "account devices google"),
     SettingsEntry("YouTube Music language", "Choose the language for song titles and catalog information", SettingsPage.Playback, "system korean metadata"),
     SettingsEntry("Save plays to YouTube Music history", "Add played songs to your YouTube Music history", SettingsPage.Playback, "listening history tracking"),
-    SettingsEntry("Save plays to Apple Music history", "Add played songs to your Apple Music history", SettingsPage.Playback, "listening history tracking recently played"),
     SettingsEntry("Cached audio", "Cache limit for played tracks", SettingsPage.Storage, "size limit"),
     SettingsEntry("Clear cache", "Free temporary audio and artwork", SettingsPage.Storage, "storage delete"),
     SettingsEntry("Check for updates", "Look for newer releases", SettingsPage.About, "version upgrade"),
@@ -92,7 +91,6 @@ private val entries = listOf(
     SettingsEntry("Skip non-music parts", "Talking intros, skits and applause", SettingsPage.Mixing, "sponsorblock intro skit"),
     SettingsEntry("AI-generated music", "Label or skip AI songs", SettingsPage.Mixing, "slop ai"),
     SettingsEntry("Downloads on SD card", "Store downloads on removable storage", SettingsPage.Storage, "sd card offline"),
-    SettingsEntry("Apple Music", "Connect your Apple Music subscription", SettingsPage.Connections, "apple musickit account sign in"),
 )
 
 /** Case-insensitive match on every word of [query] against title, subtitle and keywords. */

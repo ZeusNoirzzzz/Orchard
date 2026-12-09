@@ -39,17 +39,10 @@ import dev.sfg.orchard.connect.BuildConfig
 import dev.sfg.orchard.mobile.applemusic.AppleMusicAuth
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
 
+/** SooFye only offers YouTube Music, so Apple-only options stay hidden even after an old sign-in. */
 @Composable
-internal fun appleMusicConnectionStatus(): ConnectionStatus {
-    val context = LocalContext.current
-    val auth = remember(context) { AppleMusicAuth.get(context) }
-    val state by auth.state.collectAsStateWithLifecycle()
-    return ConnectionStatus(state.connected, when {
-        state.connected -> "Connected"
-        state.error.isNotBlank() -> state.error
-        else -> ConnectionService.AppleMusic.blurb
-    })
-}
+internal fun appleMusicConnectionStatus(): ConnectionStatus =
+    ConnectionStatus(false, ConnectionService.AppleMusic.blurb)
 
 @Composable
 internal fun AppleMusicSettingsCard(onConnect: () -> Unit) {

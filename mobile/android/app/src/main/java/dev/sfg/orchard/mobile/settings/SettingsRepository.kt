@@ -107,7 +107,8 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
                 lyricsStaggeredScroll = values[LYRICS_STAGGERED_SCROLL] ?: true,
                 lyricsUnderTitle = values[LYRICS_UNDER_TITLE] ?: true,
                 showSettingsTab = values[SHOW_SETTINGS_TAB] ?: false,
-                homeSource = values[HOME_SOURCE] ?: YOUTUBE_SOURCE,
+                // SooFye only offers YouTube Music; a stored Apple Music choice is ignored.
+                homeSource = YOUTUBE_SOURCE,
                 homeLayoutOnline = decodeHomeLayout(values[HOME_LAYOUT_ONLINE], true),
                 homeLayoutOffline = decodeHomeLayout(values[HOME_LAYOUT_OFFLINE], false),
                 customDeviceName = values[CUSTOM_DEVICE_NAME] ?: "",

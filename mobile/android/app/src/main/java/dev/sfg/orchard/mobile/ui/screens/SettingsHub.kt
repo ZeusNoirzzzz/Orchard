@@ -67,11 +67,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import dev.sfg.orchard.mobile.auth.AuthState
-import dev.sfg.orchard.mobile.model.APPLE_MUSIC_SOURCE
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.model.LocalQobuzLinked
 import dev.sfg.orchard.mobile.model.visibleAudioQuality
-import dev.sfg.orchard.mobile.model.YOUTUBE_SOURCE
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 
 /** Live values the category rows summarise. Built once by the screen so the hub stays dumb. */
@@ -86,7 +84,7 @@ private fun PageRow(page: SettingsPage, subtitle: String, onOpen: (SettingsPage)
     ActionRow(title = page.title, subtitle = subtitle, icon = page.icon, value = value, onClick = { onOpen(page) })
 }
 
-/** Top level of settings: search, account, music service and grouped page rows. */
+/** Top level of settings: search, account and grouped page rows. */
 @Composable
 internal fun SettingsHub(
     settings: OrchardSettings,
@@ -108,18 +106,6 @@ internal fun SettingsHub(
     }
 
     Column(Modifier.padding(top = 16.dp)) { AccountCard(auth, onSignIn, onSwitchAccount, onSignOut) }
-
-    SectionLabel("Music service", 2)
-    SettingsPanel(index = 3) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            RowSubtitle("Powers Home, search, albums, artists and playlists.")
-            SettingsSegmented(
-                options = listOf(YOUTUBE_SOURCE to "YouTube Music", APPLE_MUSIC_SOURCE to "Apple Music"),
-                selected = settings.homeSource,
-                onSelect = { onSettings(settings.copy(homeSource = it)) },
-            )
-        }
-    }
 
     val quality = visibleAudioQuality(settings.audioQuality, appleAtmosQualityAvailable(settings), LocalQobuzLinked.current).label
     SectionLabel("Listening", 4)

@@ -16,5 +16,7 @@ Cambios respecto de Orchard (diciembre de 2026):
 - Sin oferta de los complementos NPU de Snapdragon (van firmados con la llave de Orchard).
 - Sin enlaces a la comunidad de Orchard ni envío de reportes de errores a Orchard.
 - "Acerca de" muestra la licencia, el crédito a Orchard y el enlace a este código fuente.
+- Solo YouTube Music: la fuente queda fija en YouTube Music y se ocultan el selector de
+  servicio, la conexión con Apple Music y sus opciones (el código de Apple Music sigue ahí).
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.

@@ -113,7 +113,10 @@ internal fun ConnectionsList(
     statuses: Map<ConnectionService, ConnectionStatus>,
     onOpen: (ConnectionService) -> Unit,
 ) {
-    val (connected, available) = ConnectionService.entries.partition { statuses[it]?.connected == true }
+    // SooFye only offers YouTube Music, so Apple Music is never listed.
+    val (connected, available) = ConnectionService.entries
+        .filter { it != ConnectionService.AppleMusic }
+        .partition { statuses[it]?.connected == true }
     if (connected.isNotEmpty()) {
         SectionLabel("Connected")
         SettingsPanel(index = 1) {
