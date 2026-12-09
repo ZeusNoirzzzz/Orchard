@@ -80,7 +80,11 @@ class BubbleFieldTest {
 
         val field = field()
         field.push(990f, 1990f, 30f, 30f)
+        field.tap(990f, 1990f)
         assertFalse(field.moving)
+        // Nothing reached, so nothing keeps the frame loop awake either.
+        assertFalse(field.touched)
+        assertTrue(field.wake.tryReceive().isFailure)
     }
 
     @Test

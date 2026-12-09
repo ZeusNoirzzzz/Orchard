@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -79,10 +80,10 @@ internal class BubbleField(private val homes: FloatArray = HOMES) {
     var moving = false
         private set
 
-    /** Set by every touch; the frame loop clears it when it keeps the drift awake. */
+    /** Set by every touch that reaches a bubble; the frame loop clears it when it keeps the drift awake. */
     var touched = false
 
-    /** Signalled by every touch, to wake a frame loop that went to sleep. */
+    /** Signalled by every touch that reaches a bubble, to wake a frame loop that went to sleep. */
     val wake = Channel<Unit>(Channel.CONFLATED)
 
     private var width = 0f
@@ -121,7 +122,7 @@ internal class BubbleField(private val homes: FloatArray = HOMES) {
     /** A finger at [px], [py] that moved by [moveX], [moveY] since its last event; zero for a press. */
     fun push(px: Float, py: Float, moveX: Float, moveY: Float) {
         if (width <= 0f) return
-        touched = true
+        var hit = false
         val travel = hypot(moveX, moveY)
         val maxSpeed = MAX_SPEED_DP * density
         for (i in 0 until count) {
@@ -149,16 +150,19 @@ internal class BubbleField(private val homes: FloatArray = HOMES) {
                 vy[i] *= maxSpeed / speed
             }
             moving = true
+            hit = true
         }
+        // A touch that reaches no bubble leaves a sleeping field asleep.
+        if (!hit) return
+        touched = true
         wake.trySend(Unit)
     }
 
-    /** A tap at [px], [py] swells the nearest bubble. */
+    /** A tap at [px], [py] swells the nearest bubble within a finger's reach. */
     fun tap(px: Float, py: Float) {
-        if (width <= 0f || count == 0) return
-        touched = true
-        var nearest = 0
-        var gap = Float.MAX_VALUE
+        if (width <= 0f) return
+        var nearest = -1
+        var gap = REACH_DP * density
         for (i in 0 until count) {
             val edge = hypot(x[i] - px, y[i] - py) - radius[i]
             if (edge < gap) {
@@ -166,8 +170,10 @@ internal class BubbleField(private val homes: FloatArray = HOMES) {
                 nearest = i
             }
         }
+        if (nearest < 0) return
         pulseV[nearest] += PULSE_KICK
         moving = true
+        touched = true
         wake.trySend(Unit)
     }
 
@@ -271,8 +277,8 @@ internal class BubbleField(private val homes: FloatArray = HOMES) {
 
 /**
  * Draws [field] and runs its frames: at display rate while a touch settles, a few times a second
- * while it drifts, and none once the screen has been left alone for a while. The Compose frame
- * clock stops while the app is hidden, so no frame runs in the background either.
+ * while it drifts, and none until a touch reaches a bubble or once none has for a while. The
+ * Compose frame clock stops while the app is hidden, so no frame runs in the background either.
  */
 @Composable
 internal fun GlassBubbles(field: BubbleField, modifier: Modifier = Modifier) {
@@ -281,8 +287,9 @@ internal fun GlassBubbles(field: BubbleField, modifier: Modifier = Modifier) {
     val tick = remember { mutableIntStateOf(0) }
     LaunchedEffect(field, motion) {
         if (!motion) return@LaunchedEffect
-        var awakeUntil = SystemClock.uptimeMillis() + DRIFT_AWAKE_MS
+        var awakeUntil = 0L
         var last = 0L
+        var refreshedAt = 0L
         while (true) {
             if (field.touched) {
                 field.touched = false
@@ -291,6 +298,8 @@ internal fun GlassBubbles(field: BubbleField, modifier: Modifier = Modifier) {
             val drifting = SystemClock.uptimeMillis() < awakeUntil
             if (!field.moving) {
                 if (!drifting) {
+                    // Panes take the resting field before the loop sleeps.
+                    scene?.refresh()
                     field.wake.receive()
                     last = 0L
                     continue
@@ -302,11 +311,15 @@ internal fun GlassBubbles(field: BubbleField, modifier: Modifier = Modifier) {
             last = now
             field.step(dt, drift = drifting)
             tick.intValue++
-            // Panes cut from the wash would otherwise keep the frame they last drew.
-            scene?.refresh()
+            // A frame redraws only the bubbles' own layer; panes, which repaint the whole screen,
+            // follow a few times a second in case one keeps the frame it last drew.
+            if (now - refreshedAt >= PANE_REFRESH_NS) {
+                refreshedAt = now
+                scene?.refresh()
+            }
         }
     }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         tick.intValue // Reading the tick repaints only this canvas, never recomposes.
         if (size.minDimension <= 0f) return@Canvas
         field.layout(size.width, size.height, density)
@@ -412,8 +425,9 @@ private const val DEGREES_PER_RADIAN = 57.29578f
 private const val TAP_MS = 250L
 /** Drift frames are rare: the wander is a few dp a second. */
 private const val DRIFT_FRAME_MS = 83L
-/** How long the drift keeps going after the last touch before the field goes still. */
+/** How long the drift keeps going after the last touch on a bubble before the field goes still. */
 private const val DRIFT_AWAKE_MS = 30_000L
+private const val PANE_REFRESH_NS = 250_000_000L
 
 private val BubbleShade = Brush.radialGradient(
     0f to Color.Black.copy(alpha = 0.35f),
