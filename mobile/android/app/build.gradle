@@ -171,6 +171,11 @@ android {
             applicationIdSuffix = '.canary'
             versionNameSuffix = '-canary'
             buildConfigField 'boolean', 'UPDATER_ENABLED', 'false'
+            // SooFye: solo arm64 (todos los Android 12+ actuales); el APK cabe en 30 MB para pasarlo por chat.
+            ndk {
+                abiFilters.clear()
+                abiFilters += ['arm64-v8a']
+            }
         }
         // Local iteration with Canary sessions and optimized native code, without R8.
         canaryFast {
@@ -518,8 +523,8 @@ tasks.named('preBuild').configure { dependsOn 'copySlopAssets' }
 tasks.register('copyModelAssets', Sync) {
     from('../../../models/nirovi') { include 'nirovi_int8.ort' }
     from('../../../models/syvenu') { include 'syvenu.ort' }
-    // All-int8 Neuron graphs for MediaTek NPUs; Snapdragon's models ship in its add-on.
-    from('../../../models/npu/neuron') { include '*.npug'; into 'npu' }
+    // SooFye: sin los grafos Neuron de las NPU MediaTek (7 MB). Sin ellos la detección de la NPU falla
+    // y el análisis de las canciones se hace en la CPU, como en los teléfonos sin NPU.
     into layout.buildDirectory.dir('generated/modelAssets')
 }
 tasks.named('preBuild').configure { dependsOn 'copyModelAssets' }
