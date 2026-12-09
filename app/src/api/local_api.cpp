@@ -213,6 +213,7 @@ QJsonObject LocalApi::description() const {
           {"methods", QJsonArray{"state", "queue", "history", "mix.state", "play", "pause", "toggle", "stop", "next", "previous",
               "seek", "volume", "mute", "shuffle", "repeat", "queue.add", "queue.remove", "queue.move", "queue.clear",
               "queue.play", "queue.replace", "track.play", "request", "search", "home", "mixes", "playlist", "playlist.more",
-              "playlist.play", "album", "artist", "library", "playlists", "like", "mix.configure", "mix.best", "connect", "eq.get", "eq.set"}},
+              "playlist.play", "album", "artist", "library", "playlists", "like", "mix.configure", "mix.best", "connect", "eq.get", "eq.set",
+              "playlist.create", "playlist.add", "playlist.remove", "playlist.delete"}},
           {"discoveryFile", m_discoveryFile}};
 }

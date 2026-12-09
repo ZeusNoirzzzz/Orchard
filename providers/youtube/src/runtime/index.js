@@ -213,6 +213,19 @@ function parseAccountProfile(data) {
 const history = createRuntimeHistory();
 const library = createRuntimeLibrary();
 
+// The local API asks which listed playlists the account can edit; absent when YouTube does not say.
+function withEditable(load) {
+  return async (payload = {}) => {
+    if (!payload.markEditable) return load(payload);
+    const [result, ids] = await Promise.all([load(payload), library.editablePlaylistIds(payload).catch(() => null)]);
+    if (!ids) return result;
+    const mark = (items = []) => items.map((item) => item?.type !== 'playlist' ? item
+      : { ...item, editable: ids.has(String(item.browseId || '').replace(/^VL/, '')) });
+    return Array.isArray(result) ? mark(result)
+      : { ...result, sections: result.sections.map((section) => section.key === 'playlists' ? { ...section, items: mark(section.items) } : section) };
+  };
+}
+
 const methods = new Map([
   ['runtime.ping', async () => ({ ready: true })],
   ['runtime.fetch', async (payload = {}) => {
@@ -233,10 +246,10 @@ const methods = new Map([
   ['playback.resolveVideo', resolveVideoPlayback],
   ['playback.resolveHls', resolveHlsPlayback],
   ['catalog.home', loadHome],
-  ['catalog.library', loadLibrary],
+  ['catalog.library', withEditable(loadLibrary)],
   ['catalog.album', loadAlbum],
   ['catalog.artist', loadArtist],
-  ['catalog.playlists', loadPlaylists],
+  ['catalog.playlists', withEditable(loadPlaylists)],
   ['catalog.playlist', loadPlaylist],
   ['catalog.playlist.more', loadPlaylistPage],
   ['catalog.upNext', loadUpNext],

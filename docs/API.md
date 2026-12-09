@@ -75,7 +75,11 @@ Connections close after each HTTP response. Bodies are limited to 1 MiB.
 | `playlist`, `album`, `artist` | `id`: catalog browse ID. Returns catalog detail. |
 | `playlist.more` | YouTube `continuation` from a playlist page, optional integer `startIndex`. Returns the next page. |
 | `playlist.play` | `id`, optional boolean `shuffle`. Resolves the playlist/mix and plays it, preserving its continuation for queue loading. |
-| `library`, `playlists` | Catalog library or saved playlists. YouTube `playlists` returns an array; Apple Music returns `{items}`. |
+| `library`, `playlists` | Catalog library or saved playlists. YouTube `playlists` returns an array; Apple Music returns `{items}`. YouTube playlist items (in `playlists` and the `library` `playlists` section) carry `editable: true` when the signed-in account can edit them, `false` otherwise; the field is absent when YouTube does not list the account's playlists. `playlist` detail always carries `editable`, and its tracks carry `setVideoId` (the row's entry id, used by `playlist.remove`). |
+| `playlist.create` | YouTube Music only. `title` (1–150 characters), optional `description` (up to 5000), `privacy`: `PRIVATE` (default), `UNLISTED`, `PUBLIC`, optional `tracks` (up to 200). Returns `{id, title}`; `id` is a browse ID for `playlist`. |
+| `playlist.add` | YouTube Music only. `id`: a playlist the account can edit; `tracks` (1–200). Songs already in the playlist are skipped. Returns `{added}`, the number of distinct video IDs sent. |
+| `playlist.remove` | YouTube Music only. `id`; `tracks` (1–200): rows from `playlist` as `{id, setVideoId}` (`setVideoId` is looked up when omitted; a repeated song needs it to pick the row). Returns `{removed}`. |
+| `playlist.delete` | YouTube Music only. `id`: a playlist the account can edit. Deletes it from YouTube Music. Returns `{ok: true}`. |
 | `mix.state` | Desktop crossfade settings, active transition/progress/incoming track, adaptive mix availability/status/style/BPM, and Best Mix download/analysis progress, error, and tempos. |
 | `mix.configure` | Optional `crossfadeEnabled`, `gaplessEnabled`, integer `duration` (1–12 seconds), `mode` (`standard`/`adaptive`). Applies desktop settings. |
 | `mix.best` | Start/cancel Best Mix or restore queue order, matching the app button. Requires local playback. |
@@ -91,6 +95,17 @@ mix settings/status and likes describe this desktop. Catalog calls, `request`, a
 playback use the music source chosen in Settings, General (YouTube Music or Apple
 Music). Apple Music tracks (`am.` IDs) play only while Apple Music is selected and
 connected; a request whose source changes mid-call returns `source_changed`.
+
+Playlist changes use the same YouTube Music writes as the app's playlist picker and
+refresh the app's playlists and library. In `playlist.create` and `playlist.add`, each
+track is a YouTube video ID (11 characters, saved as is) or a playable normalized track;
+a music video row is saved as the album audio version playback would open, which costs
+one search per row, so very large video batches can reach the 30 second `timeout`
+while YouTube still completes the write. They fail with `provider_unavailable` (409)
+when signed out, `unavailable` (409) when the account cannot edit the playlist,
+`unsupported` (409) while Apple Music is selected, `offline` (409) in offline mode, and
+`provider_error` (502) when YouTube rejects the change. Editing a playlist's name or
+description is not available.
 
 Use normalized track objects returned by search/detail. A track needs an `id` and
 `type` of `song`, `track`, or `video`; omitted `type` defaults to `song` for direct

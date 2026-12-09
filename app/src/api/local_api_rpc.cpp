@@ -62,7 +62,7 @@ void LocalApi::dispatch(const QString &method, const QJsonObject &params, Reply 
   else if (method == "eq.get") reply(200, success(eqState()));
   else if (method == "eq.set") equalizer(params, reply);
   else if (method == "request") songRequest(params, reply);
-  else if (!control(method, params, reply) && !catalog(method, params, reply))
+  else if (!control(method, params, reply) && !catalog(method, params, reply) && !playlistEdit(method, params, reply))
     reply(404, failure("unknown_method", "Unknown API method: " + method));
 }
 

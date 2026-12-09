@@ -274,3 +274,35 @@ test('removing finds an entry past the first page of a long playlist', async () 
   assert.deepEqual(yt.calls.filter((call) => call.endpoint === 'browse').map((call) => call.body.continuation || call.body.browseId),
     ['VLPLmine', 'page2']);
 });
+
+test('local API batches resolve rows, keep raw ids and edit in one request', async () => {
+  const yt = fakeYouTube({
+    search: () => searchResponse('albumaudio1'),
+    'playlist/create': () => response({ playlistId: 'PLnew' }),
+    'playlist/get_add_to_playlist': () => options(),
+    'browse/edit_playlist': () => response({ status: 'STATUS_SUCCEEDED' })
+  });
+  const library = createRuntimeLibrary(yt.fetchImpl);
+  const created = await library.createPlaylist({ session, title: 'Mix', description: 'Hi', privacy: 'UNLISTED',
+    tracks: [videoRow, 'rawvideo001', 'rawvideo001'] });
+  assert.equal(created.playlistId, 'PLnew');
+  const create = yt.calls.find((call) => call.endpoint === 'playlist/create').body;
+  assert.deepEqual(create.videoIds, ['albumaudio1', 'rawvideo001']);
+  assert.equal(create.privacyStatus, 'UNLISTED');
+  assert.equal(create.description, 'Hi');
+
+  const added = await library.addToPlaylist({ session, playlistId: 'VLPLmine', tracks: ['rawvideo001', 'rawvideo002'] });
+  assert.deepEqual(added.videoIds, ['rawvideo001', 'rawvideo002']);
+  assert.equal(yt.calls.at(-1).body.actions.length, 2);
+  await assert.rejects(library.addToPlaylist({ session, playlistId: 'PLother', tracks: ['rawvideo001'] }), /cannot be edited/);
+
+  const removed = await library.removeFromPlaylist({ session, playlistId: 'PLmine',
+    tracks: [{ id: 'rawvideo001', setVideoId: 'SET1' }, { id: 'rawvideo002', setVideoId: 'SET2' }] });
+  assert.equal(removed.removed.length, 2);
+  assert.deepEqual(yt.calls.at(-1).body.actions.map((action) => action.setVideoId), ['SET1', 'SET2']);
+
+  await assert.rejects(library.removeFromPlaylist({ session, playlistId: 'PLother', tracks: [{ id: 'rawvideo001', setVideoId: 'S' }] }),
+    /cannot be edited/);
+  await assert.rejects(library.deletePlaylist({ session, playlistId: 'PLother', requireEditable: true }), /cannot be edited/);
+  assert.deepEqual([...await library.editablePlaylistIds({ session })], ['PLmine']);
+});

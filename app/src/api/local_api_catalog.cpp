@@ -20,8 +20,10 @@
 
 #include "auth/auth_manager.h"
 #include "connect/connect_service.h"
+#include "home/home_controller.h"
 #include "integrations/apple_music.h"
 #include "integrations/catalog_source.h"
+#include "library/library_actions.h"
 #include "offline/offline_library.h"
 #include "playback/playback_controller.h"
 #include "providers/youtube/youtube_provider.h"
@@ -29,6 +31,7 @@
 #include <QJsonArray>
 #include <QDeadlineTimer>
 #include <QPointer>
+#include <QRegularExpression>
 #include <cmath>
 
 void LocalApi::providerCall(const QString &method, QJsonObject params, Reply reply) {
@@ -106,7 +109,80 @@ bool LocalApi::catalog(const QString &method, const QJsonObject &p, const Reply 
     if (!start.isUndefined() && (!start.isDouble() || start.toDouble() < 0 || start.toDouble() > 100000 || std::floor(start.toDouble()) != start.toDouble()))
       return bad("startIndex must be a nonnegative integer");
     providerCall("catalog.playlist.more", {{"continuation", p.value("continuation")}, {"startIndex", start.toInt()}}, done);
-  } else providerCall("catalog." + method, {}, done);
+  } else providerCall("catalog." + method, method == "home" ? QJsonObject{} : QJsonObject{{"markEditable", true}}, done);
+  return true;
+}
+
+// The same provider writes as the playlist picker, then the same list refreshes.
+bool LocalApi::playlistEdit(const QString &method, const QJsonObject &p, const Reply &reply) {
+  if (method != "playlist.create" && method != "playlist.add" && method != "playlist.remove" && method != "playlist.delete") return false;
+  const auto bad = [&](const QString &message) { reply(400, failure("invalid_params", message)); return true; };
+  static const QRegularExpression videoIdPattern(QStringLiteral("^[A-Za-z0-9_-]{11}$"));
+  const auto videoId = [](const QJsonValue &value) { return value.isString() && videoIdPattern.match(value.toString()).hasMatch(); };
+  const bool create = method == "playlist.create";
+  const bool remove = method == "playlist.remove";
+  const QString id = p.value("id").toString().trimmed();
+  const QString title = p.value("title").toString().trimmed();
+  const QString privacy = p.contains("privacy") ? p.value("privacy").toString() : QStringLiteral("PRIVATE");
+  if (!create && (!p.value("id").isString() || id.isEmpty() || id.size() > 512)) return bad("id must contain a playlist browse id");
+  if (create && (!p.value("title").isString() || title.isEmpty() || title.size() > 150)) return bad("title must contain 1 to 150 characters");
+  if (create && p.contains("description") && (!p.value("description").isString() || p.value("description").toString().size() > 5000))
+    return bad("description must be a string of at most 5000 characters");
+  if (create && !QStringList{"PRIVATE", "UNLISTED", "PUBLIC"}.contains(privacy)) return bad("privacy must be PRIVATE, UNLISTED or PUBLIC");
+  const bool needsTracks = method == "playlist.add" || remove;
+  const auto tracks = p.value("tracks").toArray();
+  if ((needsTracks || (create && p.contains("tracks"))) &&
+      (!p.value("tracks").isArray() || tracks.size() > 200 || (needsTracks && tracks.isEmpty())))
+    return bad(needsTracks ? "tracks must contain 1 to 200 tracks" : "tracks must contain at most 200 tracks");
+  QJsonArray items;
+  for (const auto &item : tracks) {
+    const auto row = item.toObject();
+    if (remove) {
+      if (!item.isObject() || !videoId(row.value("id")) ||
+          (row.contains("setVideoId") && (!row.value("setVideoId").isString() || row.value("setVideoId").toString().isEmpty())))
+        return bad("Every track must be a row from playlist with its id and setVideoId");
+      items.append(QJsonObject{{"id", row.value("id")}, {"setVideoId", row.value("setVideoId").toString()}});
+    } else if (videoId(item)) items.append(item);
+    else if (item.isObject() && videoId(row.value("id")) && !row.value("unplayable").toBool() &&
+             QStringList{"song", "track", "video"}.contains(row.value("type").toString("song"))) {
+      // Reuse the id playback already opened for this row, as the picker does.
+      const QString known = m_playback->playbackVideoId(row.value("id").toString());
+      items.append(known.isEmpty() ? QJsonValue(QJsonObject::fromVariantMap(PlaybackController::sanitizeTrack(row.toVariantMap()))) : QJsonValue(known));
+    } else return bad("Every track must be a YouTube video id or a playable YouTube track");
+  }
+  if (m_offline->offline()) { reply(409, failure("offline", "Playlist changes need a connection")); return true; }
+  if (m_source->apple()) { reply(409, failure("unsupported", "Playlist changes through the API support YouTube Music only")); return true; }
+  if (!m_auth->isSignedIn()) { reply(409, failure("provider_unavailable", "Sign in to YouTube Music first")); return true; }
+  if (AppleMusic::isAppleMusicId(id)) return bad("Use a YouTube Music playlist id");
+  QJsonObject payload{{"playlistId", id}, {"tracks", items}, {"requireEditable", true}};
+  if (create) payload = QJsonObject{{"title", title}, {"description", p.value("description").toString()}, {"privacy", privacy}, {"tracks", items}};
+  const QPointer<LocalApi> self(this);
+  providerCall("library." + method, payload, [self, reply, method](int status, const QJsonObject &body) {
+    if (!self) return;
+    if (status != 200) {
+      const QString message = body.value("error").toObject().value("message").toString();
+      if (message.contains("cannot be edited")) reply(409, failure("unavailable", message));
+      else reply(status, body);
+      return;
+    }
+    const auto result = body.value("result").toObject();
+    QJsonObject answer{{"ok", true}};
+    if (method == "playlist.create") answer = QJsonObject{{"id", "VL" + result.value("playlistId").toString()}, {"title", result.value("title")}};
+    else if (method == "playlist.add") answer = QJsonObject{{"added", int(result.value("videoIds").toArray().size())}};
+    else if (method == "playlist.remove") {
+      const auto removed = result.value("removed").toArray();
+      // Open playlist pages drop the rows, as after the engine's own removal.
+      for (const auto &row : removed)
+        emit self->m_library->removedFromPlaylist(result.value("playlistId").toString(), row.toObject().value("setVideoId").toString(),
+                                                  row.toObject().value("videoId").toString());
+      answer = QJsonObject{{"removed", int(removed.size())}};
+    }
+    self->m_home->refreshPlaylists();
+    self->m_home->refreshLibrary();
+    // Library listings can trail the write by a few seconds; read them again once it settles.
+    QTimer::singleShot(3000, self.data(), [self] { if (self) { self->m_home->refreshPlaylists(); self->m_home->refreshLibrary(); } });
+    reply(200, success(answer));
+  });
   return true;
 }
 

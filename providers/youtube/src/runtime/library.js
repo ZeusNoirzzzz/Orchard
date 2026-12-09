@@ -94,6 +94,26 @@ async function targetVideoId(payload, fetchImpl) {
 // host can answer the picker with an empty list, so it is only the fallback.
 const playlistOrigins = ['https://www.youtube.com', 'https://music.youtube.com'];
 
+// The local API sends tracks as video ids or track rows; rows resolve like single writes.
+async function videoIdsFor(tracks, fetchImpl) {
+  const ids = new Array(tracks.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < tracks.length) {
+      const index = next++;
+      const item = tracks[index];
+      ids[index] = typeof item === 'string' ? clean(item) : await targetVideoId({ track: item }, fetchImpl);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  return [...new Set(ids.filter(Boolean))];
+}
+
+const privacyStatuses = ['PRIVATE', 'UNLISTED', 'PUBLIC'];
+
+// Any public video works: the picker lists every playlist the account can edit.
+const probeVideoId = 'jNQXAC9IVRw';
+
 async function addToPlaylistOptions(requests, videoId) {
   let answered = false;
   let lastError;
@@ -116,6 +136,17 @@ export function createRuntimeLibrary(fetchImpl = globalThis.fetch) {
   const requestFor = (payload) => createBrowseRequest(payload.session || {}, {}, fetchImpl);
   const playlistRequestsFor = (payload) => playlistOrigins.map((origin) =>
     createBrowseRequest(payload.session || {}, { origin }, fetchImpl));
+
+  async function editablePlaylistIds(payload = {}) {
+    const ids = new Set((await addToPlaylistOptions(playlistRequestsFor(payload), probeVideoId)).map((item) => item.id));
+    return ids.size ? ids : null;
+  }
+
+  // The local API may name any playlist; refuse ones the picker says the account cannot edit.
+  async function assertEditable(payload, id) {
+    const ids = await editablePlaylistIds(payload).catch(() => null);
+    if (ids && !ids.has(id)) throw new Error('This playlist cannot be edited.');
+  }
 
   return {
     likeStatus: async (payload = {}) => {
@@ -144,9 +175,29 @@ export function createRuntimeLibrary(fetchImpl = globalThis.fetch) {
       }
     },
 
+    // Ids of every playlist the account can edit, from the same picker the UI uses; null when it lists none.
+    editablePlaylistIds,
+
     addToPlaylist: async (payload = {}) => {
       const id = playlistId(payload.playlistId);
       if (!id) throw new Error('Choose a playlist first.');
+      if (Array.isArray(payload.tracks)) {
+        const videoIds = await videoIdsFor(payload.tracks, fetchImpl);
+        if (!videoIds.length) throw new Error('Playlist or track information is missing.');
+        const requests = playlistRequestsFor(payload);
+        try {
+          const options = await addToPlaylistOptions(requests, videoIds[0]).catch(() => []);
+          if (options.length && !options.some((item) => item.id === id)) throw new Error('This playlist cannot be edited.');
+          const data = await requests[0]({
+            playlistId: id,
+            actions: videoIds.map((addedVideoId) => ({ action: 'ACTION_ADD_VIDEO', addedVideoId, dedupeOption: 'DEDUPE_OPTION_SKIP' }))
+          }, 'browse/edit_playlist');
+          if (data.status && data.status !== 'STATUS_SUCCEEDED') throw new Error('YouTube did not add the songs.');
+        } catch (error) {
+          throw writeError(error, 'Could not add the songs.');
+        }
+        return { playlistId: id, videoIds, title: clean(payload.title) };
+      }
       const videoId = await targetVideoId(payload, fetchImpl);
       const requests = playlistRequestsFor(payload);
       try {
@@ -169,6 +220,27 @@ export function createRuntimeLibrary(fetchImpl = globalThis.fetch) {
     // the music video itself, and setVideoId picks one entry when a song repeats.
     removeFromPlaylist: async (payload = {}) => {
       const id = playlistId(payload.playlistId);
+      if (id && Array.isArray(payload.tracks)) {
+        const [request] = playlistRequestsFor(payload);
+        try {
+          await assertEditable(payload, id);
+          const removed = [];
+          for (const track of payload.tracks) {
+            const videoId = clean(track?.id);
+            const setVideoId = clean(track?.setVideoId) || (videoId ? await findEntry(request, id, videoId) : '');
+            if (!videoId || !setVideoId) throw new Error('A song is not in that playlist anymore.');
+            if (!removed.some((item) => item.setVideoId === setVideoId)) removed.push({ videoId, setVideoId });
+          }
+          const data = await request({
+            playlistId: id,
+            actions: removed.map(({ videoId, setVideoId }) => ({ action: 'ACTION_REMOVE_VIDEO', removedVideoId: videoId, setVideoId }))
+          }, 'browse/edit_playlist');
+          if (data.status && data.status !== 'STATUS_SUCCEEDED') throw new Error('YouTube did not remove the songs.');
+          return { playlistId: id, removed, title: clean(payload.title) };
+        } catch (error) {
+          throw writeError(error, 'Could not remove the songs.');
+        }
+      }
       const videoId = clean(payload.track?.id);
       if (!id || !videoId) throw new Error('Playlist or track information is missing.');
       const [request] = playlistRequestsFor(payload);
@@ -225,6 +297,7 @@ export function createRuntimeLibrary(fetchImpl = globalThis.fetch) {
       const id = playlistId(payload.playlistId);
       if (!id) throw new Error('Playlist information is missing.');
       try {
+        if (payload.requireEditable) await assertEditable(payload, id);
         await playlistRequestsFor(payload)[0]({ playlistId: id }, 'playlist/delete');
       } catch (error) {
         throw writeError(error, 'Could not delete the playlist.');
@@ -265,16 +338,19 @@ export function createRuntimeLibrary(fetchImpl = globalThis.fetch) {
       if (!title) throw new Error('Enter a playlist name.');
       // A track seeds the playlist; without one it starts empty, like the sidebar's "New Playlist".
       const seeded = Boolean(clean(payload.videoId) || payload.track);
-      const videoId = seeded ? await targetVideoId(payload, fetchImpl) : '';
+      const videoIds = Array.isArray(payload.tracks) ? await videoIdsFor(payload.tracks, fetchImpl)
+        : seeded ? [await targetVideoId(payload, fetchImpl)] : [];
+      const description = clean(payload.description);
       try {
         const data = await playlistRequestsFor(payload)[0]({
           title,
-          privacyStatus: 'PRIVATE',
-          videoIds: videoId ? [videoId] : []
+          ...(description ? { description } : {}),
+          privacyStatus: privacyStatuses.includes(payload.privacy) ? payload.privacy : 'PRIVATE',
+          videoIds
         }, 'playlist/create');
         const id = playlistId(data.playlistId);
         if (!id) throw new Error('YouTube did not create the playlist.');
-        return { playlistId: id, videoId, title };
+        return { playlistId: id, videoId: videoIds[0] || '', title };
       } catch (error) {
         throw writeError(error, 'Could not create the playlist.');
       }

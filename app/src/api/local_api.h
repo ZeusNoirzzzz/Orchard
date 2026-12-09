@@ -76,6 +76,7 @@ private:
   void dispatch(const QString &method, const QJsonObject &params, Reply reply);
   bool control(const QString &method, const QJsonObject &params, const Reply &reply);
   bool catalog(const QString &method, const QJsonObject &params, const Reply &reply);
+  bool playlistEdit(const QString &method, const QJsonObject &params, const Reply &reply);
   void providerCall(const QString &method, QJsonObject params, Reply reply);
   void songRequest(const QJsonObject &params, Reply reply);
   void equalizer(const QJsonObject &params, const Reply &reply);
