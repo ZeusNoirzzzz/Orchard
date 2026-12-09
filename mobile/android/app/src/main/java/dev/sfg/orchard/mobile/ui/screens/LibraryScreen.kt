@@ -226,6 +226,7 @@ fun LibraryScreen(
                     downloads = filtered,
                     totalBytesUsed = totalBytesUsed,
                     onPlay = onPlay,
+                    onPlayAll = onPlayAll,
                     onRemoveDownload = { id -> onRemoveDownloadTrack?.invoke(id) },
                 )
             }

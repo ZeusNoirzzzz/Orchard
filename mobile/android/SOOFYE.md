@@ -24,5 +24,7 @@ Cambios respecto de Orchard (diciembre de 2026):
   late con un toque y vuelven a su sitio con un rebote; quietas si Android tiene las
   animaciones apagadas. La portada deformada detrás de Inicio, Ajustes y Biblioteca solo
   aparece con "Animated background".
+- Sin conexión, la reproducción automática sigue con otras canciones descargadas en vez de
+  parar al final de la canción, y la lista de descargas tiene "Play" y "Shuffle".
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.

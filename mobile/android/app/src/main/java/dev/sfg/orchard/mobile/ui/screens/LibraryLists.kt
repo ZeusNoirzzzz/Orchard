@@ -174,6 +174,7 @@ internal fun LazyListScope.downloadsList(
     downloads: List<DownloadItem>,
     totalBytesUsed: Long,
     onPlay: (Track) -> Unit,
+    onPlayAll: (tracks: List<Track>, shuffle: Boolean) -> Unit,
     onRemoveDownload: (String) -> Unit,
 ) {
     val completed = downloads.filter { it.status == DownloadStatus.COMPLETED }
@@ -186,6 +187,11 @@ internal fun LazyListScope.downloadsList(
             ShelfEmpty(Icons.Rounded.Download, "No downloaded tracks", "Tap the download icon on any track, album, or playlist to listen offline."),
         )
         return
+    }
+
+    if (completed.isNotEmpty()) {
+        val tracks = completed.map { it.track }
+        item(key = "downloads:play") { LibraryPlayButtons({ onPlayAll(tracks, false) }, { onPlayAll(tracks, true) }) }
     }
 
     if (active.isNotEmpty()) {

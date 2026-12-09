@@ -126,7 +126,12 @@ internal class AutoplayController(
         if (trigger.remaining > REFILL_THRESHOLD) return
         // Local files have no "up next" on YouTube; the queue ends when it ends.
         if (dev.sfg.orchard.mobile.local.isLocalTrackId(trigger.seedId)) return
-        if (trigger.seedId.isBlank() || !graph.networkMonitor.isOnline.value) return
+        if (trigger.seedId.isBlank()) return
+        if (!graph.networkMonitor.isOnline.value) {
+            // The radio needs the network; offline the queue carries on through the downloads.
+            if (!fromStation) appendDownloads()
+            return
+        }
         if (trigger.seedId == seedInFlight || trigger.seedId == exhaustedSeed) return
 
         seedInFlight = trigger.seedId
@@ -141,7 +146,11 @@ internal class AutoplayController(
                 }
             }
                 .onSuccess { candidates -> append(trigger.seedId, candidates, generated = !fromStation) }
-                .onFailure { mutableError.value = it.message ?: "Could not load Autoplay recommendations." }
+                .onFailure {
+                    mutableError.value = it.message ?: "Could not load Autoplay recommendations."
+                    // A connection that reports online but carries nothing still has the downloads.
+                    if (!fromStation) appendDownloads()
+                }
             mutableLoading.value = false
             seedInFlight = ""
         }
@@ -164,6 +173,23 @@ internal class AutoplayController(
         }
         // Appended, never written back as a whole tail: the tail in this snapshot is already stale.
         local.appendUpcoming(additions, TOTAL_LIMIT)
+    }
+
+    /**
+     * Downloaded songs not yet queued, shuffled. Never marks the seed exhausted, so the radio takes
+     * over again once the phone is back online; once every download is queued the queue ends.
+     */
+    private fun appendDownloads() {
+        val snapshot = playback.value
+        val onDisk = graph.downloads.downloadedTrackIds.value
+        val downloads = graph.downloads.downloads.value.values
+            .filter { it.track.id in onDisk }
+            .map { it.track }
+            .shuffled()
+        val additions = AutoplayRecommendations
+            .select(snapshot.queue + listOfNotNull(snapshot.currentTrack), downloads, QUEUE_LIMIT)
+            .map { it.copy(autoplayGenerated = true) }
+        if (additions.isNotEmpty()) local.appendUpcoming(additions, TOTAL_LIMIT)
     }
 
     private companion object {
