@@ -142,7 +142,11 @@ internal fun AppearancePage(
     onHomeLayout: () -> Unit,
 ) {
     SectionLabel("Colours")
-    SettingsPanel(index = 1) { ColourSourceRow(settings, onSettings) }
+    SettingsPanel(index = 1) {
+        ColourSourceRow(settings, onSettings)
+        PanelDivider()
+        AppIconRow()
+    }
 
     SectionLabel("Home", 2)
     SettingsPanel(index = 3) {

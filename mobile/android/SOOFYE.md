@@ -30,5 +30,15 @@ Cambios respecto de Orchard (diciembre de 2026):
   siguiente canción guardada en el teléfono. La lista de descargas tiene "Play" y "Shuffle".
 - Cada descarga guarda su portada, así que el estéreo del coche, el reloj y la pantalla de
   bloqueo la muestran también sin conexión; las descargas anteriores la reciben cuando hay red.
+- Más cristal: hojas, diálogos y menús con un vidrio esmerilado cálido y borde claro; buscador,
+  filtros, selectores y tarjetas de Biblioteca, Búsqueda, Ajustes, Bienvenida e inicios de
+  sesión pasan a paneles de cristal.
+- Reproductor: anterior, reproducir, siguiente, la barra de letra, portada y cola y el botón de
+  modos son de cristal; la pantalla del video usa el fondo del reproductor, con la barra
+  superior y la tarjeta "a continuación" en cristal.
+- Inicio termina con "Canciones más escuchadas" y "Géneros y estados de ánimo" de YouTube
+  Music; el proveedor de YouTube ahora lee los botones de géneros y estados de ánimo.
+- Icono del lanzador de cristal (con capa monocroma para iconos temáticos); en Ajustes >
+  Appearance > "Icono de la app" se puede volver al de vinilo.
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.
