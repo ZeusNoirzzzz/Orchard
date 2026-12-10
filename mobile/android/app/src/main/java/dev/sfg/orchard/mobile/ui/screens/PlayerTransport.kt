@@ -256,7 +256,7 @@ private val PillShape = RoundedCornerShape(percent = 50)
 private val PILL_HEIGHT = 56.dp
 
 // Translucent like the main dock's selected indicator, so the glass still reads through the tint.
-private const val PLAY_TINT_ALPHA = 0.42f
+internal const val PLAY_TINT_ALPHA = 0.42f
 private const val SIDE_WEIGHT = 1f
 private const val PLAY_WEIGHT = 1f
 private const val PRESSED_GROWTH = 1.3f

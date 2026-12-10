@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.playback.smart.npu.NpuSupport
 import dev.sfg.orchard.mobile.playback.smart.npu.NpuVendor
@@ -119,16 +121,13 @@ internal fun NpuDialogHost(settings: OrchardSettings, onSettings: (OrchardSettin
 @Composable
 private fun NpuOfferDialog(brand: String, downloadMb: Long?, downloading: Boolean, onAccept: () -> Unit, onDecline: () -> Unit) {
     NpuDialog(Icons.Rounded.Memory, pulse = downloading, onDismiss = if (downloading) null else onDecline) {
-        DialogTitle("WOAH THERE!")
+        DialogTitle(stringResource(R.string.npu_offer_title))
         Spacer(Modifier.height(10.dp))
-        DialogBody(
-            "Your device has a supported $brand NPU, a chip built for AI. Adaptive Mix can use it to find " +
-                "beats and vocals, so mixes are ready sooner and use less battery than on the CPU.",
-        )
+        DialogBody(stringResource(R.string.npu_offer_body, brand))
         if (downloadMb != null) {
             Spacer(Modifier.height(10.dp))
             Text(
-                if (downloading) "Downloading NPU support…" else "One-time download, about $downloadMb MB",
+                if (downloading) stringResource(R.string.npu_downloading) else stringResource(R.string.npu_download_size, downloadMb),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = LocalAccent.current,
             )
@@ -142,10 +141,10 @@ private fun NpuOfferDialog(brand: String, downloadMb: Long?, downloading: Boolea
             )
             return@NpuDialog
         }
-        PrimaryButton(if (downloadMb != null) "Download and enable now" else "Enable", onAccept)
+        PrimaryButton(stringResource(if (downloadMb != null) R.string.npu_download_enable else R.string.npu_enable), onAccept)
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = onDecline, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(44.dp)) {
-            Text("Not now", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = CanopyColors.Muted)
+            Text(stringResource(R.string.common_not_now), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = CanopyColors.Muted)
         }
     }
 }
@@ -153,9 +152,9 @@ private fun NpuOfferDialog(brand: String, downloadMb: Long?, downloading: Boolea
 @Composable
 private fun NpuCompilingDialog(brand: String) {
     NpuDialog(Icons.Rounded.Memory, pulse = true, onDismiss = null) {
-        DialogTitle("Optimizing for your NPU")
+        DialogTitle(stringResource(R.string.npu_compiling_title))
         Spacer(Modifier.height(10.dp))
-        DialogBody("SooFye is preparing Adaptive Mix's models for your $brand NPU. This only happens once.")
+        DialogBody(stringResource(R.string.npu_compiling_body, brand))
         Spacer(Modifier.height(18.dp))
         LinearProgressIndicator(
             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
@@ -168,11 +167,11 @@ private fun NpuCompilingDialog(brand: String) {
 @Composable
 private fun NpuErrorDialog(message: String, onDismiss: () -> Unit) {
     NpuDialog(Icons.Rounded.ErrorOutline, pulse = false, onDismiss = onDismiss, tint = CanopyColors.Danger) {
-        DialogTitle("NPU support")
+        DialogTitle(stringResource(R.string.settings_npu))
         Spacer(Modifier.height(10.dp))
         DialogBody(message)
         Spacer(Modifier.height(20.dp))
-        PrimaryButton("OK", onDismiss)
+        PrimaryButton(stringResource(R.string.common_ok), onDismiss)
     }
 }
 

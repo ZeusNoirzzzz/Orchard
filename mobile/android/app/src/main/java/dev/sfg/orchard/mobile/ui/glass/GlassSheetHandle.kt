@@ -37,9 +37,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.sfg.orchard.connect.R
 
 /**
  * Bottom sheet drag handle that also lights the sheet's rounded top edge like a glass rim.
@@ -49,11 +51,12 @@ import androidx.compose.ui.unit.dp
 fun GlassSheetHandle() {
     // Sheets take their top corners from the theme's extra large shape.
     val corner = MaterialTheme.shapes.extraLarge.topStart
+    val label = stringResource(R.string.common_drag_handle)
     Box(
         Modifier
             .fillMaxWidth()
             .height(36.dp)
-            .semantics { contentDescription = "Drag handle" }
+            .semantics { contentDescription = label }
             .drawBehind {
                 val stroke = 1.dp.toPx()
                 val radius = corner.toPx(size, this)

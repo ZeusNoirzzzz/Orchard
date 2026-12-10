@@ -140,12 +140,12 @@ fun LocalSong.toTrack(): Track {
  * A playlist kept on this phone, shaped like a saved one so shared cards and the playlist picker can
  * show it. Pass [snapshot] when the songs themselves are needed, e.g. to grey out duplicates.
  */
-fun LocalPlaylist.toPlaylist(snapshot: LocalSnapshot? = null): Playlist {
+fun LocalPlaylist.toPlaylist(author: String, snapshot: LocalSnapshot? = null): Playlist {
     val count = trackIds.size
     return Playlist(
         id = id,
         title = title,
-        author = "This phone",
+        author = author,
         artworkUrl = formatLocalFileUri(artworkPath),
         description = description,
         tracks = snapshot?.let { snap -> trackIds.mapNotNull { snap.songsById[it]?.toTrack() } }.orEmpty(),

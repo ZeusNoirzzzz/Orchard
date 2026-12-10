@@ -253,7 +253,8 @@ internal fun DownloadingRow(
                 )
             } else if (item.status == DownloadStatus.FAILED) {
                 Text(
-                    item.errorMessage.ifBlank { stringResource(R.string.downloads_failed_item) },
+                    // The stored reason is the downloader's English detail, kept for the logs.
+                    stringResource(R.string.downloads_failed_item),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 1,

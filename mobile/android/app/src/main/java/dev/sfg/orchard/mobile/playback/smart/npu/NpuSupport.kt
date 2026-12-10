@@ -7,6 +7,8 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.util.AtomicFile
 import android.util.Log
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -76,7 +78,7 @@ internal object NpuSupport {
         thread(name = "orchard-npu") {
             val release = NpuAddon.release(device.arch)
             if (release == null) {
-                mutable.update { it.copy(downloading = false, error = "NPU support is not available to download right now.") }
+                mutable.update { it.copy(downloading = false, error = AppLanguage.text(app, R.string.npu_error_unavailable)) }
                 return@thread
             }
             NpuAddon.download(app, device.arch, release) { failure ->
@@ -190,7 +192,7 @@ internal object NpuSupport {
     private fun fail(reason: String, cache: File): Long {
         Log.w(TAG, "NPU unavailable: $reason")
         cache.deleteRecursively()
-        mutable.update { it.copy(error = "Your NPU could not run Adaptive Mix's models, so it stays on the CPU.") }
+        mutable.update { it.copy(error = AppLanguage.text(app, R.string.npu_error_failed)) }
         return 0L
     }
 

@@ -65,6 +65,7 @@ private val entries = listOf(
     SettingsEntry(R.string.settings_find_home_layout, R.string.settings_find_home_layout_sub, SettingsPage.Appearance, "sections home"),
     SettingsEntry(R.string.settings_find_gestures, R.string.settings_find_gestures_sub, SettingsPage.Appearance),
     SettingsEntry(R.string.settings_find_system_colours, R.string.settings_find_system_colours_sub, SettingsPage.Appearance, "theme material you accent"),
+    SettingsEntry(R.string.icon_title, R.string.icon_subtitle, SettingsPage.Appearance, "icono icon vidrio vinilo glass vinyl launcher"),
     SettingsEntry(R.string.settings_find_animated_artwork, R.string.settings_find_animated_artwork_sub, SettingsPage.Artwork, "motion cover"),
     SettingsEntry(R.string.settings_find_artwork_order, R.string.settings_find_artwork_order_sub, SettingsPage.Artwork, "mirror m8tec boidu spotify canvas"),
     SettingsEntry(R.string.settings_find_artwork_download, R.string.settings_find_artwork_download_sub, SettingsPage.Artwork),
@@ -93,6 +94,8 @@ private val entries = listOf(
     SettingsEntry(R.string.settings_find_non_music, R.string.settings_find_non_music_sub, SettingsPage.Mixing, "sponsorblock intro skit"),
     SettingsEntry(R.string.settings_find_ai_music, R.string.settings_find_ai_music_sub, SettingsPage.Mixing, "slop ai"),
     SettingsEntry(R.string.settings_find_sd_card, R.string.settings_find_sd_card_sub, SettingsPage.Storage, "sd card offline"),
+    // The language row sits on the hub itself.
+    SettingsEntry(R.string.settings_language_title, R.string.settings_language_subtitle, SettingsPage.Home, "idioma language español spanish english inglés"),
 )
 
 /** Case-insensitive match on every word of [query] against title, subtitle (in [text]'s language) and keywords. */

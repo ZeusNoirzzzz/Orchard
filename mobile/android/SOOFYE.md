@@ -39,10 +39,14 @@ Cambios respecto de Orchard (diciembre de 2026):
 - Inicio termina con "Canciones más escuchadas" y "Géneros y estados de ánimo" de YouTube
   Music; el proveedor de YouTube ahora lee los botones de géneros y estados de ánimo.
 - Icono del lanzador de cristal (con capa monocroma para iconos temáticos); en Ajustes >
-  Appearance > "Icono de la app" se puede volver al de vinilo.
+  Apariencia > Colores > "Icono de SooFye" se puede volver al de vinilo. Al instalar esta versión
+  encima de la anterior, el lanzador puede quitar el icono de SooFye de la pantalla de inicio: se
+  vuelve a poner desde la lista completa del lanzador.
 - Idioma: SooFye abre en español aunque el teléfono esté en otro idioma; en Ajustes > General > "Idioma"
-  se elige "Español" o "English" y la pantalla se rehace en el idioma nuevo. Los textos de las pantallas,
-  los avisos, las notificaciones y las descripciones para lectores de pantalla salen de
-  `res/values/strings.xml` (inglés) y `res/values-es/strings.xml` (español).
+  se elige "Español" o "English" y la pantalla se rehace en el idioma nuevo. Casi todos los textos de
+  las pantallas, los avisos, las notificaciones y las descripciones para lectores de pantalla salen de
+  `res/values/strings.xml` (inglés) y `res/values-es/strings.xml` (español); quedan en inglés
+  "Unknown artist" (canciones sin artista) y pantallas que SooFye no muestra (Apple Music,
+  actualizaciones).
 - El APK de prueba se compila con el workflow "Android Canary Build" (variante `canary`,
   identificador `dev.soofye.mobile.canary`, nombre "SooFye") y la llave propia de SooFye.

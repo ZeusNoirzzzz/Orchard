@@ -93,11 +93,11 @@ fun LocalAlbum.toAlbum(): Album = Album(
     tracks = songs.map { it.toTrack() },
 )
 
-fun LocalAlbum.toDetail(): BrowseDetail = BrowseDetail(
+fun LocalAlbum.toDetail(subtitle: String): BrowseDetail = BrowseDetail(
     id = id,
     kind = CatalogKind.ALBUM,
     title = title,
-    subtitle = "Album on this phone",
+    subtitle = subtitle,
     artworkUrl = formatLocalFileUri(artworkPath),
     tracks = songs.map { it.toTrack() },
     artist = artist,

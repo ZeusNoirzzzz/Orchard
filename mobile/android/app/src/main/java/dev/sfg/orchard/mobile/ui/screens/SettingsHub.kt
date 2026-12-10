@@ -107,7 +107,8 @@ internal fun SettingsHub(
     SettingsSearchField(query) { query = it }
 
     if (query.isNotBlank()) {
-        SearchResults(query, onOpen)
+        // Hub entries (Language) are on this page: clearing the search shows them.
+        SearchResults(query) { page -> if (page == SettingsPage.Home) query = "" else onOpen(page) }
         return
     }
 

@@ -202,7 +202,7 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
 
     /** Playlists a song may join: local songs go to local playlists, online songs to saved ones. */
     fun playlistChoices(track: Track, saved: List<Playlist>): List<Playlist> = when {
-        track.isLocal -> localSnapshot.value.let { snapshot -> snapshot.playlists.map { it.toPlaylist(snapshot) } }
+        track.isLocal -> localSnapshot.value.let { snapshot -> snapshot.playlists.map { it.toPlaylist(graph.text(R.string.devices_this_phone_sentence), snapshot) } }
         graph.appleLibrary.active -> saved.filter(AppleLibraryRepository::canAddTo)
         else -> saved
     }

@@ -19,6 +19,8 @@
 
 package dev.sfg.orchard.mobile.songlinks
 
+import androidx.annotation.StringRes
+
 /** Share URLs are ready locally; no remote resolver is needed to fill the sheet. */
 sealed interface SongShareState {
     val title: String
@@ -40,7 +42,7 @@ sealed interface SongShareState {
         override val subtitle: String = "",
         override val artworkUrl: String = "",
         override val explicit: Boolean = false,
-        val message: String,
+        @StringRes val message: Int,
     ) : SongShareState
 }
 

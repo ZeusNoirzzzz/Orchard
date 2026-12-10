@@ -18,6 +18,7 @@
   <string name="common_disabled">Disabled</string>
   <string name="common_dismiss">Dismiss</string>
   <string name="common_done">Done</string>
+  <string name="common_drag_handle">Drag handle</string>
   <string name="common_edit">Edit</string>
   <string name="common_loading">Loading...</string>
   <string name="common_more_options">More options</string>
@@ -25,7 +26,9 @@
   <string name="common_move_down_short">Move Down</string>
   <string name="common_move_up">Move %1$s up</string>
   <string name="common_move_up_short">Move Up</string>
+  <string name="common_not_now">Not now</string>
   <string name="common_off">Off</string>
+  <string name="common_ok">OK</string>
   <string name="common_on">On</string>
   <string name="common_options">Options</string>
   <string name="common_percent">%1$d%%</string>
@@ -45,6 +48,18 @@
   <string name="common_try_again">Try again</string>
   <string name="common_unknown_artist">Unknown Artist</string>
   <string name="common_warning">Warning</string>
+  <string name="connect_error_busy">%1$s is already controlling another device.</string>
+  <string name="connect_error_code">Orchard Connect: %1$s</string>
+  <string name="connect_error_controller_lost">%1$s stopped controlling this device.</string>
+  <string name="connect_error_hub_offline">Orchard Connect is offline. Check your connection.</string>
+  <string name="connect_error_left">%1$s left Orchard Connect.</string>
+  <string name="connect_error_lost">Lost the connection to %1$s.</string>
+  <string name="connect_error_not_connected">%1$s is not connected.</string>
+  <string name="connect_error_offline">%1$s is offline.</string>
+  <string name="connect_error_provider">No connected device is signed in to that service.</string>
+  <string name="connect_error_unauthorized">%1$s could not be verified. Sign in to Orchard on both devices.</string>
+  <string name="connect_error_version">%1$s runs a different Orchard version. Update both devices to use Connect.</string>
+  <string name="connect_other_device">The other device</string>
   <string name="detail_about">About</string>
   <string name="detail_about_album">About this album</string>
   <string name="detail_about_playlist">About this playlist</string>
@@ -407,6 +422,7 @@
     <item quantity="one">Added %1$d song to the playlist.</item>
     <item quantity="other">Added %1$d songs to the playlist.</item>
   </plurals>
+  <string name="local_album_subtitle">Album on this phone</string>
   <string name="local_lyrics_saved">Lyrics saved.</string>
   <string name="local_no_audio">No audio files found.</string>
   <string name="local_no_audio_folder">No audio files found in that folder.</string>
@@ -466,6 +482,16 @@
   <string name="notification_repeat_off">Repeat off</string>
   <string name="notification_shuffle_off">Shuffle off</string>
   <string name="notification_shuffle_on">Shuffle on</string>
+  <string name="npu_compiling_body">SooFye is preparing Adaptive Mix\'s models for your %1$s NPU. This only happens once.</string>
+  <string name="npu_compiling_title">Optimizing for your NPU</string>
+  <string name="npu_download_enable">Download and enable now</string>
+  <string name="npu_download_size">One-time download, about %1$d MB</string>
+  <string name="npu_downloading">Downloading NPU support…</string>
+  <string name="npu_enable">Enable</string>
+  <string name="npu_error_failed">Your NPU could not run Adaptive Mix\'s models, so it stays on the CPU.</string>
+  <string name="npu_error_unavailable">NPU support is not available to download right now.</string>
+  <string name="npu_offer_body">Your device has a supported %1$s NPU, a chip built for AI. Adaptive Mix can use it to find beats and vocals, so mixes are ready sooner and use less battery than on the CPU.</string>
+  <string name="npu_offer_title">WOAH THERE!</string>
   <string name="offline_liked_songs">Liked Songs</string>
   <string name="party_code_copied">Room code copied to clipboard</string>
   <string name="party_connecting">Connecting to room…</string>
@@ -1080,6 +1106,8 @@
   <string name="share_copied_toast">Copied link to clipboard</string>
   <string name="share_copy_link">Copy Link</string>
   <string name="share_link">Share Link</string>
+  <string name="share_no_link_collection">This collection has no public link to share.</string>
+  <string name="share_no_link_song">This song has no public YouTube link to share.</string>
   <string name="share_shared_link">Shared link</string>
   <string name="share_song">Share Song</string>
   <string name="share_via">Share via</string>

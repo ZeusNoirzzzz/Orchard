@@ -45,11 +45,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.CatalogItem
 import dev.sfg.orchard.mobile.model.Track
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.motion.riseIn
 import dev.sfg.orchard.mobile.ui.scroll.OrchardLazyRow as LazyRow
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
@@ -140,9 +142,10 @@ internal fun LazyListScope.homeQuickPicks(
 internal fun OfflineModeBanner(downloadedCount: Int, loadError: String? = null) {
     val (title, detail) = offlineBannerText(downloadedCount, loadError)
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).riseIn(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).riseIn()
+            .glassPane(RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
-        color = CanopyColors.Surface,
+        color = Color.Transparent,
         border = BorderStroke(1.dp, LocalAccent.current.copy(alpha = 0.35f)),
     ) {
         Row(

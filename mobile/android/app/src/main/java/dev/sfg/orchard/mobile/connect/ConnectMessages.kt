@@ -19,24 +19,29 @@
 
 package dev.sfg.orchard.mobile.connect
 
-/** Connect error and end reasons in words, matching the desktop's wording. */
+import android.content.Context
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
+
+/** Connect error and end reasons in words, matching the desktop's wording, in the language chosen in Settings. */
 internal object ConnectMessages {
-    fun describe(code: String, deviceName: String): String {
-        val who = deviceName.ifBlank { "The other device" }
-        return when (code) {
-            "incompatible_protocol", "incompatible_client" ->
-                "$who runs a different Orchard version. Update both devices to use Connect."
-            "peer_offline" -> "$who is offline."
-            "busy" -> "$who is already controlling another device."
-            "hub_offline" -> "Orchard Connect is offline. Check your connection."
-            "target_lost", "transport_failed", "timeout" -> "Lost the connection to $who."
-            "controller_lost" -> "$who stopped controlling this device."
-            "unauthorized" -> "$who could not be verified. Sign in to Orchard on both devices."
-            "shutdown", "peer_left" -> "$who left Orchard Connect."
-            "provider_unavailable" -> "No connected device is signed in to that service."
-            "not_connected" -> "$who is not connected."
-            "" -> ""
-            else -> "Orchard Connect: $code"
+    fun describe(context: Context, code: String, deviceName: String): String {
+        val who = deviceName.ifBlank { AppLanguage.text(context, R.string.connect_other_device) }
+        val message = when (code) {
+            "incompatible_protocol", "incompatible_client" -> R.string.connect_error_version
+            "peer_offline" -> R.string.connect_error_offline
+            "busy" -> R.string.connect_error_busy
+            "hub_offline" -> R.string.connect_error_hub_offline
+            "target_lost", "transport_failed", "timeout" -> R.string.connect_error_lost
+            "controller_lost" -> R.string.connect_error_controller_lost
+            "unauthorized" -> R.string.connect_error_unauthorized
+            "shutdown", "peer_left" -> R.string.connect_error_left
+            "provider_unavailable" -> R.string.connect_error_provider
+            "not_connected" -> R.string.connect_error_not_connected
+            "" -> return ""
+            else -> return AppLanguage.text(context, R.string.connect_error_code, code)
         }
+        // Texts without a device name ignore the extra argument.
+        return AppLanguage.text(context, message, who)
     }
 }

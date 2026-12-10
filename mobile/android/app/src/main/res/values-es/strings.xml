@@ -15,6 +15,7 @@
   <string name="common_disabled">Desactivado</string>
   <string name="common_dismiss">Descartar</string>
   <string name="common_done">Listo</string>
+  <string name="common_drag_handle">Controlador de arrastre</string>
   <string name="common_edit">Editar</string>
   <string name="common_loading">Cargando...</string>
   <string name="common_more_options">Más opciones</string>
@@ -22,7 +23,9 @@
   <string name="common_move_down_short">Bajar</string>
   <string name="common_move_up">Subir %1$s</string>
   <string name="common_move_up_short">Subir</string>
+  <string name="common_not_now">Ahora no</string>
   <string name="common_off">Desactivado</string>
+  <string name="common_ok">Aceptar</string>
   <string name="common_on">Activado</string>
   <string name="common_options">Opciones</string>
   <string name="common_percent">%1$d %%</string>
@@ -42,6 +45,18 @@
   <string name="common_try_again">Volver a intentar</string>
   <string name="common_unknown_artist">Artista desconocido</string>
   <string name="common_warning">Aviso</string>
+  <string name="connect_error_busy">%1$s ya está controlando otro dispositivo.</string>
+  <string name="connect_error_code">Orchard Connect: %1$s</string>
+  <string name="connect_error_controller_lost">%1$s dejó de controlar este dispositivo.</string>
+  <string name="connect_error_hub_offline">Orchard Connect está sin conexión. Revisa tu conexión.</string>
+  <string name="connect_error_left">%1$s salió de Orchard Connect.</string>
+  <string name="connect_error_lost">Se perdió la conexión con %1$s.</string>
+  <string name="connect_error_not_connected">%1$s no está conectado.</string>
+  <string name="connect_error_offline">%1$s está sin conexión.</string>
+  <string name="connect_error_provider">Ningún dispositivo conectado tiene sesión iniciada en ese servicio.</string>
+  <string name="connect_error_unauthorized">No se pudo verificar %1$s. Inicia sesión en Orchard en los dos dispositivos.</string>
+  <string name="connect_error_version">%1$s usa otra versión de Orchard. Actualiza los dos dispositivos para usar Connect.</string>
+  <string name="connect_other_device">El otro dispositivo</string>
   <string name="detail_about">Acerca de</string>
   <string name="detail_about_album">Acerca de este álbum</string>
   <string name="detail_about_playlist">Acerca de esta playlist</string>
@@ -277,7 +292,7 @@
   <string name="icon_glass">Vidrio</string>
   <string name="icon_restart_note">Al cambiar el icono, SooFye puede cerrarse. Vuelve a abrirlo desde el icono nuevo.</string>
   <string name="icon_subtitle">Cambia el icono del lanzador. Con iconos temáticos (Android 13 o más), el icono cambia a tono claro u oscuro según el tema del teléfono.</string>
-  <string name="icon_title">Icono de la app</string>
+  <string name="icon_title">Icono de SooFye</string>
   <string name="icon_vinyl">Vinilo</string>
   <string name="library_add_folder">Añadir una carpeta</string>
   <string name="library_add_folder_short">Añadir carpeta</string>
@@ -404,6 +419,7 @@
     <item quantity="one">Se añadió %1$d canción a la playlist.</item>
     <item quantity="other">Se añadieron %1$d canciones a la playlist.</item>
   </plurals>
+  <string name="local_album_subtitle">Álbum en este teléfono</string>
   <string name="local_lyrics_saved">Letra guardada.</string>
   <string name="local_no_audio">No se encontraron archivos de audio.</string>
   <string name="local_no_audio_folder">No se encontraron archivos de audio en esa carpeta.</string>
@@ -463,6 +479,16 @@
   <string name="notification_repeat_off">Repetir desactivado</string>
   <string name="notification_shuffle_off">Aleatorio desactivado</string>
   <string name="notification_shuffle_on">Aleatorio activado</string>
+  <string name="npu_compiling_body">SooFye está preparando los modelos de la mezcla adaptativa para tu NPU de %1$s. Solo pasa una vez.</string>
+  <string name="npu_compiling_title">Optimizando para tu NPU</string>
+  <string name="npu_download_enable">Descargar y activar ahora</string>
+  <string name="npu_download_size">Descarga única de unos %1$d MB</string>
+  <string name="npu_downloading">Descargando la compatibilidad con NPU…</string>
+  <string name="npu_enable">Activar</string>
+  <string name="npu_error_failed">Tu NPU no pudo ejecutar los modelos de la mezcla adaptativa, así que se queda en la CPU.</string>
+  <string name="npu_error_unavailable">La compatibilidad con NPU no se puede descargar en este momento.</string>
+  <string name="npu_offer_body">Tu dispositivo tiene una NPU de %1$s compatible, un chip hecho para la IA. La mezcla adaptativa puede usarla para encontrar ritmos y voces, así las mezclas están listas antes y gastan menos batería que en la CPU.</string>
+  <string name="npu_offer_title">¡UN MOMENTO!</string>
   <string name="offline_liked_songs">Canciones que te gustan</string>
   <string name="party_code_copied">Código de la sala copiado al portapapeles</string>
   <string name="party_connecting">Conectando con la sala…</string>
@@ -1077,6 +1103,8 @@
   <string name="share_copied_toast">Enlace copiado al portapapeles</string>
   <string name="share_copy_link">Copiar enlace</string>
   <string name="share_link">Compartir enlace</string>
+  <string name="share_no_link_collection">Esta colección no tiene un enlace público para compartir.</string>
+  <string name="share_no_link_song">Esta canción no tiene un enlace público de YouTube para compartir.</string>
   <string name="share_shared_link">Enlace compartido</string>
   <string name="share_song">Compartir canción</string>
   <string name="share_via">Compartir con</string>

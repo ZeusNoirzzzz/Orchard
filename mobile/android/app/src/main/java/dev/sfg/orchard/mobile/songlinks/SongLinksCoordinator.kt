@@ -19,6 +19,7 @@
 
 package dev.sfg.orchard.mobile.songlinks
 
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.model.BrowseDetail
 import dev.sfg.orchard.mobile.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +39,7 @@ class SongLinksCoordinator(private val repository: SongLinksRepository) {
             SongShareState.Ready(title, subtitle, track.artworkUrl, track.explicit, url)
         } else {
             SongShareState.Error(title, subtitle, track.artworkUrl, track.explicit,
-                "This song has no public YouTube link to share.")
+                R.string.share_no_link_song)
         }
     }
 
@@ -51,7 +52,7 @@ class SongLinksCoordinator(private val repository: SongLinksRepository) {
                 isCollection = true)
         } else {
             SongShareState.Error(title, detail.subtitle, detail.artworkUrl, explicit,
-                "This collection has no public link to share.")
+                R.string.share_no_link_collection)
         }
     }
 

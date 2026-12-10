@@ -254,7 +254,8 @@ fun HomeScreen(data: HomeData) {
                 }
             }
 
-            if (!offline) homeCharts(charts, data)
+            // Hidden while Home reloads, so old charts never sit under the loading shimmer.
+            if (!offline && data.state !is LoadState.Loading) homeCharts(charts, data)
 
             item {
                 Box(

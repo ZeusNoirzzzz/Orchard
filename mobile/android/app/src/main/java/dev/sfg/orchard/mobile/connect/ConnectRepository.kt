@@ -362,7 +362,7 @@ class ConnectRepository(
     private fun currentPeerName() = state.value.controllerSession?.peer?.name.orEmpty()
 
     private fun message(code: String, deviceName: String) {
-        val text = ConnectMessages.describe(code, deviceName)
+        val text = ConnectMessages.describe(context, code, deviceName)
         Log.i(TAG, "Connect: $code ($deviceName)")
         if (text.isNotBlank()) mutableState.update { it.copy(message = text) }
     }

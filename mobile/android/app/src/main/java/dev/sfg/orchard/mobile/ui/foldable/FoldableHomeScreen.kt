@@ -183,7 +183,7 @@ fun FoldableHomeScreen(data: HomeData) {
                 }
             }
 
-            if (!offline) homeCharts(charts, data)
+            if (!offline && data.state !is LoadState.Loading) homeCharts(charts, data)
         }
     }
 }

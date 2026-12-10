@@ -55,15 +55,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.sfg.orchard.mobile.model.RepeatMode
+import dev.sfg.orchard.mobile.ui.glass.GlassTone
+import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import androidx.compose.ui.res.stringResource
 import dev.sfg.orchard.connect.R
 
-private val InkColor = Color(0xFF14110E)
 private val PrimaryInk = Color(0xFFF7F5F0)
 private val DisabledInk = Color(0xFF6B6F68)
 
-/** Shuffle, previous, a solid play disc, next and repeat as bare glyphs, with no pill behind them. */
+/** Shuffle, previous, play, next and repeat as glass circles; play keeps the cover tint, as on the phone. */
 @Composable
 fun TabletTransportControls(
     isPlaying: Boolean,
@@ -118,6 +119,7 @@ private fun TransportGlyph(
             .size(size)
             .scale(pressedScale(source))
             .clip(CircleShape)
+            .glassPane(CircleShape, GlassTone.CONTROL)
             .background(if (active) accent.copy(alpha = 0.2f) else Color.Transparent)
             .clickable(source, null, enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -139,7 +141,8 @@ private fun PlayDisc(isPlaying: Boolean, enabled: Boolean, onClick: () -> Unit) 
             .size(68.dp)
             .scale(pressedScale(source))
             .clip(CircleShape)
-            .background(PrimaryInk.copy(alpha = if (enabled) 1f else 0.4f))
+            .glassPane(CircleShape, GlassTone.CONTROL)
+            .coverFill(CircleShape, COVER_FILL_ACTIVE, if (enabled) PLAY_TINT_ALPHA else PLAY_TINT_ALPHA / 2f)
             .clickable(source, null, enabled = enabled, role = Role.Button, onClickLabel = stringResource(if (isPlaying) R.string.pause else R.string.play), onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -147,7 +150,7 @@ private fun PlayDisc(isPlaying: Boolean, enabled: Boolean, onClick: () -> Unit) 
             Icon(
                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
-                tint = InkColor,
+                tint = if (enabled) PrimaryInk else DisabledInk,
                 modifier = Modifier.size(32.dp),
             )
         }

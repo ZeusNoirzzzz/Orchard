@@ -222,7 +222,7 @@ fun SongShareBottomSheet(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = state.message,
+                            text = stringResource(state.message),
                             style = MaterialTheme.typography.bodyMedium,
                             color = CanopyColors.Muted,
                         )
