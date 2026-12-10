@@ -84,22 +84,22 @@ private fun albumArtist(songs: List<LocalSong>, variousArtists: String): String 
     return if (artists.size > 1) variousArtists else artists.firstOrNull().orEmpty()
 }
 
-fun LocalAlbum.toAlbum(unknownArtist: String): Album = Album(
+fun LocalAlbum.toAlbum(): Album = Album(
     id = id,
     title = title,
     artist = artist,
     artworkUrl = formatLocalFileUri(artworkPath),
     year = if (year > 0) year.toString() else "",
-    tracks = songs.map { it.toTrack(unknownArtist) },
+    tracks = songs.map { it.toTrack() },
 )
 
-fun LocalAlbum.toDetail(subtitle: String, unknownArtist: String): BrowseDetail = BrowseDetail(
+fun LocalAlbum.toDetail(subtitle: String): BrowseDetail = BrowseDetail(
     id = id,
     kind = CatalogKind.ALBUM,
     title = title,
     subtitle = subtitle,
     artworkUrl = formatLocalFileUri(artworkPath),
-    tracks = songs.map { it.toTrack(unknownArtist) },
+    tracks = songs.map { it.toTrack() },
     artist = artist,
     year = if (year > 0) year.toString() else "",
     source = LOCAL_SOURCE,

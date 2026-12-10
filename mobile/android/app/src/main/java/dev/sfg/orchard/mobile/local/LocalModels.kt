@@ -116,13 +116,16 @@ fun splitLocalArtists(tag: String): List<String> =
 /** An artist tag as one display line, joined the way online tracks join their artists. */
 fun localArtistLine(tag: String): String = splitLocalArtists(tag).joinToString(", ")
 
-/** The provider-neutral track the rest of the app plays, queues and displays; [unknownArtist] stands in for a missing tag. */
-fun LocalSong.toTrack(unknownArtist: String): Track {
+/**
+ * The provider-neutral track the rest of the app plays, queues and displays. A missing artist tag stays
+ * blank, like online tracks: queues and history are saved, so a placeholder would keep the language of the day.
+ */
+fun LocalSong.toTrack(): Track {
     val names = splitLocalArtists(artist)
     return Track(
         id = id,
         title = title,
-        artist = names.joinToString(", ").ifBlank { unknownArtist },
+        artist = names.joinToString(", "),
         artists = names.map { Artist(id = "", name = it) },
         album = album,
         albumId = localAlbumId(this),
@@ -148,8 +151,7 @@ fun LocalPlaylist.toPlaylist(author: String, snapshot: LocalSnapshot? = null): P
         author = author,
         artworkUrl = formatLocalFileUri(artworkPath),
         description = description,
-        // The playlist picker only compares ids, so no artist label is needed here.
-        tracks = snapshot?.let { snap -> trackIds.mapNotNull { snap.songsById[it]?.toTrack("") } }.orEmpty(),
+        tracks = snapshot?.let { snap -> trackIds.mapNotNull { snap.songsById[it]?.toTrack() } }.orEmpty(),
         trackCount = count,
     )
 }

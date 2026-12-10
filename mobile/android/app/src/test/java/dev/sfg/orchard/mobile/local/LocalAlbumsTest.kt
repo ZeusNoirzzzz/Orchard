@@ -52,7 +52,7 @@ class LocalAlbumsTest {
 
         val discovery = albums.first { it.id == localAlbumId(songs[0]) }
         assertEquals(listOf("01.flac", "02.flac"), discovery.songs.map { it.title })
-        assertEquals(discovery.id, discovery.songs.first().toTrack("Unknown artist").albumId)
+        assertEquals(discovery.id, discovery.songs.first().toTrack().albumId)
         val hits = albums.first { it.id == localAlbumId(songs[2]) }
         assertEquals("Various Artists", hits.artist)
         assertEquals(listOf("a.mp3", "b.mp3"), hits.songs.map { it.title })

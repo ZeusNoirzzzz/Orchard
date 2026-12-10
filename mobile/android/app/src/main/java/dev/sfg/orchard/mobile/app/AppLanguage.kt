@@ -50,7 +50,8 @@ object AppLanguage {
     /** [base] with resources in the chosen language. Only the locale is overridden, so rotation and size still follow the system. */
     fun wrap(base: Context): Context {
         val configuration = Configuration()
-        configuration.setLocale(Locale.forLanguageTag(current(base)))
+        // Mexican Spanish still loads values-es, and counts read "1,035 canciones" instead of Spain's "1.035".
+        configuration.setLocale(Locale.forLanguageTag(if (current(base) == SPANISH) "es-MX" else ENGLISH))
         return base.createConfigurationContext(configuration)
     }
 

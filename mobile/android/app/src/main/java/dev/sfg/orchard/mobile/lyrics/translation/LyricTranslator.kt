@@ -69,10 +69,13 @@ data class LyricTranslationState(
         translations.takeIf { lines === current || lines == current }
 }
 
-/** A song language's name in [locale] ("kor" -> "Coreano"); [code] is ISO 639-2, [fallback] the native English name. */
+/**
+ * A song language's name in [locale], as written mid-sentence ("kor" -> "coreano", "Korean"); [code] is
+ * ISO 639-2, [fallback] the native English name.
+ */
 internal fun lyricLanguageName(code: String, fallback: String, locale: Locale): String =
     Locale.getISOLanguages().firstOrNull { runCatching { Locale.forLanguageTag(it).isO3Language }.getOrNull() == code }
-        ?.let { Locale.forLanguageTag(it).getDisplayLanguage(locale).replaceFirstChar { c -> c.titlecase(locale) } }
+        ?.let { Locale.forLanguageTag(it).getDisplayLanguage(locale) }
         ?: fallback
 
 /**

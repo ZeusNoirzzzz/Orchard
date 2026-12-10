@@ -83,8 +83,9 @@ class RemoteLyricTranslationTest {
 
     @Test fun songLanguagesAreNamedInTheAppLanguage() {
         val spanish = java.util.Locale.forLanguageTag("es")
-        assertEquals("Coreano", lyricLanguageName("kor", "Korean", spanish))
-        assertEquals("Chino", lyricLanguageName("zho", "Chinese", spanish))
+        // Spanish writes language names in lowercase mid-sentence: "Descargando el modelo de coreano".
+        assertEquals("coreano", lyricLanguageName("kor", "Korean", spanish))
+        assertEquals("chino", lyricLanguageName("zho", "Chinese", spanish))
         assertEquals("Korean", lyricLanguageName("kor", "Korean", java.util.Locale.ENGLISH))
         assertEquals("qqq", lyricLanguageName("qqq", "qqq", spanish))
     }

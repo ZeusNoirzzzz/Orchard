@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
-import dev.sfg.orchard.mobile.support.SupportService
 import java.text.DateFormat
 import java.util.Date
 import androidx.compose.ui.res.stringResource
@@ -79,8 +78,7 @@ fun OrchardAccountSettingsCard() {
             state.signedIn -> {
                 SettingsPill(stringResource(R.string.common_sign_out), onClick = account::signOut,
                     modifier = Modifier.fillMaxWidth(), destructive = true)
-                Spacer(Modifier.height(20.dp))
-                GithubLinkRow()
+                // SooFye build: no GitHub link, since SooFye sends no bug reports to Orchard.
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.settings_orchard_devices), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
@@ -106,31 +104,5 @@ fun OrchardAccountSettingsCard() {
             else -> SettingsPill(stringResource(R.string.settings_orchard_sign_in_google), onClick = account::signIn,
                 modifier = Modifier.fillMaxWidth())
         }
-    }
-}
-
-/** Bug reports become GitHub issues in your name, so they need this link. */
-@Composable
-private fun GithubLinkRow() {
-    val context = LocalContext.current
-    val support = remember { SupportService.get(context) }
-    val state by support.state.collectAsStateWithLifecycle()
-    val github = state.github
-    Text(stringResource(R.string.settings_github), style = MaterialTheme.typography.titleMedium)
-    Spacer(Modifier.height(4.dp))
-    Text(
-        when {
-            github != null -> stringResource(R.string.settings_github_linked, github.login)
-            state.linking -> stringResource(R.string.settings_github_finish)
-            else -> stringResource(R.string.settings_github_link_sub)
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(Modifier.height(10.dp))
-    when {
-        github != null -> SettingsPill(stringResource(R.string.settings_github_unlink), onClick = support::unlinkGithub, modifier = Modifier.fillMaxWidth())
-        state.linking -> SettingsPill(stringResource(R.string.common_cancel), onClick = support::cancelGithubLink, modifier = Modifier.fillMaxWidth())
-        else -> SettingsPill(stringResource(R.string.settings_github_link), onClick = support::linkGithub, modifier = Modifier.fillMaxWidth())
     }
 }

@@ -490,7 +490,7 @@
   <string name="lyrics_error_api_https">Usa HTTPS si usas una clave de API. También se permiten APIs HTTP sin clave y localhost.</string>
   <string name="lyrics_error_api_url">Escribe una URL válida para la API de traducción.</string>
   <string name="lyrics_error_api_url_parts">Escribe una URL de API sin credenciales ni parámetros de consulta.</string>
-  <string name="lyrics_error_busy">La traducción está ocupada. Vuelve a intentarlo en un momento.</string>
+  <string name="lyrics_error_busy">El servicio de traducción está ocupado. Vuelve a intentarlo en un momento.</string>
   <string name="lyrics_error_in_progress">Esta canción se está traduciendo. Vuelve a intentarlo en un momento.</string>
   <string name="lyrics_error_invalid_lines">El modelo devolvió líneas de letra no válidas. Vuelve a intentarlo.</string>
   <string name="lyrics_error_line_count">La traducción devolvió un número de líneas no válido.</string>

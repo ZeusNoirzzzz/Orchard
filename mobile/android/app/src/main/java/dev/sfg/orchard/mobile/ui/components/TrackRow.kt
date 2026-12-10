@@ -234,10 +234,10 @@ fun TrackRow(
                         }
                     }
 
-                    // Untagged local songs carry the placeholder; history saved before it was translated still says "Unknown artist".
+                    // Untagged local songs have a blank artist; queues and history saved by older builds hold a placeholder.
                     val unknownArtist = stringResource(R.string.common_unknown_artist)
                     val displayArtist = track.artist.takeIf {
-                        it != unknownArtist && it != "Unknown artist" && it.isNotBlank() &&
+                        it != unknownArtist && !it.equals("Unknown artist", ignoreCase = true) && it.isNotBlank() &&
                             (parentArtist.isBlank() || !it.equals(parentArtist, ignoreCase = true))
                     }
                     val displayAlbum = track.album.takeIf { showAlbum && it.isNotBlank() && trackNumber == null }

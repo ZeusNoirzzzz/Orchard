@@ -94,7 +94,6 @@ fun LibraryScreen(
     val browse = { onOpenDetail(NEW_RELEASES_ID) }.takeUnless { searching }
     val completedDownloads = downloads.count { it.status == DownloadStatus.COMPLETED }
     val thisPhone = stringResource(R.string.devices_this_phone_sentence)
-    val unknownArtist = stringResource(R.string.common_unknown_artist)
     val variousArtists = stringResource(R.string.local_various_artists)
 
     fun LazyListScope.shelf(key: String, values: List<CatalogItem>, noun: Int, columns: Int, empty: ShelfEmpty) {
@@ -199,8 +198,8 @@ fun LibraryScreen(
             }
             LibraryFilter.LOCAL -> {
                 val playlists = filterCatalogItems(localSnapshot.playlists.map { CatalogItem.Collection(it.toPlaylist(thisPhone)) }, searchQuery)
-                val songs = filterTracks(localSnapshot.songs.map { it.toTrack(unknownArtist) }, searchQuery)
-                val albums = filterCatalogItems(localSnapshot.albums(variousArtists).map { CatalogItem.Record(it.toAlbum(unknownArtist)) }, searchQuery)
+                val songs = filterTracks(localSnapshot.songs.map { it.toTrack() }, searchQuery)
+                val albums = filterCatalogItems(localSnapshot.albums(variousArtists).map { CatalogItem.Record(it.toAlbum()) }, searchQuery)
                 item(key = "local:playlists-label") { LibraryLabel(stringResource(R.string.library_local_playlists)) }
                 shelf(
                     "local-playlists", playlists, R.plurals.library_playlist_count, 2,

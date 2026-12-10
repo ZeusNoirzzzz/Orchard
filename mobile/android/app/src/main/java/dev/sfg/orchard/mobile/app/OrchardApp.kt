@@ -187,13 +187,11 @@ fun OrchardApp(viewModel: OrchardViewModel) {
     }
     val effectiveAccent = glassTint.value
     val localLibraryUi = dev.sfg.orchard.mobile.ui.components.rememberLocalLibraryUi(viewModel.localLibrary)
-    // Bug reports float above navigation so a capture can wander off and come back.
-    val supportUi = dev.sfg.orchard.mobile.ui.support.rememberSupportUi()
+    // SooFye build: no bug-report sheet, so nothing polls Orchard's report tracker.
 
     CompositionLocalProvider(
         LocalAnimatedArtworkQuality provides settings.artworkQuality(isMetered),
         dev.sfg.orchard.mobile.ui.components.LocalLibraryUiLocal provides localLibraryUi,
-        dev.sfg.orchard.mobile.ui.support.LocalSupportUi provides supportUi,
         dev.sfg.orchard.mobile.ui.components.LocalKawarpTuning provides remember(
             settings.backdropSpeed, settings.backdropIntensity, settings.backdropSaturation, settings.backdropBrightness,
         ) {
@@ -346,13 +344,6 @@ fun OrchardApp(viewModel: OrchardViewModel) {
                     library = library,
                     settings = settings,
                     modifier = Modifier.zIndex(50f),
-                )
-
-                // Over the player too: a bug in the full player is still a bug worth a screenshot.
-                dev.sfg.orchard.mobile.ui.support.SupportHost(
-                    ui = supportUi,
-                    page = if (playerOpen) "now-playing" else route.orEmpty(),
-                    modifier = Modifier.zIndex(60f),
                 )
 
                 dev.sfg.orchard.mobile.ui.components.WarningBanner(

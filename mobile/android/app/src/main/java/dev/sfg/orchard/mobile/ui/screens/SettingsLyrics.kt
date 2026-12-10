@@ -225,7 +225,9 @@ internal fun LyricTranslationSection(
             }
             installed.forEach { pack ->
                 PanelDivider()
-                val name = lyricLanguageName(pack.source, pack.name, LocalConfiguration.current.locales[0])
+                val locale = LocalConfiguration.current.locales[0]
+                // A row title, so "Coreano" here while status lines say "modelo de coreano".
+                val name = lyricLanguageName(pack.source, pack.name, locale).replaceFirstChar { it.titlecase(locale) }
                 SettingsRow(
                     title = if (pack.quality == "high") stringResource(R.string.settings_translation_pack_high, name) else name,
                     subtitle = "%.0f MB · %s".format(pack.bytes / 1e6, pack.credit),
