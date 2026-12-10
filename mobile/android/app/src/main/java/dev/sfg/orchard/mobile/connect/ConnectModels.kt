@@ -40,7 +40,7 @@ data class ConnectDevice(
             val playingNow = json.optJSONObject("currently_playing")
             return ConnectDevice(
                 id = json.optString("id"),
-                name = json.optString("name").ifBlank { "Orchard device" },
+                name = json.optString("name").ifBlank { "SooFye" },
                 platform = json.optString("platform"),
                 kind = json.optString("kind"),
                 compatible = json.optBoolean("compatible", json.optInt("connect_protocol_major") == 2),

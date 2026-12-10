@@ -59,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.connect.BuildConfig
-import dev.sfg.orchard.mobile.MobileChangelog
 import dev.sfg.orchard.mobile.MobileUpdateMetadata
 import dev.sfg.orchard.mobile.UpdateState
 import dev.sfg.orchard.mobile.auth.AuthState
@@ -255,7 +254,6 @@ fun SettingsScreen(
             ReleaseNotesDialog(
                 version = BuildConfig.VERSION_NAME,
                 codename = BuildConfig.CODENAME,
-                releaseNotes = MobileChangelog.CURRENT_RELEASE_NOTES,
                 onDismiss = { showNotesDialog = false },
             )
         }

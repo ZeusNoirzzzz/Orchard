@@ -56,6 +56,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -95,6 +99,9 @@ internal fun HomeSectionTitle(
     showDivider: Boolean = true,
     actionLabel: String? = null,
 ) {
+    // Set once the title gets cut: Play all shrinks to its icon and the title may take two lines.
+    // Never cleared, so the two layouts cannot flip back and forth.
+    var tight by rememberSaveable(title) { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
         if (showDivider) {
             HorizontalDivider(
@@ -134,8 +141,9 @@ internal fun HomeSectionTitle(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = (-0.01).em,
                         color = CanopyColors.Text,
-                        maxLines = 1,
+                        maxLines = if (tight) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { if (it.hasVisualOverflow) tight = true },
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (onClick != null && onPlayAllClick == null && actionLabel == null) {
@@ -150,6 +158,9 @@ internal fun HomeSectionTitle(
             }
             val pill = onPlayAllClick ?: onClick?.takeIf { actionLabel != null }
             if (pill != null) {
+                val pillText = actionLabel ?: stringResource(R.string.home_play_all)
+                // Only Play all has an icon to fall back on; custom labels keep their words.
+                val iconOnly = tight && onPlayAllClick != null
                 Surface(
                     onClick = pill,
                     shape = CircleShape,
@@ -157,18 +168,26 @@ internal fun HomeSectionTitle(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(start = if (onPlayAllClick != null) 10.dp else 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+                        modifier = if (iconOnly) Modifier.padding(7.dp)
+                        else Modifier.padding(start = if (onPlayAllClick != null) 10.dp else 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
                     ) {
                         if (onPlayAllClick != null) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = CanopyColors.Text, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
+                            Icon(
+                                Icons.Rounded.PlayArrow,
+                                contentDescription = if (iconOnly) pillText else null,
+                                tint = CanopyColors.Text,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
-                        Text(
-                            text = actionLabel ?: stringResource(R.string.home_play_all),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = CanopyColors.Text,
-                            maxLines = 1,
-                        )
+                        if (!iconOnly) {
+                            if (onPlayAllClick != null) Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = pillText,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = CanopyColors.Text,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }

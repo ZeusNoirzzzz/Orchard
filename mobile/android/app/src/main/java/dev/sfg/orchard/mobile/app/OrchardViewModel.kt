@@ -57,7 +57,7 @@ import dev.sfg.orchard.connect.R
 /** Presentation state holder for the standalone shell and both playback targets. */
 class OrchardViewModel(application: Application) : AndroidViewModel(application) {
     private val graph = OrchardGraph.from(application)
-    private val songLinksCoordinator = SongLinksCoordinator(graph.songLinks)
+    private val songLinksCoordinator = SongLinksCoordinator(graph.songLinks) { graph.text(it) }
     val shareState: StateFlow<SongShareState?> = songLinksCoordinator.shareState
     private val local = LocalPlaybackController(application, viewModelScope)
     val videoPlayer: StateFlow<androidx.media3.common.Player?> = local.player

@@ -80,6 +80,7 @@ class OrchardGraph(context: Context) {
         dev.sfg.orchard.mobile.youtube.effectiveYouTubeLanguage(settings.loadedSettings.first().youtubeLanguage)
     }, bundle = providerAsset)
     val auth = NativeYouTubeAuthRepository(
+        appContext = appContext,
         store = SecureYouTubeSessionStore(context),
         scope = applicationScope,
         profileLoader = { session ->

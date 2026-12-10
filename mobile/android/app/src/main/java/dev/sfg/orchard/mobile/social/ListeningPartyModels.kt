@@ -167,12 +167,11 @@ object PartyTrackJson {
         }
         return Track(
             id = value.string("id"),
-            title = value.string("title", "Unknown track"),
+            title = value.string("title"),
             // The web fills whichever of these its source populated; `artists` is an array there.
             artist = value.string("artist")
                 .ifBlank { value.string("subtitle") }
-                .ifBlank { value.optJSONArray("artists")?.optString(0).orEmpty().trim() }
-                .ifBlank { "Unknown artist" },
+                .ifBlank { value.optJSONArray("artists")?.optString(0).orEmpty().trim() },
             album = value.string("album"),
             albumId = value.string("albumId"),
             artistId = value.string("artistId"),

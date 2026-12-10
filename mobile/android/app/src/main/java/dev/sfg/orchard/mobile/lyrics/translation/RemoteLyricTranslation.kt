@@ -19,6 +19,8 @@
 
 package dev.sfg.orchard.mobile.lyrics.translation
 
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.model.LyricTranslationProvider
 import dev.sfg.orchard.mobile.model.LyricTranslationLanguage
 import java.io.IOException
@@ -39,6 +41,9 @@ import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** A translation failure, worded in the language chosen in Settings when LyricTranslator shows it. */
+internal class TranslationFailure(@StringRes val res: Int, vararg val args: Any) : IOException()
+
 /** One request for a short run of unique lines. The coroutine cancels its HTTP call on song changes. */
 internal class RemoteLyricTranslation(http: OkHttpClient) {
     private val client = http.newBuilder().followRedirects(false).followSslRedirects(false)
@@ -48,8 +53,8 @@ internal class RemoteLyricTranslation(http: OkHttpClient) {
         provider: LyricTranslationProvider, model: String, baseUrl: String, key: String, texts: List<String>,
         target: LyricTranslationLanguage = LyricTranslationLanguage.ENGLISH,
     ): List<String> {
-        require(model.isNotBlank()) { "Enter a translation model in Settings." }
-        if (provider != LyricTranslationProvider.CUSTOM && key.isBlank()) error("Add an API key in Settings.")
+        if (model.isBlank()) throw TranslationFailure(R.string.lyrics_translate_need_model)
+        if (provider != LyricTranslationProvider.CUSTOM && key.isBlank()) throw TranslationFailure(R.string.lyrics_translate_need_key)
         val endpoint = endpoint(provider, baseUrl, key)
         val input = JSONArray(texts).toString()
         val instruction = "Translate each lyric line into natural ${target.label}. Preserve meaning, tone, and line order. " +
@@ -78,25 +83,25 @@ internal class RemoteLyricTranslation(http: OkHttpClient) {
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
-                    if (continuation.isActive) continuation.resumeWithException(IOException("Translation network error."))
+                    if (continuation.isActive) continuation.resumeWithException(TranslationFailure(R.string.lyrics_error_network))
                 }
                 override fun onResponse(call: Call, response: Response) {
                     response.use {
                         if (!continuation.isActive) return
                         if (!it.isSuccessful) {
                             // Gateways sometimes echo secrets; only expose the status code.
-                            continuation.resumeWithException(IOException("Translation request failed (${it.code})."))
+                            continuation.resumeWithException(TranslationFailure(R.string.lyrics_error_request, it.code))
                         } else {
                             runCatching { it.body.string() }
                                 .onSuccess { body -> continuation.resume(body) }
-                                .onFailure { continuation.resumeWithException(IOException("Could not read translation response.")) }
+                                .onFailure { continuation.resumeWithException(TranslationFailure(R.string.lyrics_error_read)) }
                         }
                     }
                 }
             })
         }
         return parseRemoteLines(body, provider, texts.size)
-            ?: error("The model returned an invalid number of lines. Try again.")
+            ?: throw TranslationFailure(R.string.lyrics_error_model_lines)
     }
 
     companion object {
@@ -113,13 +118,13 @@ internal class RemoteLyricTranslation(http: OkHttpClient) {
                 LyricTranslationProvider.ORCHARD -> error("Account translation uses the account service.")
                 LyricTranslationProvider.LOCAL -> error("Local translation has no API endpoint.")
             }
-            val url = target.toHttpUrlOrNull() ?: error("Enter a valid translation API URL.")
-            require(url.username.isEmpty() && url.password.isEmpty() && url.query == null && url.fragment == null) {
-                "Enter an API URL without credentials or query parameters."
+            val url = target.toHttpUrlOrNull() ?: throw TranslationFailure(R.string.lyrics_error_api_url)
+            if (url.username.isNotEmpty() || url.password.isNotEmpty() || url.query != null || url.fragment != null) {
+                throw TranslationFailure(R.string.lyrics_error_api_url_parts)
             }
-            require(url.isHttps || (url.scheme == "http" &&
+            if (!url.isHttps && !(url.scheme == "http" &&
                 (key.isBlank() || url.host == "localhost" || url.host == "127.0.0.1"))) {
-                "Use HTTPS for an API key. Keyless HTTP APIs and localhost are also allowed."
+                throw TranslationFailure(R.string.lyrics_error_api_https)
             }
             return url
         }

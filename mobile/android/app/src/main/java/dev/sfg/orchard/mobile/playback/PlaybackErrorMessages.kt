@@ -56,6 +56,13 @@ internal fun playbackErrorMessage(error: Throwable, text: (Int) -> String): Stri
         if (msg.contains("refused this track", ignoreCase = true)) {
             return text(R.string.error_youtube_refused)
         }
+        // Our own resolver guards (YouTubeStreamResolver, MediaItemMapper) are English sentences.
+        if (msg.contains("YouTube returned no") || msg.contains("video id is required")) {
+            return text(R.string.error_track_unavailable)
+        }
+        if (msg.contains("Apple Music songs play only on this phone")) {
+            return text(R.string.error_youtube_only)
+        }
         if (
             current is java.net.UnknownHostException ||
                 current is java.net.SocketTimeoutException

@@ -105,6 +105,8 @@ class UpdateDialogParserTest {
         assertEquals(ReleaseNoteCategory.FIXED, categorizeSection("Bug Fixes & Patches"))
         assertEquals(ReleaseNoteCategory.CHANGED, categorizeSection("Maintenance"))
         assertEquals(ReleaseNoteCategory.OTHER, categorizeSection("Notes"))
+        assertEquals(ReleaseNoteCategory.NEW, categorizeSection("Mejoras"))
+        assertEquals(ReleaseNoteCategory.FIXED, categorizeSection("Correcciones"))
     }
 
     @Test

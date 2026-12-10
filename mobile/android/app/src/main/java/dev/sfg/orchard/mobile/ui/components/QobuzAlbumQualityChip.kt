@@ -28,9 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.model.QobuzAlbumQuality
 import dev.sfg.orchard.mobile.qobuz.formatPlaybackQualityLabel
 
@@ -39,7 +41,7 @@ import dev.sfg.orchard.mobile.qobuz.formatPlaybackQualityLabel
 fun QobuzAlbumQualityChip(quality: QobuzAlbumQuality, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(6.dp)
     Text(
-        text = formatPlaybackQualityLabel("qobuz", quality.hiRes, quality.bitDepth, quality.sampleRate),
+        text = formatPlaybackQualityLabel("qobuz", quality.hiRes, quality.bitDepth, quality.sampleRate, stringResource(R.string.player_lossless)),
         color = LosslessGold,
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
         modifier = modifier

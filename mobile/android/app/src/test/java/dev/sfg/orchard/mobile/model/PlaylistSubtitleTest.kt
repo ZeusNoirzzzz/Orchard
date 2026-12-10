@@ -25,18 +25,19 @@ import org.junit.Test
 
 class PlaylistSubtitleTest {
     private val track = Track(id = "a", title = "A", artist = "B")
+    private val songs = { n: Int -> if (n == 1) "1 song" else "%,d songs".format(n) }
 
     @Test fun `grid count wins over a partial track page`() {
         val playlist = Playlist("VLx", "Mix", "mari", tracks = listOf(track), trackCount = 21)
         assertEquals(21, playlist.songCount)
-        assertEquals("21 songs · mari", playlist.subtitle)
+        assertEquals("21 songs · mari", playlist.subtitle(songs))
     }
 
     @Test fun `falls back to loaded tracks, then to the creator`() {
-        assertEquals("1 song · mari", Playlist("VLx", "Mix", "mari", tracks = listOf(track)).subtitle)
-        assertEquals("mari", Playlist("VLx", "Mix", "mari").subtitle)
-        assertEquals("0 songs · mari", Playlist("VLx", "Mix", "mari", trackCount = 0).subtitle)
-        assertEquals("3 songs", Playlist("VLx", "Mix", "", trackCount = 3).subtitle)
+        assertEquals("1 song · mari", Playlist("VLx", "Mix", "mari", tracks = listOf(track)).subtitle(songs))
+        assertEquals("mari", Playlist("VLx", "Mix", "mari").subtitle(songs))
+        assertEquals("0 songs · mari", Playlist("VLx", "Mix", "mari", trackCount = 0).subtitle(songs))
+        assertEquals("3 songs", Playlist("VLx", "Mix", "", trackCount = 3).subtitle(songs))
     }
 
     @Test fun `track count survives the library cache`() {

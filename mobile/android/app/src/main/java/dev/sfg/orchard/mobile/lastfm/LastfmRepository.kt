@@ -22,6 +22,8 @@ package dev.sfg.orchard.mobile.lastfm
 import android.content.Context
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.model.PlaybackSnapshot
 import dev.sfg.orchard.mobile.scrobble.ScrobbleProgress
 import dev.sfg.orchard.mobile.scrobble.ScrobbleProgressEvent
@@ -60,6 +62,7 @@ class LastfmRepository(
     private data class Session(val user: String, val key: String)
     private data class PendingAuth(val token: String, val expiresAtMs: Long)
 
+    private val appContext = context.applicationContext
     private val store = SecureLastfmStore(context)
     private val progress = ScrobbleProgress()
     private val requestMutex = Mutex()
@@ -86,15 +89,15 @@ class LastfmRepository(
             val token = response.optString("token").trim()
             val authorizationUrl = response.optString("authorizationUrl").trim()
             val uri = authorizationUrl.toUri()
-            require(token.length in 16..512) { "Last.fm returned an invalid authorization token." }
+            require(token.length in 16..512) { AppLanguage.text(appContext, R.string.lastfm_error_invalid_token) }
             require(uri.scheme == "https" && uri.host == "www.last.fm") {
-                "Last.fm returned an invalid authorization URL."
+                AppLanguage.text(appContext, R.string.lastfm_error_invalid_url)
             }
             pending = PendingAuth(token, System.currentTimeMillis() + AUTH_WINDOW_MS)
             mutableState.value = LastfmState.Pending(pending!!.expiresAtMs)
             authorizationUrl
         }.getOrElse { error ->
-            mutableState.value = LastfmState.Error(error.userMessage("Could not start Last.fm connection."))
+            mutableState.value = LastfmState.Error(error.userMessage(AppLanguage.text(appContext, R.string.error_lastfm_start)))
             throw error
         }
     }
@@ -103,7 +106,7 @@ class LastfmRepository(
         val authorization = pending
         if (authorization == null || System.currentTimeMillis() >= authorization.expiresAtMs) {
             pending = null
-            mutableState.value = LastfmState.Error("Start Last.fm connection again; authorization expired.")
+            mutableState.value = LastfmState.Error(AppLanguage.text(appContext, R.string.lastfm_error_auth_expired))
             return@withContext false
         }
         runCatching {
@@ -116,7 +119,7 @@ class LastfmRepository(
                 key = response.optString("sessionKey").trim(),
             )
             require(connected.user.isNotBlank() && connected.key.length in 16..512) {
-                "Last.fm returned an invalid session."
+                AppLanguage.text(appContext, R.string.lastfm_error_invalid_session)
             }
             store.save(connected)
             session = connected
@@ -125,7 +128,7 @@ class LastfmRepository(
             mutableState.value = LastfmState.Connected(connected.user)
             true
         }.getOrElse { error ->
-            mutableState.value = LastfmState.Error(error.userMessage("Last.fm authorization has not been approved yet."))
+            mutableState.value = LastfmState.Error(error.userMessage(AppLanguage.text(appContext, R.string.lastfm_error_not_approved)))
             false
         }
     }
@@ -159,7 +162,7 @@ class LastfmRepository(
                 }.onFailure { error ->
                     if (error is LastfmUnauthorizedException) {
                         disconnect()
-                        mutableState.value = LastfmState.Error("Last.fm disconnected because the session expired.")
+                        mutableState.value = LastfmState.Error(AppLanguage.text(appContext, R.string.lastfm_error_session_expired))
                     }
                 }
             }
@@ -194,7 +197,7 @@ class LastfmRepository(
         http.newCall(request).execute().use { response ->
             val payload = runCatching { JSONObject(response.body.string()) }.getOrDefault(JSONObject())
             if (!response.isSuccessful) {
-                val message = payload.optString("error").ifBlank { "Last.fm request failed (${response.code})." }
+                val message = payload.optString("error").ifBlank { AppLanguage.text(appContext, R.string.lastfm_error_request, response.code) }
                 if (response.code == 401) throw LastfmUnauthorizedException(message)
                 error(message)
             }

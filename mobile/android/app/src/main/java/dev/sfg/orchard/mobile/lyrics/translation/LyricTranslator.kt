@@ -21,6 +21,7 @@ package dev.sfg.orchard.mobile.lyrics.translation
 
 import android.content.Context
 import android.os.Process
+import androidx.annotation.StringRes
 import dev.sfg.orchard.mobile.model.LyricLine
 import dev.sfg.orchard.mobile.model.OrchardSettings
 import dev.sfg.orchard.mobile.model.LyricTranslationProvider
@@ -46,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.json.JSONObject
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import dev.sfg.orchard.connect.R
@@ -66,6 +68,12 @@ data class LyricTranslationState(
     fun translationsFor(current: List<LyricLine>): List<String?>? =
         translations.takeIf { lines === current || lines == current }
 }
+
+/** A song language's name in [locale] ("kor" -> "Coreano"); [code] is ISO 639-2, [fallback] the native English name. */
+internal fun lyricLanguageName(code: String, fallback: String, locale: Locale): String =
+    Locale.getISOLanguages().firstOrNull { runCatching { Locale.forLanguageTag(it).isO3Language }.getOrNull() == code }
+        ?.let { Locale.forLanguageTag(it).getDisplayLanguage(locale).replaceFirstChar { c -> c.titlecase(locale) } }
+        ?: fallback
 
 /**
  * Translates lyrics while a viewer is on screen. Local models remain the default; an API is opt-in.
@@ -187,7 +195,7 @@ class LyricTranslator(
             val result = runCatching { apiKeys.save(provider, raw) }
             mutableApiKeys.update {
                 it.copy(saved = if (result.isSuccess) it.saved + provider else it.saved,
-                    message = result.exceptionOrNull()?.message.orEmpty())
+                    message = if (result.isFailure) AppLanguage.text(appContext, R.string.lyrics_api_key_save_failed) else "")
             }
             if (result.isSuccess) retries.update { it + 1 }
         }
@@ -199,7 +207,7 @@ class LyricTranslator(
             val result = runCatching { apiKeys.remove(provider) }
             mutableApiKeys.update {
                 it.copy(saved = if (result.isSuccess) it.saved - provider else it.saved,
-                    message = result.exceptionOrNull()?.message.orEmpty())
+                    message = if (result.isFailure) AppLanguage.text(appContext, R.string.lyrics_api_key_remove_failed) else "")
             }
             if (result.isSuccess) retries.update { it + 1 }
         }
@@ -237,7 +245,7 @@ class LyricTranslator(
         val texts = lines.map(::lineText)
         val plan = JSONObject(TranslationNative.plan(texts.map { it.encodeToByteArray() }.toTypedArray()).decodeToString())
         val source = plan.getString("source")
-        val sourceName = plan.getString("name")
+        val sourceName = lyricLanguageName(source, plan.getString("name"), Locale.forLanguageTag(AppLanguage.current(appContext)))
         val translate = plan.getJSONArray("translate")
         val base = LyricTranslationState(LyricTranslationState.Status.IDLE, sourceName = sourceName, lines = lines,
             translations = List(lines.size) { null })
@@ -310,9 +318,14 @@ class LyricTranslator(
             throw cancelled
         } catch (error: Throwable) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = error.message ?: AppLanguage.text(appContext, R.string.lyrics_translation_failed), translations = results.toList())
+                message = failureText(error, R.string.lyrics_translation_failed), translations = results.toList())
         }
     }
+
+    /** Our own failures in the chosen language; anything else (downloads, Keystore) gets [fallback]. */
+    private fun failureText(error: Throwable, @StringRes fallback: Int): String =
+        (error as? TranslationFailure)?.let { AppLanguage.text(appContext, it.res, *it.args) }
+            ?: AppLanguage.text(appContext, fallback)
 
     /** Shows Apple's own translation for Apple lyrics. False hands the song to the selected source. */
     private suspend fun runApple(lines: List<LyricLine>, songId: String, config: Config): Boolean {
@@ -350,9 +363,9 @@ class LyricTranslator(
             return
         }
         try {
-            if (config.model.isBlank()) error(AppLanguage.text(appContext, R.string.lyrics_translate_need_model))
+            if (config.model.isBlank()) throw TranslationFailure(R.string.lyrics_translate_need_model)
             val key = withContext(Dispatchers.IO) { apiKeys.load(config.provider) }
-            if (config.provider != LyricTranslationProvider.CUSTOM && key.isBlank()) error(AppLanguage.text(appContext, R.string.lyrics_translate_need_key))
+            if (config.provider != LyricTranslationProvider.CUSTOM && key.isBlank()) throw TranslationFailure(R.string.lyrics_translate_need_key)
             RemoteLyricTranslation.endpoint(config.provider, config.endpoint, key)
             val revision = RemoteLyricTranslation.cacheRevision(config.provider, config.model, config.endpoint, config.target)
             val cached = withContext(Dispatchers.IO) { store.lookup(revision, pending.keys) }
@@ -382,7 +395,7 @@ class LyricTranslator(
             throw cancelled
         } catch (error: Throwable) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = error.message ?: AppLanguage.text(appContext, R.string.lyrics_translation_failed), translations = results.toList())
+                message = failureText(error, R.string.lyrics_translation_failed), translations = results.toList())
         }
     }
 
@@ -400,7 +413,7 @@ class LyricTranslator(
         }
         mutableState.value = base
         try {
-            check(account.state.value.signedIn) { AppLanguage.text(appContext, R.string.lyrics_account_sign_in) }
+            if (!account.state.value.signedIn) throw TranslationFailure(R.string.lyrics_account_sign_in)
             val output = accountRemote.translate(songId, wanted, target.key)
             val translations = wanted.zip(output).toMap()
             mutableState.value = base.copy(status = LyricTranslationState.Status.READY,
@@ -410,7 +423,7 @@ class LyricTranslator(
             throw cancelled
         } catch (error: Throwable) {
             mutableState.value = base.copy(status = LyricTranslationState.Status.FAILED,
-                message = error.message ?: AppLanguage.text(appContext, R.string.lyrics_account_failed))
+                message = failureText(error, R.string.lyrics_account_failed))
         }
     }
 

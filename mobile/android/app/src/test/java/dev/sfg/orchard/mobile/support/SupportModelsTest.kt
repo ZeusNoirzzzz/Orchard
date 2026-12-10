@@ -19,6 +19,7 @@
 
 package dev.sfg.orchard.mobile.support
 
+import dev.sfg.orchard.connect.R
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -39,6 +40,11 @@ class SupportModelsTest {
         SupportJson.report(JSONObject().put("id", id).put("title", "Report $id").put("unread", unread)
             .put("latest", JSONObject().put("title", latest)))
 
+    // Stands in for the plurals resources, so the asserts also check which one is picked.
+    private val plural = { id: Int, n: Int ->
+        if (id == R.plurals.support_new_updates) "$n new updates on your bug reports" else "$n of your bug reports have updates"
+    }
+
     @Test
     fun parsesTheReportList() {
         val list = SupportJson.list(listJson)
@@ -57,18 +63,18 @@ class SupportModelsTest {
 
     @Test
     fun firstLoadSummarizesAndPointsAtTheOnlyReport() {
-        val notice = summarizeUpdates(emptyList(), SupportJson.list(listJson).reports, firstLoad = true)
+        val notice = summarizeUpdates(emptyList(), SupportJson.list(listJson).reports, firstLoad = true, plural)
         assertEquals("2 new updates on your bug reports", notice?.message)
         assertEquals("r1", notice?.reportId)
-        assertNull(summarizeUpdates(emptyList(), listOf(report("a", 0)), firstLoad = true))
+        assertNull(summarizeUpdates(emptyList(), listOf(report("a", 0)), firstLoad = true, plural))
     }
 
     @Test
     fun laterPollsNameTheChange() {
-        val notice = summarizeUpdates(listOf(report("a", 0)), listOf(report("a", 1, "sfg replied")), firstLoad = false)
+        val notice = summarizeUpdates(listOf(report("a", 0)), listOf(report("a", 1, "sfg replied")), firstLoad = false, plural)
         assertEquals("“Report a”: sfg replied", notice?.message)
         assertEquals("a", notice?.reportId)
-        assertNull(summarizeUpdates(listOf(report("a", 1)), listOf(report("a", 1)), firstLoad = false))
+        assertNull(summarizeUpdates(listOf(report("a", 1)), listOf(report("a", 1)), firstLoad = false, plural))
     }
 
     @Test
@@ -77,6 +83,7 @@ class SupportModelsTest {
             listOf(report("a", 0), report("b", 0)),
             listOf(report("a", 1), report("b", 3)),
             firstLoad = false,
+            plural,
         )
         assertEquals("2 of your bug reports have updates", notice?.message)
         assertNull(notice?.reportId)

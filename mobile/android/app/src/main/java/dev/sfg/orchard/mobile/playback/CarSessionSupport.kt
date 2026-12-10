@@ -83,7 +83,7 @@ internal fun CoroutineScope.toggleLike(graph: OrchardGraph, item: MediaItem?, er
     val track = item?.let(MediaItemMapper::toTrack)?.takeUnless { it.isLocal || it.id.isBlank() } ?: return
     launch {
         runCatching { graph.likes.toggle(track) }.onFailure {
-            val message = it.message ?: graph.likes.failureMessage()
+            val message = it.message ?: graph.text(graph.likes.failureMessage())
             graph.postWarning(message)
             launch(Dispatchers.Main) { errors.notify(message) }
         }

@@ -73,9 +73,10 @@ fun categorizeSection(title: String): ReleaseNoteCategory {
     return when {
         lower.contains("security") || lower.contains("vulnerability") ->
             ReleaseNoteCategory.SECURITY
-        lower.contains("fix") || lower.contains("bug") || lower.contains("resolved") || lower.contains("patch") ->
+        // "correc" and "mejor" match the Spanish headings ("Correcciones", "Mejoras").
+        lower.contains("fix") || lower.contains("bug") || lower.contains("resolved") || lower.contains("patch") || lower.contains("correc") ->
             ReleaseNoteCategory.FIXED
-        lower.contains("new") || lower.contains("add") || lower.contains("feature") || lower.contains("improved") || lower.contains("improvement") ->
+        lower.contains("new") || lower.contains("add") || lower.contains("feature") || lower.contains("improved") || lower.contains("improvement") || lower.contains("mejor") ->
             ReleaseNoteCategory.NEW
         lower.contains("change") || lower.contains("update") || lower.contains("tweak") || lower.contains("maintenance") || lower.contains("refactor") || lower.contains("remov") || lower.contains("deprecat") ->
             ReleaseNoteCategory.CHANGED

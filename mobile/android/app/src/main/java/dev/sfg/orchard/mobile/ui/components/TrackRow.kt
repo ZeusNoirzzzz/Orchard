@@ -234,8 +234,11 @@ fun TrackRow(
                         }
                     }
 
+                    // Untagged local songs carry the placeholder; history saved before it was translated still says "Unknown artist".
+                    val unknownArtist = stringResource(R.string.common_unknown_artist)
                     val displayArtist = track.artist.takeIf {
-                        it != "Unknown artist" && it.isNotBlank() && (parentArtist.isBlank() || !it.equals(parentArtist, ignoreCase = true))
+                        it != unknownArtist && it != "Unknown artist" && it.isNotBlank() &&
+                            (parentArtist.isBlank() || !it.equals(parentArtist, ignoreCase = true))
                     }
                     val displayAlbum = track.album.takeIf { showAlbum && it.isNotBlank() && trackNumber == null }
                     val subtitle = listOfNotNull(displayArtist, displayAlbum).distinct().joinToString(" • ")

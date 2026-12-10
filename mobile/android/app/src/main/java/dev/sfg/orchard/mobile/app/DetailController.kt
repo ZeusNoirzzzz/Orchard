@@ -325,7 +325,7 @@ internal class DetailController(
     fun toggleLiked(track: Track) {
         scope.launch {
             runCatching { graph.likes.toggle(track) }
-                .onFailure { graph.postWarning(it.message ?: graph.likes.failureMessage()) }
+                .onFailure { graph.postWarning(it.message ?: graph.text(graph.likes.failureMessage())) }
         }
     }
 

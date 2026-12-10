@@ -132,6 +132,10 @@ fun HomeScreen(data: HomeData) {
                 }
             }
 
+            // Right under the spotlight and outside the editable layout, so every saved layout keeps its order.
+            // Hidden while Home reloads, so old charts never sit over the loading shimmer.
+            if (!offline && data.state !is LoadState.Loading) homeCharts(charts, data)
+
             if (offline) {
                 item {
                     OfflineModeBanner(downloadedTracks.size, data.loadError)
@@ -253,9 +257,6 @@ fun HomeScreen(data: HomeData) {
                     }
                 }
             }
-
-            // Hidden while Home reloads, so old charts never sit under the loading shimmer.
-            if (!offline && data.state !is LoadState.Loading) homeCharts(charts, data)
 
             item {
                 Box(

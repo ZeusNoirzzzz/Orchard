@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
 import dev.sfg.orchard.mobile.support.SupportReport
 import dev.sfg.orchard.mobile.support.SupportState
@@ -108,13 +110,13 @@ internal fun SupportSheet(ui: SupportUi, page: String) {
         ) {
             val atRoot = !ready || ui.screen == SupportScreen.Compose
             IconButton(if (atRoot) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
-                if (atRoot) "Close" else "Back", back)
+                stringResource(if (atRoot) R.string.common_close else R.string.common_back), back)
             Text(
                 when {
-                    !ready -> "Report a bug"
-                    ui.screen == SupportScreen.List -> "Your reports"
-                    ui.screen == SupportScreen.Report -> "Report #${state.active?.number ?: ""}"
-                    else -> "New report"
+                    !ready -> stringResource(R.string.support_title_report_bug)
+                    ui.screen == SupportScreen.List -> stringResource(R.string.support_title_reports)
+                    ui.screen == SupportScreen.Report -> stringResource(R.string.support_title_report, "${state.active?.number ?: ""}")
+                    else -> stringResource(R.string.support_new_report)
                 },
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
                 color = SettingsStyle.Title,
@@ -128,18 +130,18 @@ internal fun SupportSheet(ui: SupportUi, page: String) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 !accountState.signedIn -> Gate(
-                    title = "Sign in to report a bug",
-                    text = "Reports go through your Orchard account, so Orchard can tell you when someone replies, a fix lands, or the report closes.",
-                    action = if (accountState.signingIn) "Cancel" else "Sign in with Google",
+                    title = stringResource(R.string.support_sign_in_title),
+                    text = stringResource(R.string.support_sign_in_text),
+                    action = stringResource(if (accountState.signingIn) R.string.common_cancel else R.string.settings_orchard_sign_in_google),
                     onAction = if (accountState.signingIn) account::cancelSignIn else account::signIn,
                     error = accountState.error,
                 )
                 state.github == null -> Gate(
-                    title = "Link your GitHub account",
-                    text = "Reports become public GitHub issues under your name, so maintainers can ask you questions. Orchard only reads your GitHub username and avatar.",
-                    action = if (state.linking) "Cancel" else "Link GitHub",
+                    title = stringResource(R.string.support_github_title),
+                    text = stringResource(R.string.support_github_text),
+                    action = stringResource(if (state.linking) R.string.common_cancel else R.string.settings_github_link),
                     onAction = if (state.linking) ui.service::cancelGithubLink else ui.service::linkGithub,
-                    hint = if (state.linking) "Finish in your browser. Orchard picks it up on its own." else "",
+                    hint = if (state.linking) stringResource(R.string.support_github_hint) else "",
                     error = state.error,
                 )
                 ui.screen == SupportScreen.List -> ReportList(state, onNew = { ui.screen = SupportScreen.Compose },
@@ -178,7 +180,7 @@ private fun ReportsButton(unread: Int, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(Icons.Rounded.Inbox, contentDescription = null, tint = SettingsStyle.SageSoft, modifier = Modifier.size(18.dp))
-        Text("Reports", color = SettingsStyle.Title, fontSize = 14.sp)
+        Text(stringResource(R.string.support_reports), color = SettingsStyle.Title, fontSize = 14.sp)
         if (unread > 0) UnreadDot()
     }
 }
@@ -205,23 +207,31 @@ private fun Gate(title: String, text: String, action: String, onAction: () -> Un
     }
 }
 
-internal fun stateLabel(report: SupportReport): String = when {
-    !report.closed -> "Open"
-    report.stateReason == "not_planned" -> "Not planned"
-    report.stateReason == "duplicate" -> "Duplicate"
-    else -> "Closed"
-}
+@Composable
+internal fun stateLabel(report: SupportReport): String = stringResource(
+    when {
+        !report.closed -> R.string.support_state_open
+        report.stateReason == "not_planned" -> R.string.support_state_not_planned
+        report.stateReason == "duplicate" -> R.string.support_state_duplicate
+        else -> R.string.support_state_closed
+    },
+)
 
 @Composable
 private fun ReportList(state: SupportState, onNew: () -> Unit, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
         SettingsPanel {
-            ActionRow(title = "New report", subtitle = "Bug, idea or feedback", onClick = onNew, icon = Icons.Rounded.Add)
+            ActionRow(
+                title = stringResource(R.string.support_new_report),
+                subtitle = stringResource(R.string.support_new_report_sub),
+                onClick = onNew,
+                icon = Icons.Rounded.Add,
+            )
         }
         Column(Modifier.padding(top = 16.dp)) {
             if (state.reports.isEmpty()) {
                 Text(
-                    if (state.loaded) "No reports yet. Everything working is also a fine outcome." else "Loading…",
+                    stringResource(if (state.loaded) R.string.support_no_reports else R.string.common_loading),
                     style = MaterialTheme.typography.bodyMedium,
                     color = SettingsStyle.Description,
                     modifier = Modifier.padding(8.dp),
@@ -234,7 +244,7 @@ private fun ReportList(state: SupportState, onNew: () -> Unit, onOpen: (String) 
             }
         }
         Text(
-            "Linked as @${state.github?.login.orEmpty()}",
+            stringResource(R.string.support_linked_as, state.github?.login.orEmpty()),
             style = MaterialTheme.typography.bodySmall,
             color = SettingsStyle.Caption,
             modifier = Modifier.padding(8.dp, 16.dp),

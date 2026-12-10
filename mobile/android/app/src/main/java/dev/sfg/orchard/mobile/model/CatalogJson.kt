@@ -51,8 +51,8 @@ object CatalogJson {
 
     fun track(value: JSONObject): Track = Track(
         id = value.cleanString("id"),
-        title = value.cleanString("title", "Unknown track"),
-        artist = value.cleanString("artist", "Unknown artist"),
+        title = value.cleanString("title"),
+        artist = value.cleanString("artist"),
         album = value.cleanString("album"),
         albumId = value.cleanString("albumId"),
         artistId = value.cleanString("artistId"),
@@ -146,7 +146,7 @@ object CatalogJson {
     fun playlist(value: JSONObject): Playlist = Playlist(
         id = value.cleanString("id"),
         title = value.cleanString("title"),
-        author = value.cleanString("author", "Orchard"),
+        author = value.cleanString("author", "SooFye"),
         artworkUrl = value.cleanString("artworkUrl"),
         description = value.cleanString("description"),
         tracks = tracks(value.optJSONArray("tracks")),

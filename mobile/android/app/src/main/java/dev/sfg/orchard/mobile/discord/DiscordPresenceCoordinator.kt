@@ -21,6 +21,8 @@ package dev.sfg.orchard.mobile.discord
 
 import android.content.Context
 import android.content.pm.PackageManager
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.artwork.ArtistImageRepository
 import dev.sfg.orchard.mobile.catalog.CatalogRepository
 import dev.sfg.orchard.mobile.model.APPLE_MUSIC_SOURCE
@@ -84,7 +86,7 @@ class DiscordPresenceCoordinator(
             return
         }
         if (!DiscordNative.isLoaded) {
-            DiscordNative.report(DiscordPresenceStatus.Error("Discord SDK failed to load"))
+            DiscordNative.report(DiscordPresenceStatus.Error(AppLanguage.text(context, R.string.discord_error_sdk)))
             return
         }
         DiscordNative.report(DiscordPresenceStatus.Ready)
@@ -144,7 +146,7 @@ class DiscordPresenceCoordinator(
         artworkUrl: String,
         artistImageUrl: String?,
     ) {
-        val title = trimDiscordText(track.title, fallback = "Music")
+        val title = trimDiscordText(track.title, fallback = AppLanguage.text(context, R.string.discord_music))
         val artist = trimDiscordText(track.artist, fallback = "SooFye")
         val album = trimDiscordText(track.album)
 
@@ -154,11 +156,11 @@ class DiscordPresenceCoordinator(
 
         val buttons = buildList {
             if (track.playbackSource == APPLE_MUSIC_SOURCE || track.id.startsWith("am.")) {
-                songLinks.trackUrl(track)?.let { add("Listen on Apple Music" to it) }
+                songLinks.trackUrl(track)?.let { add(AppLanguage.text(context, R.string.discord_listen_on, "Apple Music") to it) }
             } else {
-                songLinks.trackUrl(track)?.takeIf(String::isNotBlank)?.let { add("Listen on YouTube Music" to it) }
+                songLinks.trackUrl(track)?.takeIf(String::isNotBlank)?.let { add(AppLanguage.text(context, R.string.discord_listen_on, "YouTube Music") to it) }
             }
-            add("View SooFye" to DISCORD_ORCHARD_PROJECT_URL)
+            add(AppLanguage.text(context, R.string.discord_view_soofye) to DISCORD_ORCHARD_PROJECT_URL)
         }
 
         DiscordNative.setPresence(

@@ -159,7 +159,7 @@ internal fun ReleaseNoteSectionCard(section: ReleaseNoteSection) {
 fun ReleaseNotesDialog(
     version: String = BuildConfig.VERSION_NAME,
     codename: String = BuildConfig.CODENAME,
-    releaseNotes: String = dev.sfg.orchard.mobile.MobileChangelog.CURRENT_RELEASE_NOTES,
+    releaseNotes: String = stringResource(R.string.release_notes_current),
     callout: dev.sfg.orchard.mobile.ReleaseCallout? = dev.sfg.orchard.mobile.MobileChangelog.CURRENT_CALLOUT,
     onDismiss: () -> Unit,
 ) {

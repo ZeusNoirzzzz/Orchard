@@ -70,36 +70,36 @@ fun localAlbumId(song: LocalSong): String {
 private val ALBUM_ORDER = compareBy<LocalSong>({ it.discNumber }, { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE })
     .thenBy(String.CASE_INSENSITIVE_ORDER) { it.uri }
 
-/** Albums sorted by artist then title, each in disc and track order. */
-fun LocalSnapshot.albums(): List<LocalAlbum> =
+/** Albums sorted by artist then title, each in disc and track order; [variousArtists] credits compilations. */
+fun LocalSnapshot.albums(variousArtists: String): List<LocalAlbum> =
     songs.groupBy(::localAlbumId).filterKeys { it.isNotEmpty() }.map { (id, members) ->
         val ordered = members.sortedWith(ALBUM_ORDER)
-        LocalAlbum(id, ordered.first().album, albumArtist(ordered), ordered.maxOf { it.year }, ordered)
+        LocalAlbum(id, ordered.first().album, albumArtist(ordered, variousArtists), ordered.maxOf { it.year }, ordered)
     }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, LocalAlbum::artist).thenBy(String.CASE_INSENSITIVE_ORDER, LocalAlbum::title))
 
-private fun albumArtist(songs: List<LocalSong>): String {
+private fun albumArtist(songs: List<LocalSong>, variousArtists: String): String {
     songs.firstOrNull { it.albumArtist.isNotBlank() }?.let { return localArtistLine(it.albumArtist) }
     // Featured guests on some songs do not make an album "Various Artists"; the lead artist decides.
     val artists = songs.mapNotNull { splitLocalArtists(it.artist).firstOrNull() }.distinctBy { it.folded() }
-    return if (artists.size > 1) "Various Artists" else artists.firstOrNull().orEmpty()
+    return if (artists.size > 1) variousArtists else artists.firstOrNull().orEmpty()
 }
 
-fun LocalAlbum.toAlbum(): Album = Album(
+fun LocalAlbum.toAlbum(unknownArtist: String): Album = Album(
     id = id,
     title = title,
     artist = artist,
     artworkUrl = formatLocalFileUri(artworkPath),
     year = if (year > 0) year.toString() else "",
-    tracks = songs.map { it.toTrack() },
+    tracks = songs.map { it.toTrack(unknownArtist) },
 )
 
-fun LocalAlbum.toDetail(subtitle: String): BrowseDetail = BrowseDetail(
+fun LocalAlbum.toDetail(subtitle: String, unknownArtist: String): BrowseDetail = BrowseDetail(
     id = id,
     kind = CatalogKind.ALBUM,
     title = title,
     subtitle = subtitle,
     artworkUrl = formatLocalFileUri(artworkPath),
-    tracks = songs.map { it.toTrack() },
+    tracks = songs.map { it.toTrack(unknownArtist) },
     artist = artist,
     year = if (year > 0) year.toString() else "",
     source = LOCAL_SOURCE,

@@ -26,7 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SongLinksCoordinatorTest {
-    private val coordinator = SongLinksCoordinator(SongLinksRepository())
+    private val coordinator = SongLinksCoordinator(SongLinksRepository()) { "" }
 
     @Test
     fun initialStateIsNull() {

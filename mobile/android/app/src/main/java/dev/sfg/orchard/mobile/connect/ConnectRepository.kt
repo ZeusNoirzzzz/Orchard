@@ -22,6 +22,7 @@ package dev.sfg.orchard.mobile.connect
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.OrchardGraph
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
 import dev.sfg.orchard.mobile.model.APPLE_MUSIC_SOURCE
@@ -357,7 +358,7 @@ class ConnectRepository(
     }
 
     private fun peerName(sessionId: String) =
-        state.value.sessions.firstOrNull { it.id == sessionId }?.peer?.name.orEmpty().ifBlank { "Orchard Connect" }
+        state.value.sessions.firstOrNull { it.id == sessionId }?.peer?.name.orEmpty().ifBlank { graph.text(R.string.devices_orchard_connect) }
 
     private fun currentPeerName() = state.value.controllerSession?.peer?.name.orEmpty()
 

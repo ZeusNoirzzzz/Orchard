@@ -98,7 +98,7 @@ fun JSONObject.providerTrack(allowUnplayable: Boolean = false): Track? {
     val artists = names.mapIndexed { index, name -> Artist(ids.getOrElse(index) { "" }, name) }
     return Track(
         id = id,
-        title = text("title").ifEmpty { "Untitled" },
+        title = text("title"),
         artist = names.joinToString(", "),
         album = text("album"),
         albumId = text("albumId"),

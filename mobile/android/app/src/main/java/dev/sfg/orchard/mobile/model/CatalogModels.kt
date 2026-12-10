@@ -118,7 +118,7 @@ data class Artist(
 data class Playlist(
     val id: String,
     val title: String,
-    val author: String = "Orchard",
+    val author: String = "SooFye",
     val artworkUrl: String = "",
     val description: String = "",
     val tracks: List<Track> = emptyList(),
@@ -131,13 +131,11 @@ data class Playlist(
 val Playlist.songCount: Int?
     get() = trackCount ?: tracks.size.takeIf { it > 0 }
 
-/** "21 songs · mari", or the creator alone when the length is unknown. */
-val Playlist.subtitle: String
-    get() {
-        val count = songCount ?: return author
-        val songs = if (count == 1) "1 song" else "%,d songs".format(count)
-        return if (author.isBlank()) songs else "$songs · $author"
-    }
+/** "21 songs · mari", or the creator alone when the length is unknown; [songs] words the count. */
+fun Playlist.subtitle(songs: (Int) -> String): String {
+    val count = songCount ?: return author
+    return if (author.isBlank()) songs(count) else "${songs(count)} · $author"
+}
 
 /** A heterogeneous catalog item used by home, search, and library shelves. */
 sealed interface CatalogItem {

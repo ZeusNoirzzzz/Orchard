@@ -27,15 +27,15 @@ class QobuzCoreTest {
     fun `formatPlaybackQualityLabel formats Hi-Res and Lossless tiers`() {
         assertEquals(
             "Qobuz Hi-Res · 24-bit / 96 kHz",
-            formatPlaybackQualityLabel(playbackSource = "qobuz", hires = true, bitDepth = 24, sampleRate = 96000),
+            formatPlaybackQualityLabel(playbackSource = "qobuz", hires = true, bitDepth = 24, sampleRate = 96000, lossless = "Lossless"),
         )
         assertEquals(
             "Qobuz Lossless · 16-bit / 44.1 kHz",
-            formatPlaybackQualityLabel(playbackSource = "qobuz", hires = false, bitDepth = 16, sampleRate = 44100),
+            formatPlaybackQualityLabel(playbackSource = "qobuz", hires = false, bitDepth = 16, sampleRate = 44100, lossless = "Lossless"),
         )
         assertEquals(
             "",
-            formatPlaybackQualityLabel(playbackSource = "youtube", hires = false, bitDepth = null, sampleRate = null),
+            formatPlaybackQualityLabel(playbackSource = "youtube", hires = false, bitDepth = null, sampleRate = null, lossless = "Lossless"),
         )
     }
 }

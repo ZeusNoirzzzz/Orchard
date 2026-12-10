@@ -67,7 +67,7 @@ private const val GENRES_ON_HOME = 8
 private const val CHARTS_KEEP_MS = 3 * 60 * 60 * 1000L
 private val ChartsCardShape = RoundedCornerShape(20.dp)
 
-/** Top songs and mood/genre pages under Home's other sections; an empty list hides its section. */
+/** Top songs and mood/genre pages right under Home's daily discover carousel; an empty list hides its section. */
 internal class HomeCharts(
     val topSongs: List<CatalogItem.Song> = emptyList(),
     val genres: List<CatalogItem.Category> = emptyList(),

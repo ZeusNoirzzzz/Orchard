@@ -46,12 +46,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sfg.orchard.mobile.OrchardGraph
 import dev.sfg.orchard.mobile.lyrics.translation.TranslationNative
+import dev.sfg.orchard.mobile.lyrics.translation.lyricLanguageName
 import dev.sfg.orchard.mobile.model.LyricTranslationQuality
 import dev.sfg.orchard.mobile.model.LyricTranslationProvider
 import dev.sfg.orchard.mobile.model.LyricTranslationLanguage
@@ -223,8 +225,9 @@ internal fun LyricTranslationSection(
             }
             installed.forEach { pack ->
                 PanelDivider()
+                val name = lyricLanguageName(pack.source, pack.name, LocalConfiguration.current.locales[0])
                 SettingsRow(
-                    title = if (pack.quality == "high") stringResource(R.string.settings_translation_pack_high, pack.name) else pack.name,
+                    title = if (pack.quality == "high") stringResource(R.string.settings_translation_pack_high, name) else name,
                     subtitle = "%.0f MB · %s".format(pack.bytes / 1e6, pack.credit),
                 ) {
                     SettingsPill(label = stringResource(R.string.common_remove), destructive = true, onClick = { translator.remove(pack) })

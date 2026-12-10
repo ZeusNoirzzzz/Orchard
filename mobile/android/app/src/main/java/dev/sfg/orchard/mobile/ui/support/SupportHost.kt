@@ -62,6 +62,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.support.SupportNotice
 import dev.sfg.orchard.mobile.support.SupportService
 import dev.sfg.orchard.mobile.support.captureWindow
@@ -211,7 +213,7 @@ private fun UpdateBanner(message: String, onOpen: () -> Unit, onDismiss: () -> U
             modifier = Modifier.weight(1f),
         )
         Box(Modifier.size(40.dp).clickable(role = Role.Button, onClick = onDismiss), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Close, contentDescription = "Dismiss", tint = Color(0xFFA3ADA5), modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.common_dismiss), tint = Color(0xFFA3ADA5), modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -241,19 +243,19 @@ private fun CaptureBubble(onCapture: () -> Unit, onCancel: () -> Unit) {
                 Modifier
                     .clip(CircleShape)
                     .background(Color(0xFFA6D4BF))
-                    .clickable(role = Role.Button, onClickLabel = "Capture this screen", onClick = onCapture)
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.support_capture_screen), onClick = onCapture)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = Color(0xFF0D120F), modifier = Modifier.size(18.dp))
-                Text("Capture", color = Color(0xFF0D120F), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(stringResource(R.string.support_capture), color = Color(0xFF0D120F), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
             Box(
                 Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onCancel),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Back to the report", tint = Color(0xFFD6D9D3), modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.support_back_to_report), tint = Color(0xFFD6D9D3), modifier = Modifier.size(20.dp))
             }
         }
     }

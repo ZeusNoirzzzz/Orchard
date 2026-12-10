@@ -20,6 +20,7 @@
 package dev.sfg.orchard.mobile.support
 
 import android.graphics.Bitmap
+import dev.sfg.orchard.connect.R
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -135,20 +136,25 @@ object SupportJson {
 /**
  * What changed between two polls, as one line for the banner. The first load
  * only reports a total, so starting the app does not replay old news one by one.
+ * [plural] words a count with a plurals resource, in the language chosen in Settings.
  */
-fun summarizeUpdates(previous: List<SupportReport>, current: List<SupportReport>, firstLoad: Boolean): SupportNotice? {
+fun summarizeUpdates(
+    previous: List<SupportReport>,
+    current: List<SupportReport>,
+    firstLoad: Boolean,
+    plural: (id: Int, count: Int) -> String,
+): SupportNotice? {
     if (firstLoad) {
         val total = current.sumOf { it.unread }
         if (total == 0) return null
         val only = current.singleOrNull { it.unread > 0 }
-        val text = if (total == 1) "1 new update on your bug reports" else "$total new updates on your bug reports"
-        return SupportNotice(text, only?.id)
+        return SupportNotice(plural(R.plurals.support_new_updates, total), only?.id)
     }
     val before = previous.associate { it.id to it.unread }
     val changed = current.filter { it.unread > (before[it.id] ?: 0) }
     return when {
         changed.isEmpty() -> null
         changed.size == 1 -> changed[0].let { SupportNotice("“${it.title}”: ${it.latest?.title.orEmpty()}".trimEnd(' ', ':'), it.id) }
-        else -> SupportNotice("${changed.size} of your bug reports have updates", null)
+        else -> SupportNotice(plural(R.plurals.support_reports_updated, changed.size), null)
     }
 }

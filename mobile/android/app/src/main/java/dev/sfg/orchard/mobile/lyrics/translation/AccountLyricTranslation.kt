@@ -19,6 +19,7 @@
 
 package dev.sfg.orchard.mobile.lyrics.translation
 
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -61,19 +62,19 @@ internal class AccountLyricTranslation(http: OkHttpClient, private val account: 
     }
 
     suspend fun translate(songId: String, lines: List<String>, target: String): List<String> {
-        check(account.state.value.signedIn) { "Sign in to Orchard to translate lyrics." }
-        require(songId.isNotBlank()) { "This song has no ID." }
+        if (!account.state.value.signedIn) throw TranslationFailure(R.string.lyrics_account_sign_in)
+        if (songId.isBlank()) throw TranslationFailure(R.string.lyrics_error_no_song_id)
         val payload = JSONObject().put("song_id", songId).put("lines", JSONArray(lines)).put("target_language", target)
         val body = request("/lyrics/translate", payload)
-        return parseAccountLines(body, lines.size) ?: error("The translation returned an invalid number of lines.")
+        return parseAccountLines(body, lines.size) ?: throw TranslationFailure(R.string.lyrics_error_line_count)
     }
 
     private suspend fun request(path: String, payload: JSONObject? = null): String {
         val identity = account.state.value.let { it.email to it.deviceId }
         val generation = accountGeneration.get()
         val version = quotaVersion.get()
-        val token = account.accessToken() ?: error("Sign in to Orchard again.")
-        check(identity == account.state.value.let { it.email to it.deviceId }) { "Sign in to Orchard again." }
+        val token = account.accessToken() ?: throw TranslationFailure(R.string.lyrics_error_sign_in_again)
+        if (identity != account.state.value.let { it.email to it.deviceId }) throw TranslationFailure(R.string.lyrics_error_sign_in_again)
         val builder = Request.Builder().url("${account.serviceUrl}$path")
             .header("Authorization", "Bearer $token")
         if (payload != null) builder.post(payload.toString().toRequestBody("application/json".toMediaType()))
@@ -82,14 +83,14 @@ internal class AccountLyricTranslation(http: OkHttpClient, private val account: 
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
-                    if (continuation.isActive) continuation.resumeWithException(IOException(if (e is java.io.InterruptedIOException)
-                        "Translation took too long. Try again." else "Account translation network error."))
+                    if (continuation.isActive) continuation.resumeWithException(TranslationFailure(if (e is java.io.InterruptedIOException)
+                        R.string.lyrics_error_too_long else R.string.lyrics_error_account_network))
                 }
                 override fun onResponse(call: Call, response: Response) {
                     response.use {
                         if (!continuation.isActive) return
                         val body = runCatching { it.body.string() }.getOrElse {
-                            continuation.resumeWithException(IOException("Could not read account translation."))
+                            continuation.resumeWithException(TranslationFailure(R.string.lyrics_error_account_read))
                             return
                         }
                         val json = runCatching { JSONObject(body) }.getOrDefault(JSONObject())
@@ -101,15 +102,15 @@ internal class AccountLyricTranslation(http: OkHttpClient, private val account: 
                         if (!it.isSuccessful) {
                             val code = json.optString("error")
                             val message = when {
-                                code == "translation_busy" -> "Translation is busy. Try again shortly."
-                                code == "translation_invalid_result" -> "The model returned invalid lyric lines. Try again."
-                                it.code == 504 -> "Translation took too long. Try again."
-                                it.code == 429 -> "No translations left today. Resets at 00:00 UTC. Cached songs are still available."
-                                it.code == 409 -> "This song is being translated. Try again shortly."
-                                it.code == 401 -> "Sign in to Orchard again."
-                                else -> "Account translation failed. Try again later."
+                                code == "translation_busy" -> R.string.lyrics_error_busy
+                                code == "translation_invalid_result" -> R.string.lyrics_error_invalid_lines
+                                it.code == 504 -> R.string.lyrics_error_too_long
+                                it.code == 429 -> R.string.lyrics_error_quota
+                                it.code == 409 -> R.string.lyrics_error_in_progress
+                                it.code == 401 -> R.string.lyrics_error_sign_in_again
+                                else -> R.string.lyrics_error_account_failed
                             }
-                            continuation.resumeWithException(IOException(message))
+                            continuation.resumeWithException(TranslationFailure(message))
                         } else {
                             continuation.resume(body)
                         }

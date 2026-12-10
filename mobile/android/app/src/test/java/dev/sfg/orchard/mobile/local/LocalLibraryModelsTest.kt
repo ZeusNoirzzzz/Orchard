@@ -49,7 +49,7 @@ class LocalLibraryModelsTest {
 
     @Test
     fun `a song becomes a playable local track with its probed bitrate`() {
-        val track = song("local:1", "/store/covers/a.jpg").toTrack()
+        val track = song("local:1", "/store/covers/a.jpg").toTrack("Unknown artist")
         assertTrue(track.isLocal)
         assertEquals("content://music/local:1", track.localUri)
         assertEquals(320, track.localBitrateKbps)
@@ -111,10 +111,10 @@ class LocalLibraryModelsTest {
 
     @Test
     fun `semicolon separated artists become separate credits`() {
-        val track = song("local:2").copy(artist = "Tyler, The Creator; Teezo Touchdown").toTrack()
+        val track = song("local:2").copy(artist = "Tyler, The Creator; Teezo Touchdown").toTrack("Unknown artist")
         assertEquals(listOf("Tyler, The Creator", "Teezo Touchdown"), track.artists.map { it.name })
         assertEquals("Tyler, The Creator, Teezo Touchdown", track.artist)
         assertEquals(listOf("A", "B"), splitLocalArtists("A" + Char(0) + "B; a"))
-        assertEquals("Unknown artist", song("local:3").copy(artist = " ; ").toTrack().artist)
+        assertEquals("Unknown artist", song("local:3").copy(artist = " ; ").toTrack("Unknown artist").artist)
     }
 }

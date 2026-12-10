@@ -23,6 +23,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.core.net.toUri
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.auth.OrchardAccountService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +74,7 @@ class SupportService private constructor(context: Context) {
 
     private fun failure(e: Exception): String = when (e) {
         is SupportHttpException -> e.message.orEmpty()
-        else -> "Could not reach the Orchard account service."
+        else -> AppLanguage.text(appContext, R.string.support_error_unreachable)
     }
 
     /** [minAgeMs] skips the call when the last refresh is newer, for lifecycle resumes. */
@@ -100,7 +102,7 @@ class SupportService private constructor(context: Context) {
         val justLinked = before.linking && list.github != null
         if (justLinked) {
             linkJob?.cancel()
-            _notices.tryEmit(SupportNotice("GitHub linked as @${list.github.login}.", null))
+            _notices.tryEmit(SupportNotice(AppLanguage.text(appContext, R.string.support_github_linked, list.github.login), null))
         }
         _state.update {
             it.copy(
@@ -108,7 +110,9 @@ class SupportService private constructor(context: Context) {
                 repository = list.repository, reports = list.reports, unread = list.unread,
             )
         }
-        summarizeUpdates(before.reports, list.reports, !before.loaded)?.let { _notices.tryEmit(it) }
+        summarizeUpdates(before.reports, list.reports, !before.loaded) { id, n ->
+            AppLanguage.wrap(appContext).resources.getQuantityString(id, n, n)
+        }?.let { _notices.tryEmit(it) }
         // News on the open report: pull it in, which also clears its badge.
         val active = before.active
         if (active != null && list.reports.any { it.id == active.id && it.unread > 0 }) openReport(active.id)
@@ -197,7 +201,7 @@ class SupportService private constructor(context: Context) {
         val draft = _state.value.draft
         if (_state.value.submitting) return
         if (draft.title.isBlank() || draft.body.isBlank()) {
-            _state.update { it.copy(error = "Add a title and describe what happened.") }
+            _state.update { it.copy(error = AppLanguage.text(appContext, R.string.support_error_missing)) }
             return
         }
         val attempt = generation.get()
@@ -211,12 +215,12 @@ class SupportService private constructor(context: Context) {
                 if (draft.diagnostics) form.field("diagnostics", supportDiagnostics(appContext, page).toString())
                 draft.screenshot?.let { bitmap ->
                     val (bytes, type) = encodeScreenshot(bitmap)
-                        ?: throw SupportHttpException(413, "too_large", "The screenshot is too large to send. Remove it and try again.")
+                        ?: throw SupportHttpException(413, "too_large", AppLanguage.text(appContext, R.string.support_error_screenshot))
                     form.file("screenshot", if (type == "image/png") "screenshot.png" else "screenshot.jpg", type, bytes)
                 }
                 val json = call { supportRequest(account.serviceUrl, "POST", "/support/reports", it, form.build(),
                     "multipart/form-data; boundary=${form.boundary}") }
-                    ?: throw SupportHttpException(401, "invalid_token", "Sign in to your Orchard account first.")
+                    ?: throw SupportHttpException(401, "invalid_token", AppLanguage.text(appContext, R.string.support_error_sign_in))
                 if (generation.get() != attempt) return@launch
                 val report = SupportJson.report(json.getJSONObject("report"))
                 _state.update { it.copy(reports = listOf(report) + it.reports, draft = SupportDraft(), active = report, events = emptyList()) }

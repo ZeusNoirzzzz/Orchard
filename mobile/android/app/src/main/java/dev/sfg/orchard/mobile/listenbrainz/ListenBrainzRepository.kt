@@ -21,6 +21,8 @@ package dev.sfg.orchard.mobile.listenbrainz
 
 import android.content.Context
 import androidx.core.content.edit
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.model.PlaybackSnapshot
 import dev.sfg.orchard.mobile.scrobble.ScrobbleProgress
 import dev.sfg.orchard.mobile.scrobble.ScrobbleProgressEvent
@@ -58,6 +60,7 @@ class ListenBrainzRepository(
 ) {
     private data class Session(val user: String, val token: String)
 
+    private val appContext = context.applicationContext
     private val store = SecureListenBrainzStore(context)
     private val progress = ScrobbleProgress()
     private val requestMutex = Mutex()
@@ -79,7 +82,7 @@ class ListenBrainzRepository(
     suspend fun connect(rawToken: String): Boolean = withContext(Dispatchers.IO) {
         val token = rawToken.trim()
         if (token.length !in 16..512 || token.any(Char::isWhitespace)) {
-            mutableState.value = ListenBrainzState.Error("Enter a valid ListenBrainz user token.")
+            mutableState.value = ListenBrainzState.Error(AppLanguage.text(appContext, R.string.listenbrainz_error_invalid_token))
             return@withContext false
         }
         mutableState.value = ListenBrainzState.Validating
@@ -93,10 +96,10 @@ class ListenBrainzRepository(
                 .build()
             val payload = http.newCall(request).execute().use { response ->
                 val json = runCatching { JSONObject(response.body.string()) }.getOrDefault(JSONObject())
-                if (!response.isSuccessful) error(json.optString("message").ifBlank { "Token validation failed (${response.code})." })
+                if (!response.isSuccessful) error(json.optString("message").ifBlank { AppLanguage.text(appContext, R.string.listenbrainz_error_validation, response.code) })
                 json
             }
-            require(payload.optBoolean("valid")) { "ListenBrainz rejected that token." }
+            require(payload.optBoolean("valid")) { AppLanguage.text(appContext, R.string.error_listenbrainz_token) }
             val connected = Session(payload.optString("user_name").ifBlank { "ListenBrainz" }, token)
             store.save(connected)
             session = connected
@@ -104,7 +107,7 @@ class ListenBrainzRepository(
             mutableState.value = ListenBrainzState.Connected(connected.user)
             true
         }.getOrElse { error ->
-            mutableState.value = ListenBrainzState.Error(error.message ?: "Could not connect ListenBrainz.")
+            mutableState.value = ListenBrainzState.Error(error.message ?: AppLanguage.text(appContext, R.string.listenbrainz_error_connect))
             false
         }
     }
@@ -137,7 +140,7 @@ class ListenBrainzRepository(
                 }.onFailure { error ->
                     if (error is ListenBrainzUnauthorizedException) {
                         disconnect()
-                        mutableState.value = ListenBrainzState.Error("ListenBrainz disconnected because the token expired.")
+                        mutableState.value = ListenBrainzState.Error(AppLanguage.text(appContext, R.string.listenbrainz_error_expired))
                     }
                 }
             }
@@ -155,7 +158,7 @@ class ListenBrainzRepository(
 
         val additionalInfo = JSONObject()
             .put("media_player", "SooFye")
-            .put("submission_client", "Orchard Mobile")
+            .put("submission_client", "SooFye")
             .put("music_service", "music.youtube.com")
             .put("origin_url", "https://music.youtube.com/watch?v=${track.id}")
             .put("duration_ms", track.durationMs)

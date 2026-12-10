@@ -25,6 +25,8 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.net.toUri
 import dev.sfg.orchard.connect.BuildConfig
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import dev.sfg.orchard.mobile.security.AndroidKeystoreCipher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -138,7 +140,7 @@ class OrchardAccountService private constructor(context: Context) {
             appContext.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {
             cancelSignIn()
-            fail(e.message ?: "Could not open browser for sign-in")
+            fail(e.message ?: AppLanguage.text(appContext, R.string.account_error_browser))
         }
     }
 
@@ -154,7 +156,7 @@ class OrchardAccountService private constructor(context: Context) {
             if (uri.getQueryParameter("error") == "access_denied") {
                 _state.value = _state.value.copy(signingIn = false, error = "")
             } else {
-                fail("Google sign-in failed. Try again.")
+                fail(AppLanguage.text(appContext, R.string.account_error_google))
             }
             return
         }
@@ -176,7 +178,7 @@ class OrchardAccountService private constructor(context: Context) {
                 acceptTokens(response)
                 refreshDevices()
             } catch (e: Exception) {
-                if (generation.get() == pending.generation) fail(e.message ?: "Could not sign in")
+                if (generation.get() == pending.generation) fail(e.message ?: AppLanguage.text(appContext, R.string.account_error_sign_in))
             }
         }
     }
@@ -208,7 +210,7 @@ class OrchardAccountService private constructor(context: Context) {
             delay((pending.startedAt + SIGN_IN_TIMEOUT_MS - System.currentTimeMillis()).coerceAtLeast(0))
             if (generation.get() == pending.generation && pendingSignIn?.generation == pending.generation) {
                 savePendingSignIn(null)
-                fail("Sign-in timed out. Try again.")
+                fail(AppLanguage.text(appContext, R.string.account_error_timeout))
             }
         }
     }
@@ -241,7 +243,7 @@ class OrchardAccountService private constructor(context: Context) {
                 }
                 if (generation.get() == attempt) _state.value = _state.value.copy(devices = devices)
             } catch (e: Exception) {
-                if (generation.get() == attempt) fail(e.message ?: "Could not load devices")
+                if (generation.get() == attempt) fail(e.message ?: AppLanguage.text(appContext, R.string.account_error_devices))
             } finally {
                 if (generation.get() == attempt) _state.value = _state.value.copy(loadingDevices = false)
             }
@@ -259,7 +261,7 @@ class OrchardAccountService private constructor(context: Context) {
                 request("DELETE", "/devices/${encode(device.id)}", bearer = token)
                 refreshDevices()
             } catch (e: Exception) {
-                fail(e.message ?: "Could not remove device")
+                fail(e.message ?: AppLanguage.text(appContext, R.string.account_error_remove_device))
             }
         }
     }
@@ -281,8 +283,8 @@ class OrchardAccountService private constructor(context: Context) {
             } catch (e: AccountHttpException) {
                 if (e.status == 400 && e.code == "invalid_grant") {
                     clearLocalSession()
-                    fail("You were signed out of Orchard. Sign in again.")
-                } else fail(e.message ?: "Could not refresh account")
+                    fail(AppLanguage.text(appContext, R.string.account_error_signed_out))
+                } else fail(e.message ?: AppLanguage.text(appContext, R.string.account_error_refresh))
                 null
             } catch (_: Exception) {
                 // Keep the refresh token during network outages.
@@ -344,7 +346,7 @@ class OrchardAccountService private constructor(context: Context) {
                 ?.bufferedReader()?.use { it.readText() }.orEmpty()
             val json = if (text.isBlank()) JSONObject() else JSONObject(text)
             if (status !in 200..299) throw AccountHttpException(
-                status, json.optString("error"), json.optString("error_description", "Account service returned HTTP $status"),
+                status, json.optString("error"), json.optString("error_description", AppLanguage.text(appContext, R.string.account_error_http, status)),
             )
             json
         } finally {

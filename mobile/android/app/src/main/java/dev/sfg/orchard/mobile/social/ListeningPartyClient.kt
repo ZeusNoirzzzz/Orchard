@@ -19,7 +19,10 @@
 
 package dev.sfg.orchard.mobile.social
 
+import android.content.Context
 import android.util.Log
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +63,7 @@ import org.json.JSONObject
  * callback hands off to [scope] instead of acting in place.
  */
 class ListeningPartyClient(
+    private val context: Context,
     private val http: OkHttpClient,
     private val serviceUrl: String = DEFAULT_SERVICE_URL,
     private val displayName: String = "Listener",
@@ -141,7 +145,7 @@ class ListeningPartyClient(
     /** Joins an existing room by its six-character code. */
     suspend fun joinRoom(code: String, name: String = displayName): PartyState {
         val cleaned = cleanRoomCode(code)
-        if (cleaned.isBlank()) throw PartyException("Enter a room code.")
+        if (cleaned.isBlank()) throw PartyException(AppLanguage.text(context, R.string.party_error_enter_code))
         val body = JSONObject().put("name", name)
         return start(post("/rooms/$cleaned/join", body))
     }
@@ -188,7 +192,7 @@ class ListeningPartyClient(
         val listener = object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 if (socket !== webSocket) {
-                    opened.complete(Result.failure(PartyException("Listening party connection was cancelled.")))
+                    opened.complete(Result.failure(PartyException(AppLanguage.text(context, R.string.party_error_cancelled))))
                     return
                 }
                 patch { it.copy(status = PartyStatus.CONNECTED) }
@@ -202,18 +206,19 @@ class ListeningPartyClient(
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 Log.w(TAG, "Listening party socket failed", t)
-                opened.complete(Result.failure(PartyException("Listening party connection failed.")))
+                val failed = AppLanguage.text(context, R.string.party_error_connection)
+                opened.complete(Result.failure(PartyException(failed)))
                 if (socket !== webSocket) return
                 socket = null
                 scope.launch {
-                    emit(PartyEvent.Failed("Listening party connection failed."))
+                    emit(PartyEvent.Failed(failed))
                     disconnectPeers(offline = true)
                 }
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 opened.complete(
-                    Result.failure(PartyException("Listening party connection closed before it was ready.")),
+                    Result.failure(PartyException(AppLanguage.text(context, R.string.party_error_closed))),
                 )
                 if (socket !== webSocket) return
                 socket = null
@@ -229,8 +234,8 @@ class ListeningPartyClient(
         // nullable error that success and timeout would both spell as null.
         val outcome = withTimeoutOrNull(CONNECTION_TIMEOUT_MS) { opened.await() }
         val message = when {
-            outcome == null -> "Listening party connection timed out."
-            outcome.isFailure -> outcome.exceptionOrNull()?.message ?: "Listening party connection failed."
+            outcome == null -> AppLanguage.text(context, R.string.party_error_timeout)
+            outcome.isFailure -> outcome.exceptionOrNull()?.message ?: AppLanguage.text(context, R.string.party_error_connection)
             else -> null
         }
         if (message != null) {
@@ -384,7 +389,7 @@ class ListeningPartyClient(
             }
 
             "error" -> {
-                val error = message.optString("error", "Listening party failed.")
+                val error = message.optString("error", AppLanguage.text(context, R.string.party_error_generic))
                 patch { it.copy(error = error) }
                 emit(PartyEvent.Failed(error))
             }
@@ -591,7 +596,7 @@ class ListeningPartyClient(
             val text = response.body.string()
             val payload = runCatching { JSONObject(text) }.getOrNull() ?: JSONObject()
             if (!response.isSuccessful || !payload.optBoolean("ok")) {
-                val error = payload.optString("error").ifBlank { "Party request failed (${response.code})." }
+                val error = payload.optString("error").ifBlank { AppLanguage.text(context, R.string.party_error_request, response.code) }
                 throw PartyException(error)
             }
             payload.optJSONObject("data") ?: JSONObject()

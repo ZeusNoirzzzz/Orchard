@@ -26,28 +26,11 @@ const val DISCORD_INVITE_URL = "https://discord.com/invite/bBSrkYu4yV"
 /** Announcement shown above a release's notes. */
 data class ReleaseCallout(val title: String, val text: String, val action: String, val url: String)
 
-/** Bundled changelog and current release notes for Orchard Mobile. */
+/** Bundled changelog for Orchard Mobile; the current notes are R.string.release_notes_current, so they follow Idioma. */
 object MobileChangelog {
     const val CURRENT_VERSION = BuildConfig.VERSION_NAME
     const val CURRENT_CODENAME = BuildConfig.CODENAME
 
     // SooFye build: no callout pointing users to Orchard's community.
     val CURRENT_CALLOUT: ReleaseCallout? = null
-
-    val CURRENT_RELEASE_NOTES =
-        """
-        ### Library
-
-        - **Local albums**: Local music groups into albums from file tags. Songs without an album artist group by folder, so compilations and CD subfolders stay whole.
-
-        ### Improved
-
-        - **YouTube playback**: A new native extractor reads the YouTube player faster with less memory.
-
-        ### Fixes
-
-        - **Playback recovery**: A song whose cached audio cannot be read is fetched again, and playback controls reconnect after the playback session ends.
-        - **Fewer duplicates**: Mixes and autoplay no longer queue both the album cut and its music video.
-        """
-            .trimIndent()
 }

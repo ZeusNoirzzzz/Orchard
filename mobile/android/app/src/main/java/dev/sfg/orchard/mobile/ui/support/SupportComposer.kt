@@ -63,11 +63,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.support.SupportReport
 import dev.sfg.orchard.mobile.support.SupportService
 import dev.sfg.orchard.mobile.support.SupportState
@@ -106,23 +108,29 @@ internal fun SupportComposer(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SettingsSegmented(
-            options = listOf("bug" to "Bug", "feature" to "Idea", "feedback" to "Feedback"),
+            options = listOf(
+                "bug" to stringResource(R.string.support_kind_bug),
+                "feature" to stringResource(R.string.support_kind_idea),
+                "feedback" to stringResource(R.string.support_kind_feedback),
+            ),
             selected = draft.kind,
             onSelect = { kind -> service.updateDraft { it.copy(kind = kind) } },
         )
         Field(
             value = draft.title,
-            placeholder = "Short title, like \"Lyrics stop after a skip\"",
+            placeholder = stringResource(R.string.support_title_hint),
             singleLine = true,
             onChange = { text -> service.updateDraft { it.copy(title = text.take(140)) } },
         )
         Field(
             value = draft.body,
-            placeholder = when (draft.kind) {
-                "feature" -> "What would you like Orchard to do, and what would you use it for?"
-                "feedback" -> "Tell us what you think."
-                else -> "What happened, and what did you expect? Steps that make it happen again help the most."
-            },
+            placeholder = stringResource(
+                when (draft.kind) {
+                    "feature" -> R.string.support_body_feature
+                    "feedback" -> R.string.support_body_feedback
+                    else -> R.string.support_body_bug
+                },
+            ),
             minHeight = 140,
             onChange = { text -> service.updateDraft { it.copy(body = text) } },
         )
@@ -136,9 +144,9 @@ internal fun SupportComposer(
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Include system details", color = SettingsStyle.Title, fontSize = 15.sp)
+                Text(stringResource(R.string.support_include_details), color = SettingsStyle.Title, fontSize = 15.sp)
                 Text(
-                    if (showDiagnostics) "Hide details" else "App version, Android version and device model. Tap to see them.",
+                    stringResource(if (showDiagnostics) R.string.support_hide_details else R.string.support_details_sub),
                     color = SettingsStyle.Description,
                     fontSize = 13.sp,
                     modifier = Modifier.clickable(role = Role.Button) { showDiagnostics = !showDiagnostics },
@@ -161,15 +169,18 @@ internal fun SupportComposer(
             Text(state.error, color = Color(0xFFE8A598), fontSize = 13.sp)
         }
         Text(
-            "Posted publicly as an issue on ${state.repository.ifBlank { "GitHub" }} by @${state.github?.login.orEmpty()}" +
-                if (draft.screenshot != null) ", screenshot included." else ".",
+            stringResource(
+                if (draft.screenshot != null) R.string.support_posted_screenshot else R.string.support_posted,
+                state.repository.ifBlank { "GitHub" },
+                state.github?.login.orEmpty(),
+            ),
             color = SettingsStyle.Caption,
             fontSize = 12.sp,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 24.dp)) {
-            SettingsPill("Discard", onClick = service::discardDraft, modifier = Modifier.weight(1f), destructive = true)
+            SettingsPill(stringResource(R.string.support_discard), onClick = service::discardDraft, modifier = Modifier.weight(1f), destructive = true)
             SettingsPill(
-                if (state.submitting) "Sending…" else "Send report",
+                stringResource(if (state.submitting) R.string.support_sending else R.string.support_send),
                 onClick = { service.submit(page, onSent) },
                 modifier = Modifier.weight(1f),
             )
@@ -224,25 +235,28 @@ private fun ScreenshotCard(
                 val image = remember(screenshot) { screenshot.asImageBitmap() }
                 Image(
                     image,
-                    contentDescription = "Screenshot preview",
+                    contentDescription = stringResource(R.string.support_screenshot_preview),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.width(84.dp).heightIn(max = 168.dp).clip(RoundedCornerShape(10.dp)),
                 )
             }
             Column(Modifier.weight(1f)) {
-                Text(if (screenshot != null) "Screenshot attached" else "Screenshot", color = SettingsStyle.Title, fontSize = 15.sp)
                 Text(
-                    if (screenshot != null) "Check it for anything private before sending: it is posted publicly."
-                    else "Capture hides this sheet so you can open the screen with the problem first.",
+                    stringResource(if (screenshot != null) R.string.support_screenshot_attached else R.string.support_screenshot),
+                    color = SettingsStyle.Title,
+                    fontSize = 15.sp,
+                )
+                Text(
+                    stringResource(if (screenshot != null) R.string.support_screenshot_check else R.string.support_screenshot_hint),
                     color = SettingsStyle.Description,
                     fontSize = 13.sp,
                 )
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(Icons.Rounded.PhotoCamera, if (screenshot != null) "Recapture" else "Capture", onCapture)
-            Chip(Icons.Rounded.Image, "Choose", onPick)
-            if (screenshot != null) Chip(Icons.Rounded.Delete, "Remove", onRemove)
+            Chip(Icons.Rounded.PhotoCamera, stringResource(if (screenshot != null) R.string.support_recapture else R.string.support_capture), onCapture)
+            Chip(Icons.Rounded.Image, stringResource(R.string.support_choose), onPick)
+            if (screenshot != null) Chip(Icons.Rounded.Delete, stringResource(R.string.common_remove), onRemove)
         }
     }
 }

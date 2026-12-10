@@ -100,6 +100,9 @@ fun FoldableHomeScreen(data: HomeData) {
                 }
             }
 
+            // Same place as the phone layout: under the first carousel, before the saved layout.
+            if (!offline && data.state !is LoadState.Loading) homeCharts(charts, data)
+
             if (offline) {
                 item {
                     FoldableOfflineBanner(data.downloadedTracks.size, data.loadError)
@@ -182,8 +185,6 @@ fun FoldableHomeScreen(data: HomeData) {
                     }
                 }
             }
-
-            if (!offline && data.state !is LoadState.Loading) homeCharts(charts, data)
         }
     }
 }

@@ -19,8 +19,11 @@
 
 package dev.sfg.orchard.mobile.auth
 
+import android.content.Context
 import android.util.Log
 import android.webkit.CookieManager
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +35,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 /** Owns the encrypted cookie session captured by Orchard's native Android login screen. */
 class NativeYouTubeAuthRepository(
+    private val appContext: Context,
     private val store: SecureYouTubeSessionStore,
     private val scope: CoroutineScope,
     private val profileLoader: suspend (YouTubeSession) -> Pair<String, String> = { "" to "" },
@@ -62,7 +66,7 @@ class NativeYouTubeAuthRepository(
             synchronized(sessionGuard) {
                 if (generation.get() == restoreGeneration) {
                     activeSession = null
-                    mutableState.value = AuthState.Error("Your saved session could not be restored. Sign in again.")
+                    mutableState.value = AuthState.Error(AppLanguage.text(appContext, R.string.auth_error_restore))
                 }
             }
         }
@@ -93,12 +97,12 @@ class NativeYouTubeAuthRepository(
                     avatarUrl = pageAvatarUrl.trim(),
                 )
                 require(YouTubeSessionAuth.loginCookieValue(normalized.cookie) != null) {
-                    "YouTube did not return a signed-in session."
+                    AppLanguage.text(appContext, R.string.auth_error_no_session)
                 }
                 if (switchingAccount) {
-                    val previous = activeSession ?: error("No YouTube account is signed in.")
+                    val previous = activeSession ?: error(AppLanguage.text(appContext, R.string.auth_error_no_account))
                     require(!YouTubeSessionAuth.sameAccount(previous, normalized)) {
-                        "Choose a different YouTube account or channel."
+                        AppLanguage.text(appContext, R.string.auth_error_same_account)
                     }
                     switchValidator(normalized)
                 }
@@ -110,9 +114,9 @@ class NativeYouTubeAuthRepository(
                 synchronized(sessionGuard) {
                     if (generation.get() == signInGeneration) {
                         val message = if (switchingAccount && error !is IllegalArgumentException) {
-                            "Could not verify the selected YouTube account. Please try again."
+                            AppLanguage.text(appContext, R.string.auth_error_verify)
                         } else {
-                            error.message ?: "Sign-in could not be completed."
+                            error.message ?: AppLanguage.text(appContext, R.string.auth_error_incomplete)
                         }
                         mutableState.value = AuthState.Error(message)
                     }
@@ -161,7 +165,7 @@ class NativeYouTubeAuthRepository(
                 mutableState.value = AuthState.SignedOut
             } catch (error: Exception) {
                 Log.w(TAG, "YouTube session could not be deleted", error)
-                mutableState.value = AuthState.Error("Sign-out could not delete the encrypted saved session.")
+                mutableState.value = AuthState.Error(AppLanguage.text(appContext, R.string.auth_error_sign_out))
             }
         }
         scope.launch(Dispatchers.Main) {

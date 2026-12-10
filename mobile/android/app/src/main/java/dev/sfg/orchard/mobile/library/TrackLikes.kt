@@ -19,6 +19,8 @@
 
 package dev.sfg.orchard.mobile.library
 
+import androidx.annotation.StringRes
+import dev.sfg.orchard.connect.R
 import dev.sfg.orchard.mobile.catalog.PlaylistActions
 import dev.sfg.orchard.mobile.model.Track
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +52,6 @@ internal class TrackLikes(
         }
     }
 
-    fun failureMessage(): String =
-        if (apple.active) "Could not update your Apple Music library." else "Could not update liked music."
+    @StringRes fun failureMessage(): Int =
+        if (apple.active) R.string.error_like_failed_apple else R.string.error_like_failed
 }

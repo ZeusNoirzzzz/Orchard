@@ -50,17 +50,19 @@ data class QobuzStatus(
     val isConnected: Boolean get() = status == "connected"
 }
 
+/** [lossless] is the translated word for the CD-quality tier; "Hi-Res" reads the same in every language. */
 fun formatPlaybackQualityLabel(
     playbackSource: String?,
     hires: Boolean,
     bitDepth: Int?,
     sampleRate: Int?,
+    lossless: String,
 ): String {
     if (playbackSource != "qobuz") return ""
     val depth = bitDepth ?: 0
     val rawRate = (sampleRate ?: 0).toDouble()
     val rateKhz = if (rawRate >= 1000) rawRate / 1000.0 else rawRate
-    val tier = if (hires || depth > 16 || rateKhz > 48.0) "Qobuz Hi-Res" else "Qobuz Lossless"
+    val tier = if (hires || depth > 16 || rateKhz > 48.0) "Qobuz Hi-Res" else "Qobuz $lossless"
     val parts = listOfNotNull(
         if (depth > 0) "$depth-bit" else null,
         if (rateKhz > 0) "${if (rateKhz % 1.0 == 0.0) rateKhz.toInt().toString() else "%.1f".format(rateKhz)} kHz" else null,

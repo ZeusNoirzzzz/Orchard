@@ -13,6 +13,8 @@ import android.os.Environment
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.app.AppLanguage
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -61,7 +63,7 @@ internal object NpuAddon {
         val destination = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "orchard-npu-$arch.apk")
         destination.delete()
         val request = DownloadManager.Request(release.url.toUri())
-            .setTitle("Orchard NPU support")
+            .setTitle(AppLanguage.text(context, R.string.npu_download_title))
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationUri(Uri.fromFile(destination))
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
@@ -74,9 +76,9 @@ internal object NpuAddon {
                     if (cursor.moveToFirst()) cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
                 }
                 val failure = when {
-                    status != DownloadManager.STATUS_SUCCESSFUL -> "The download did not complete."
+                    status != DownloadManager.STATUS_SUCCESSFUL -> AppLanguage.text(context, R.string.npu_error_incomplete)
                     release.sha256.isNotBlank() && !sha256(destination).equals(release.sha256, ignoreCase = true) ->
-                        "The download did not match its checksum."
+                        AppLanguage.text(context, R.string.npu_error_checksum)
                     else -> null
                 }
                 if (failure != null) destination.delete() else install(context, destination)

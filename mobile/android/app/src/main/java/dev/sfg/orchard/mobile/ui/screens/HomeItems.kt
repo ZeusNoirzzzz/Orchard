@@ -46,7 +46,7 @@ internal fun offlinePlaylistItems(
                 Playlist(
                     id = "offline_downloads",
                     title = resources.getString(R.string.home_downloaded_music),
-                    author = "Orchard",
+                    author = "SooFye",
                     artworkUrl =
                         downloadedTracks
                             .firstOrNull { it.artworkUrl.isNotBlank() }

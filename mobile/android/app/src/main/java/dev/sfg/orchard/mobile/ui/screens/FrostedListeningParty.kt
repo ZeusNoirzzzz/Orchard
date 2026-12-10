@@ -293,7 +293,7 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                     // Copy Code Button
                     Surface(
                         onClick = {
-                            copyToClipboard(context, party.code, label = "Orchard Room Code")
+                            copyToClipboard(context, party.code, label = context.getString(R.string.party_room_code_hint))
                             Toast.makeText(
                                     context,
                                     context.getString(R.string.party_code_copied),

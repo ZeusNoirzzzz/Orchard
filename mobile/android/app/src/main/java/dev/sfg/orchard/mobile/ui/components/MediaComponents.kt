@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sfg.orchard.mobile.model.Album
 import dev.sfg.orchard.mobile.model.CatalogItem
+import dev.sfg.orchard.mobile.model.Playlist
 import dev.sfg.orchard.mobile.model.subtitle
 import dev.sfg.orchard.mobile.ui.glass.GlassTone
 import dev.sfg.orchard.mobile.ui.motion.bounceClickable
@@ -70,6 +71,7 @@ import androidx.compose.ui.draw.scale
 import dev.sfg.orchard.mobile.ui.glass.glassPane
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.sfg.orchard.connect.R
 
@@ -377,8 +379,15 @@ internal fun catalogSubtitle(item: CatalogItem): String = when (item) {
     // usually all that is left; elsewhere it reads as "SZA • 2022".
     is CatalogItem.Record -> albumSubtitle(item.album)
     is CatalogItem.Performer -> item.artist.subtitle.ifBlank { stringResource(R.string.common_artist) }
-    is CatalogItem.Collection -> item.playlist.subtitle
+    is CatalogItem.Collection -> playlistSubtitle(item.playlist)
     is CatalogItem.Category -> ""
+}
+
+/** "21 canciones · mari" in the language chosen in Settings. */
+@Composable
+internal fun playlistSubtitle(playlist: Playlist): String {
+    val resources = LocalContext.current.resources
+    return playlist.subtitle { resources.getQuantityString(R.plurals.library_song_count, it, it) }
 }
 
 /**

@@ -27,12 +27,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** Keeps the share sheet and incoming public links in sync with desktop. */
-class SongLinksCoordinator(private val repository: SongLinksRepository) {
+class SongLinksCoordinator(private val repository: SongLinksRepository, private val text: (Int) -> String) {
     private val mutableShareState = MutableStateFlow<SongShareState?>(null)
     val shareState: StateFlow<SongShareState?> = mutableShareState.asStateFlow()
 
     fun shareTrack(track: Track) {
-        val title = track.title.ifBlank { "Song" }
+        val title = track.title.ifBlank { text(R.string.common_song) }
         val subtitle = track.artist
         val url = repository.trackUrl(track)
         mutableShareState.value = if (url != null) {
@@ -44,7 +44,7 @@ class SongLinksCoordinator(private val repository: SongLinksRepository) {
     }
 
     fun shareCollection(detail: BrowseDetail) {
-        val title = detail.title.ifBlank { "Collection" }
+        val title = detail.title.ifBlank { text(R.string.common_collection) }
         val url = repository.collectionUrl(detail)
         val explicit = detail.explicit || detail.tracks.any { it.explicit }
         mutableShareState.value = if (url != null) {
@@ -65,7 +65,7 @@ class SongLinksCoordinator(private val repository: SongLinksRepository) {
         is SongLinkTarget.Video -> LinkResolution.PlayTrack(
             Track(
                 id = target.videoId,
-                title = "YouTube Track",
+                title = text(R.string.share_youtube_track),
                 artist = "",
                 artworkUrl = "https://i.ytimg.com/vi/${target.videoId}/hqdefault.jpg",
             ),

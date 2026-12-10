@@ -56,6 +56,7 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
     private val parentOfTrack = java.util.concurrent.ConcurrentHashMap<String, String>()
     // Album and playlist folders from search, which browsers may re-request by id.
     private val servedFolders = java.util.concurrent.ConcurrentHashMap<String, MediaItem>()
+    private val songCount: (Int) -> String = { graph.plural(R.plurals.library_song_count, it, it) }
 
     fun root(): MediaItem = browsable(ROOT, "SooFye")
 
@@ -73,7 +74,7 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
             browsable(RECENT, graph.text(R.string.library_source_recent)),
         )
         PLAYLISTS -> playlists().map { playlist ->
-            browsable(playlistId(playlist.id), playlist.title, playlist.subtitle, playlist.artworkUrl)
+            browsable(playlistId(playlist.id), playlist.title, playlist.subtitle(songCount), playlist.artworkUrl)
         }
         LIKED -> tracks(LIKED) {
             val snapshot = snapshot()
@@ -110,7 +111,7 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
             browsable(playlistId(it.id), it.title, it.artist, it.artworkUrl, MediaMetadata.MEDIA_TYPE_ALBUM).inGroup(graph.text(R.string.search_albums))
         }
         val playlists = results.playlists.map {
-            browsable(playlistId(it.id), it.title, it.subtitle, it.artworkUrl, MediaMetadata.MEDIA_TYPE_PLAYLIST)
+            browsable(playlistId(it.id), it.title, it.subtitle(songCount), it.artworkUrl, MediaMetadata.MEDIA_TYPE_PLAYLIST)
                 .inGroup(graph.text(R.string.search_playlists))
         }
         (albums + playlists).forEach { servedFolders[it.mediaId] = it }
@@ -129,7 +130,7 @@ class OrchardMediaLibrary(private val graph: OrchardGraph) {
             mediaId.startsWith(PLAYLIST_PREFIX) -> {
                 val id = mediaId.removePrefix(PLAYLIST_PREFIX)
                 shownLibrary().savedPlaylists.firstOrNull { it.id == id }
-                    ?.let { browsable(mediaId, it.title, it.subtitle, it.artworkUrl) }
+                    ?.let { browsable(mediaId, it.title, it.subtitle(songCount), it.artworkUrl) }
             }
             else -> null
         }

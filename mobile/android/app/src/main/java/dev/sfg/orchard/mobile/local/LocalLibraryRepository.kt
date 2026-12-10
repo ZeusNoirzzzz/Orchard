@@ -277,7 +277,8 @@ class LocalLibraryRepository(
     /** The playlist as the detail screen shows it, kept in step with every edit. */
     fun detailFlow(id: String): Flow<BrowseDetail?> =
         library.map { snapshot ->
-            if (isLocalAlbumId(id)) snapshot.albums().firstOrNull { it.id == id }?.toDetail(AppLanguage.text(appContext, R.string.local_album_subtitle))
+            if (isLocalAlbumId(id)) snapshot.albums(AppLanguage.text(appContext, R.string.local_various_artists)).firstOrNull { it.id == id }
+                ?.toDetail(AppLanguage.text(appContext, R.string.local_album_subtitle), AppLanguage.text(appContext, R.string.common_unknown_artist))
             else snapshot.playlists.firstOrNull { it.id == id }?.let { detail(it, snapshot) }
         }.distinctUntilChanged()
 
@@ -294,7 +295,9 @@ class LocalLibraryRepository(
         subtitle = AppLanguage.text(appContext, R.string.local_playlist),
         description = playlist.description,
         artworkUrl = formatLocalFileUri(playlist.artworkPath),
-        tracks = playlist.trackIds.mapNotNull { snapshot.songsById[it]?.toTrack() },
+        tracks = AppLanguage.text(appContext, R.string.common_unknown_artist).let { unknown ->
+            playlist.trackIds.mapNotNull { snapshot.songsById[it]?.toTrack(unknown) }
+        },
         artist = AppLanguage.text(appContext, R.string.library_playlist_author_you),
         editable = true,
     )

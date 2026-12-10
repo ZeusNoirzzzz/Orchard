@@ -43,7 +43,7 @@ class LocalAlbumsTest {
             song("elsewhere%2Fc.mp3", "Hits", artist = "X"),
             song("loose.mp3", ""),
         )
-        val albums = LocalSnapshot(songs = songs).albums()
+        val albums = LocalSnapshot(songs = songs).albums("Various Artists")
         assertEquals(3, albums.size)
         assertEquals("", localAlbumId(songs[5]))
         assertEquals(localAlbumId(songs[0]), localAlbumId(songs[1]))
@@ -52,7 +52,7 @@ class LocalAlbumsTest {
 
         val discovery = albums.first { it.id == localAlbumId(songs[0]) }
         assertEquals(listOf("01.flac", "02.flac"), discovery.songs.map { it.title })
-        assertEquals(discovery.id, discovery.songs.first().toTrack().albumId)
+        assertEquals(discovery.id, discovery.songs.first().toTrack("Unknown artist").albumId)
         val hits = albums.first { it.id == localAlbumId(songs[2]) }
         assertEquals("Various Artists", hits.artist)
         assertEquals(listOf("a.mp3", "b.mp3"), hits.songs.map { it.title })
@@ -81,8 +81,8 @@ class LocalAlbumsTest {
             song("chroma%2F01.flac", "Chromakopia", artist = "Tyler, The Creator", track = 1),
             song("chroma%2F02.flac", "Chromakopia", artist = "Tyler, The Creator; Teezo Touchdown", track = 2),
         )
-        assertEquals("Tyler, The Creator", LocalSnapshot(songs = songs).albums().single().artist)
+        assertEquals("Tyler, The Creator", LocalSnapshot(songs = songs).albums("Various Artists").single().artist)
         val tagged = songs.map { it.copy(albumArtist = "A;B") }
-        assertEquals("A, B", LocalSnapshot(songs = tagged).albums().single().artist)
+        assertEquals("A, B", LocalSnapshot(songs = tagged).albums("Various Artists").single().artist)
     }
 }

@@ -94,10 +94,11 @@ class ProviderModelsTest {
         val mine = tile("mari • 1,035 tracks", "1,035 tracks").playlist
         assertEquals("mari", mine.author)
         assertEquals(1035, mine.trackCount)
-        assertEquals("1,035 songs · mari", mine.subtitle)
+        val songs = { n: Int -> "%,d songs".format(n) }
+        assertEquals("1,035 songs · mari", mine.subtitle(songs))
         val liked = tile("Auto playlist", "").playlist
         assertNull(liked.trackCount)
-        assertEquals("Auto playlist", liked.subtitle)
+        assertEquals("Auto playlist", liked.subtitle(songs))
     }
 
     @Test fun `album rows inherit the album and replace video stills with its cover`() {

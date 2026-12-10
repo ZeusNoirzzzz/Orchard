@@ -107,7 +107,7 @@ class ListeningPartyCodecTest {
     fun doesNotTurnAJsonNullIntoTheLiteralNullString() {
         val payload = JSONObject().put("id", "abc").put("title", JSONObject.NULL)
 
-        assertEquals("Unknown track", PartyTrackJson.decode(payload).title)
+        assertEquals("", PartyTrackJson.decode(payload).title)
     }
 
     @Test
