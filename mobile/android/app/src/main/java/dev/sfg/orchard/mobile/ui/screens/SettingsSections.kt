@@ -191,9 +191,9 @@ internal fun AboutPage(
     }
 }
 
-internal const val SOOFYE_SOURCE_URL = "https://github.com/ZeusNoirzzzz/Orchard/tree/soofye-android"
+internal const val SOOFYE_SOURCE_URL = "https://github.com/ZeusNoirzzzz/SooFye/releases"
 internal const val ORCHARD_UPSTREAM_URL = "https://github.com/SFG5453/Orchard"
-internal const val SOOFYE_DESKTOP_URL = "https://github.com/ZeusNoirzzzz/Orchard-Spoti"
+internal const val SOOFYE_DESKTOP_URL = "https://github.com/ZeusNoirzzzz/SooFye"
 
 private fun updateSubtitle(settings: OrchardSettings): Int = when {
     !BuildConfig.UPDATER_ENABLED -> R.string.settings_updates_disabled
