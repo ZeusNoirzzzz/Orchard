@@ -16,8 +16,9 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
   <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
 
-  <!-- Updater Permissions -->
-  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  <!-- SooFye build: nothing installs packages (the updater is compiled out and Orchard's NPU add-on
+       cannot load here), and this permission alone gets sideloaded APKs flagged by Play Protect. -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
 
   <queries>
     <intent>
