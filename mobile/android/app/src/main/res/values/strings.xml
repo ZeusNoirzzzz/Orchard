@@ -578,8 +578,14 @@
   <string name="party_reconnecting">Reconnecting to listening party…</string>
   <string name="party_room_code">ROOM CODE</string>
   <string name="party_room_code_hint">Room code</string>
-  <string name="party_share_link">Share listening party link</string>
-  <string name="party_share_text">Join my SooFye listening party! Room code: %1$s\n%2$s</string>
+  <string name="party_share_link">Share party invitation</string>
+  <string name="party_share_text">Join my SooFye Fiesta! Code: %1$s.\nIn SooFye open Fiesta and type the code (or paste this whole message).\nNo SooFye yet? Get it free: %2$s</string>
+  <string name="party_queue_title">Party queue</string>
+  <string name="party_queue_now">Now playing</string>
+  <string name="party_queue_hint_host">Everyone sees this queue and can add songs. You can remove or play any of them.</string>
+  <string name="party_queue_hint_guest">Everyone sees this queue. To add a song, tap ⋯ › Add to queue on any song.</string>
+  <string name="party_queue_empty">No songs in the queue yet.</string>
+  <string name="party_queue_remove">Remove from queue</string>
   <string name="party_start">Start a party</string>
   <string name="party_started">Listening party started. Share code %1$s.</string>
   <string name="party_sub">Listen to the same music together.</string>

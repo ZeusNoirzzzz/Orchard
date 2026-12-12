@@ -22,6 +22,7 @@ package dev.sfg.orchard.mobile.ui.screens
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,11 +70,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import dev.sfg.orchard.mobile.model.PlaybackSnapshot
 import dev.sfg.orchard.mobile.social.PartyPeer
 import dev.sfg.orchard.mobile.social.PartyRole
 import dev.sfg.orchard.mobile.social.PartyState
 import dev.sfg.orchard.mobile.social.PartyStatus
 import dev.sfg.orchard.mobile.social.cleanRoomCode
+import dev.sfg.orchard.mobile.social.partyCodeIn
 import dev.sfg.orchard.mobile.ui.theme.CanopyColors
 import dev.sfg.orchard.mobile.ui.theme.LocalAccent
 import androidx.compose.ui.res.pluralStringResource
@@ -86,6 +90,7 @@ internal fun FrostedListeningPartyPanel(
     onCreate: () -> Unit,
     onJoin: (String) -> Unit,
     onLeave: () -> Unit,
+    queue: @Composable () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(22.dp)
     val accent = LocalAccent.current
@@ -118,6 +123,10 @@ internal fun FrostedListeningPartyPanel(
 
             if (party.isActive) {
                 FrostedActiveParty(party = party, onLeave = onLeave)
+                if (party.status == PartyStatus.CONNECTED) {
+                    Spacer(Modifier.height(16.dp))
+                    queue()
+                }
             } else {
                 FrostedInactiveParty(party = party, onCreate = onCreate, onJoin = onJoin)
             }
@@ -151,7 +160,7 @@ private fun FrostedInactiveParty(
     // 6-Character Room Code Field
     TextField(
         value = codeInput,
-        onValueChange = { codeInput = cleanRoomCode(it).take(ROOM_CODE_LENGTH) },
+        onValueChange = { codeInput = (partyCodeIn(it) ?: cleanRoomCode(it)).take(ROOM_CODE_LENGTH) },
         placeholder = { Text(stringResource(R.string.party_room_code_hint), color = CanopyColors.Muted) },
         singleLine = true,
         leadingIcon = {
@@ -174,7 +183,7 @@ private fun FrostedInactiveParty(
                 IconButton(
                     onClick = {
                         getClipboardText(context)?.takeIf(String::isNotBlank)?.let {
-                            codeInput = cleanRoomCode(it).take(ROOM_CODE_LENGTH)
+                            codeInput = (partyCodeIn(it) ?: cleanRoomCode(it)).take(ROOM_CODE_LENGTH)
                         }
                     }
                 ) {
@@ -334,9 +343,9 @@ private fun FrostedActiveParty(party: PartyState, onLeave: () -> Unit) {
                     // Share Link Button
                     Surface(
                         onClick = {
-                            val shareUrl =
-                                party.room?.let { room -> room.shareUrl.ifBlank { room.joinUrl } }
-                                    ?: "orchard-party://join/${party.code}"
+                            // The room service's links answer with raw JSON in a browser; friends
+                            // join with the code, and the link is where to get SooFye.
+                            val shareUrl = SOOFYE_DOWNLOAD_URL
                             val sendIntent =
                                 Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -467,6 +476,122 @@ private fun FrostedPeerRow(peer: PartyPeer) {
                     )
                 }
             }
+        }
+    }
+}
+
+private const val SOOFYE_DOWNLOAD_URL = "https://github.com/ZeusNoirzzzz/SooFye"
+private const val PARTY_QUEUE_ROWS = 30
+
+/**
+ * The shared queue everyone in the Fiesta sees. A guest's local playlist mirrors the host's, so the
+ * same snapshot serves both; taps and removals go through the transport, which sends a guest's to
+ * the host.
+ */
+@Composable
+internal fun FrostedPartyQueue(
+    playback: PlaybackSnapshot,
+    isHost: Boolean,
+    onPlay: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+) {
+    val accent = LocalAccent.current
+    val upcoming = playback.upcoming
+    val base = if (playback.currentIndex in playback.queue.indices) playback.currentIndex + 1 else 0
+
+    Text(
+        text = stringResource(R.string.party_queue_title),
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        color = CanopyColors.Text,
+    )
+    Spacer(Modifier.height(2.dp))
+    Text(
+        text = stringResource(if (isHost) R.string.party_queue_hint_host else R.string.party_queue_hint_guest),
+        style = MaterialTheme.typography.bodySmall,
+        color = CanopyColors.Muted,
+    )
+
+    playback.currentTrack?.let { track ->
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.party_queue_now),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+            color = CanopyColors.Eyebrow,
+        )
+        PartyQueueRow(title = track.title, artist = track.artist, color = accent)
+    }
+
+    Spacer(Modifier.height(8.dp))
+    if (upcoming.isEmpty()) {
+        Text(
+            text = stringResource(R.string.party_queue_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = CanopyColors.Muted,
+        )
+    }
+    upcoming.take(PARTY_QUEUE_ROWS).forEachIndexed { offset, track ->
+        PartyQueueRow(
+            title = track.title,
+            artist = track.artist,
+            color = CanopyColors.Text,
+            onClick = { onPlay(base + offset) },
+            onRemove = { onRemove(base + offset) },
+        )
+    }
+    if (upcoming.size > PARTY_QUEUE_ROWS) {
+        Text(
+            text = "+${upcoming.size - PARTY_QUEUE_ROWS}",
+            style = MaterialTheme.typography.bodySmall,
+            color = CanopyColors.Muted,
+        )
+    }
+}
+
+@Composable
+private fun PartyQueueRow(
+    title: String,
+    artist: String,
+    color: Color,
+    onClick: (() -> Unit)? = null,
+    onRemove: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (artist.isNotBlank()) {
+                Text(
+                    text = artist,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CanopyColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onRemove != null) {
+            IconButton(onClick = onRemove, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.party_queue_remove),
+                    tint = CanopyColors.Muted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            Spacer(Modifier.height(36.dp))
         }
     }
 }

@@ -53,6 +53,7 @@ internal class Transport(
         connect.command("enqueue", JSONObject().put("track", ConnectWire.track(track)).put("next", next))
 
     fun playNext(track: Track) {
+        if (party.requestQueueTrack("play-next", track)) return
         remoteOrLocal(
             { enqueue(track, next = true) },
             { scope.launch { local.playNext(track) } },
@@ -60,6 +61,7 @@ internal class Transport(
     }
 
     fun addToQueue(track: Track) {
+        if (party.requestQueueTrack("add-queue", track)) return
         remoteOrLocal(
             { enqueue(track, next = false) },
             { scope.launch { local.addToQueue(track) } },
@@ -146,22 +148,35 @@ internal class Transport(
         local::cycleRepeat,
     )
     // Indices below are absolute positions in the shown queue; Connect counts upcoming tracks.
-    fun playQueueIndex(index: Int) = remoteOrLocal(
-        { connect.queueCommand("play_queue_index", "index" to index) },
-        { local.playQueueIndex(index) },
-    )
-    fun removeQueueIndex(index: Int) = remoteOrLocal(
-        { connect.queueCommand("remove_queue_item", "index" to index) },
-        { local.remove(index) },
-    )
-    fun moveQueueItem(from: Int, to: Int) = remoteOrLocal(
-        { connect.queueCommand("move_queue_item", "from" to from, "to" to to) },
-        { local.move(from, to) },
-    )
-    fun clearUpcoming() = remoteOrLocal(
-        { connect.command("clear_queue") },
-        local::clearUpcoming,
-    )
+    // A party guest's queue edits go to the host, which owns the shared queue.
+    fun playQueueIndex(index: Int) {
+        if (party.requestPlayIndex(index)) return
+        remoteOrLocal(
+            { connect.queueCommand("play_queue_index", "index" to index) },
+            { local.playQueueIndex(index) },
+        )
+    }
+    fun removeQueueIndex(index: Int) {
+        if (party.requestRemove(index)) return
+        remoteOrLocal(
+            { connect.queueCommand("remove_queue_item", "index" to index) },
+            { local.remove(index) },
+        )
+    }
+    fun moveQueueItem(from: Int, to: Int) {
+        if (party.requestMove(from, to)) return
+        remoteOrLocal(
+            { connect.queueCommand("move_queue_item", "from" to from, "to" to to) },
+            { local.move(from, to) },
+        )
+    }
+    fun clearUpcoming() {
+        if (party.requestClearUpcoming()) return
+        remoteOrLocal(
+            { connect.command("clear_queue") },
+            local::clearUpcoming,
+        )
+    }
     fun clearQueue() = partyOrLocal(
         "clear-queue",
         { connect.command("clear_queue") },

@@ -169,4 +169,26 @@ class ListeningPartyCodecTest {
         assertFalse(cleanRoomCode("A0B1C").contains("0"))
         assertFalse(cleanRoomCode("A0B1C").contains("1"))
     }
+
+    @Test
+    fun findsTheRoomCodeInsideAnInvitationOrLink() {
+        assertEquals("R2Q8B3", partyCodeIn("r2q8b3"))
+        // The old share text: filtering it letter by letter used to yield "HTTPSP".
+        assertEquals("R2Q8B3", partyCodeIn("https://party.sfg545.dev/rooms/R2Q8B3"))
+        assertEquals(
+            "R2Q8B3",
+            partyCodeIn("¡Únete a mi fiesta de escucha en SooFye! Código de la sala: R2Q8B3\nhttps://party.sfg545.dev/rooms/R2Q8B3"),
+        )
+        assertEquals(
+            "K7MNP4",
+            partyCodeIn("¡Únete a mi Fiesta en SooFye! Código: K7MNP4\nDescárgalo: https://github.com/ZeusNoirzzzz/SooFye"),
+        )
+        assertEquals("K7MNP4", partyCodeIn("Join my SooFye Fiesta! Code: K7MNP4"))
+        // A one-line field drops the line breaks of a pasted invitation; the period keeps the code apart.
+        assertEquals("K7MNP4", partyCodeIn("¡Únete a mi Fiesta en SooFye! Código: K7MNP4.En SooFye abre Fiesta"))
+        assertNull(partyCodeIn("https://github.com/ZeusNoirzzzz/SooFye"))
+        // Something shared into SooFye joins only when it really is an invitation.
+        assertNull(partyInviteCode("Gloria"))
+        assertEquals("K7MNP4", partyInviteCode("Código: K7MNP4"))
+    }
 }

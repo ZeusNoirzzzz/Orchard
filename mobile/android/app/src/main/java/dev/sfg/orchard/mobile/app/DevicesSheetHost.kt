@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sfg.orchard.mobile.model.PlaybackTargetState
 import dev.sfg.orchard.mobile.ui.screens.DevicesSheet
+import dev.sfg.orchard.mobile.ui.screens.FrostedPartyQueue
 
 /** Connect popup bound to the view model; collects Connect state only while it is open. */
 @Composable
@@ -49,5 +50,14 @@ internal fun DevicesSheetHost(
         onJoinParty = { viewModel.joinListeningParty(it) },
         onLeaveParty = viewModel::leaveListeningParty,
         onRenameDevice = viewModel::renameDevice,
+        partyQueue = {
+            val playback by viewModel.playback.collectAsStateWithLifecycle()
+            FrostedPartyQueue(
+                playback = playback,
+                isHost = party.isHost,
+                onPlay = viewModel::playQueueIndex,
+                onRemove = viewModel::removeQueueIndex,
+            )
+        },
     )
 }

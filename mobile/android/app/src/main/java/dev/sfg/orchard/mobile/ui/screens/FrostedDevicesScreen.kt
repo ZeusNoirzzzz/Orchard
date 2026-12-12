@@ -79,6 +79,7 @@ internal fun FrostedDevicesScreenContent(
     onJoinParty: (String) -> Unit,
     onLeaveParty: () -> Unit,
     onRenameDevice: (PlaybackDevice, String) -> Unit,
+    partyQueue: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     var deviceToRename by remember { mutableStateOf<PlaybackDevice?>(null) }
@@ -156,6 +157,7 @@ internal fun FrostedDevicesScreenContent(
                     onCreate = onCreateParty,
                     onJoin = onJoinParty,
                     onLeave = onLeaveParty,
+                    queue = partyQueue,
                 )
             }
 

@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import dev.sfg.orchard.connect.R
+import dev.sfg.orchard.mobile.playback.ListeningPartyManager
 
 /** Starts playback of songs, collections, searches and Best Mix orders on the selected target. */
 internal class QueueLauncher(
@@ -56,6 +57,7 @@ internal class QueueLauncher(
     private val showWarning: (String) -> Unit,
     private val openDetail: (String) -> Unit,
     private val station: MutableStateFlow<StationQueue?>,
+    private val party: ListeningPartyManager,
 ) {
     private val bestMixJobState = MutableStateFlow<BestMixJob?>(null)
     val bestMixJob: StateFlow<BestMixJob?> = bestMixJobState
@@ -145,6 +147,8 @@ internal class QueueLauncher(
         stationId: String = "",
     ) {
         val start = tracks[safeIndex]
+        // A party guest plays into the shared queue instead; locally it would be undone by the host.
+        if (party.requestPlayQueue(tracks, safeIndex)) return
         Log.d(TAG, "playAll: starting playback with track ${start.id} ('${start.title}')")
         val edited = QueueEditor.replaceAndPlay(tracks, safeIndex)
         val queue = edited.tracks

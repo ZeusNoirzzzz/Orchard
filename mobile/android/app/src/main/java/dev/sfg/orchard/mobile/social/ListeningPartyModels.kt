@@ -250,3 +250,22 @@ object PartyStateJson {
  */
 fun cleanRoomCode(value: String): String =
     value.trim().uppercase().filter { it in 'A'..'Z' || it in '2'..'9' }
+
+private val ROOM_LINK = Regex("""party\.sfg545\.dev/rooms/([A-Za-z2-9]{6})(?![A-Za-z0-9])""")
+private val CODE_LABEL =
+    Regex("""(?i)(?:c[oó]digo|code)(?: de la (?:sala|fiesta))?\s*:?\s*([A-Za-z2-9]{6})(?![A-Za-z0-9])""")
+private val BARE_CODE = Regex("""[A-Za-z2-9]{6}""")
+
+/**
+ * The room code inside whatever a guest pasted, typed or shared: a bare code, a SooFye invitation
+ * ("Código: R2Q8B3") or an old room link. Null when none is there. Filtering a whole message or
+ * link character by character keeps the first six letters of "https…", a room that does not exist.
+ */
+fun partyCodeIn(text: String): String? {
+    val value = text.trim()
+    return if (BARE_CODE.matches(value)) value.uppercase() else partyInviteCode(value)
+}
+
+/** The code of a Fiesta invitation or room link opened or shared into SooFye; a bare word never counts. */
+fun partyInviteCode(text: String): String? =
+    (ROOM_LINK.find(text) ?: CODE_LABEL.find(text))?.groupValues?.get(1)?.uppercase()

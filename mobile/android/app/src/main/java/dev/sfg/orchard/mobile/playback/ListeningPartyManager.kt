@@ -345,6 +345,56 @@ class ListeningPartyManager(
     fun requestPlayTrack(track: Track): Boolean =
         interceptTransport("play-track", JSONObject().put("track", PartyTrackJson.encode(track)))
 
+    /** True while this device follows someone else's party: its queue edits belong to the host. */
+    private val isGuest: Boolean
+        get() = client?.state?.value?.let { it.status == PartyStatus.CONNECTED && !it.isHost } == true
+
+    // Unlike transport, queue edits are never applied locally while a snapshot lands: the host's
+    // next snapshot would wipe them, which is how a guest's songs used to vanish.
+    private fun requestQueue(action: String, payload: JSONObject = JSONObject()): Boolean {
+        if (!isGuest) return false
+        client?.requestHost(payload.put("action", action))
+        return true
+    }
+
+    /** "add-queue" or "play-next": a guest's song joins the shared queue on the host. */
+    fun requestQueueTrack(action: String, track: Track): Boolean =
+        requestQueue(action, JSONObject().put("track", PartyTrackJson.encode(track)))
+
+    /** A guest starting a list plays its first song now and lines up the next ones in the shared queue. */
+    fun requestPlayQueue(tracks: List<Track>, startIndex: Int): Boolean {
+        val start = tracks.getOrNull(startIndex) ?: return false
+        if (!requestQueueTrack("play-track", start)) return false
+        tracks.drop(startIndex + 1).take(GUEST_LIST_LIMIT).forEach { requestQueueTrack("add-queue", it) }
+        return true
+    }
+
+    // Indices below are absolute positions in the local playlist, which a guest keeps as the host's
+    // history + current + upcoming; the wire counts from the first upcoming track.
+    fun requestPlayIndex(index: Int): Boolean {
+        if (!isGuest) return false
+        player.snapshot.value.queue.getOrNull(index)?.let { requestQueueTrack("play-track", it) }
+        return true
+    }
+
+    fun requestRemove(index: Int): Boolean {
+        if (!isGuest) return false
+        val upcoming = index - player.snapshot.value.currentIndex - 1
+        if (upcoming >= 0) requestQueue("remove-queue", JSONObject().put("index", upcoming))
+        return true
+    }
+
+    fun requestMove(from: Int, to: Int): Boolean {
+        if (!isGuest) return false
+        val base = player.snapshot.value.currentIndex + 1
+        if (from >= base && to >= base) {
+            requestQueue("move-queue", JSONObject().put("fromIndex", from - base).put("toIndex", to - base))
+        }
+        return true
+    }
+
+    fun requestClearUpcoming(): Boolean = requestQueue("clear-queue")
+
     /** Hands the host seat to another participant. Ignored unless this device is the host. */
     fun transferHost(participantId: String) {
         val active = client ?: return
@@ -365,6 +415,9 @@ class ListeningPartyManager(
 
         /** How long an applied snapshot suppresses re-broadcasting, matching the web's 250ms. */
         const val ECHO_GUARD_MS = 250L
+
+        /** Songs after the chosen one a guest's album or playlist adds to the shared queue. */
+        const val GUEST_LIST_LIMIT = 25
     }
 }
 

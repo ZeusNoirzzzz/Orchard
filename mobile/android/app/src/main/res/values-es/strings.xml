@@ -575,8 +575,14 @@
   <string name="party_reconnecting">Reconectando con la fiesta de escucha…</string>
   <string name="party_room_code">CÓDIGO DE LA SALA</string>
   <string name="party_room_code_hint">Código de la sala</string>
-  <string name="party_share_link">Compartir el enlace de la fiesta de escucha</string>
-  <string name="party_share_text">¡Únete a mi fiesta de escucha en SooFye! Código de la sala: %1$s\n%2$s</string>
+  <string name="party_share_link">Compartir la invitación a la fiesta</string>
+  <string name="party_share_text">¡Únete a mi Fiesta en SooFye! Código: %1$s.\nEn SooFye abre Fiesta y escribe el código (o pega este mensaje completo).\n¿No tienes SooFye? Descárgalo gratis: %2$s</string>
+  <string name="party_queue_title">Cola de la fiesta</string>
+  <string name="party_queue_now">Sonando ahora</string>
+  <string name="party_queue_hint_host">Todos ven esta cola y pueden añadir canciones. Tú puedes quitar o poner cualquiera.</string>
+  <string name="party_queue_hint_guest">Todos ven esta cola. Para sumar una canción, toca ⋯ › Añadir a la cola en cualquier canción.</string>
+  <string name="party_queue_empty">Todavía no hay canciones en la cola.</string>
+  <string name="party_queue_remove">Quitar de la cola</string>
   <string name="party_start">Empezar una fiesta</string>
   <string name="party_started">Fiesta de escucha iniciada. Comparte el código %1$s.</string>
   <string name="party_sub">Escucha la misma música a la vez que tus amigos.</string>

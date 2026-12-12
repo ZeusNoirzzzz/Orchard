@@ -144,7 +144,7 @@ class ListeningPartyClient(
 
     /** Joins an existing room by its six-character code. */
     suspend fun joinRoom(code: String, name: String = displayName): PartyState {
-        val cleaned = cleanRoomCode(code)
+        val cleaned = partyCodeIn(code) ?: cleanRoomCode(code)
         if (cleaned.isBlank()) throw PartyException(AppLanguage.text(context, R.string.party_error_enter_code))
         val body = JSONObject().put("name", name)
         return start(post("/rooms/$cleaned/join", body))

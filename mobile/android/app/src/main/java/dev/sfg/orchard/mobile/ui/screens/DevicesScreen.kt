@@ -106,6 +106,7 @@ fun DevicesSheet(
     onJoinParty: (String) -> Unit = {},
     onLeaveParty: () -> Unit = {},
     onRenameDevice: (PlaybackDevice, String) -> Unit = { _, _ -> },
+    partyQueue: @Composable () -> Unit = {},
 ) {
     val accent = lerp(LocalAccent.current, Color.White, 0.35f)
     CompositionLocalProvider(LocalAccent provides accent) {
@@ -124,6 +125,7 @@ fun DevicesSheet(
                 onJoinParty = onJoinParty,
                 onLeaveParty = onLeaveParty,
                 onRenameDevice = onRenameDevice,
+                partyQueue = partyQueue,
             )
         }
     }

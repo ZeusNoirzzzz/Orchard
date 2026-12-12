@@ -46,6 +46,7 @@ import dev.sfg.orchard.mobile.playback.LocalPlaybackController
 import dev.sfg.orchard.mobile.qobuz.QobuzQuality
 import dev.sfg.orchard.mobile.qobuz.QobuzStatus
 import dev.sfg.orchard.mobile.social.PartyState
+import dev.sfg.orchard.mobile.social.partyInviteCode
 import dev.sfg.orchard.mobile.songlinks.LinkResolution
 import dev.sfg.orchard.mobile.songlinks.SongLinksCoordinator
 import dev.sfg.orchard.mobile.songlinks.SongShareState
@@ -244,7 +245,7 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
 
     private val launcher = QueueLauncher(
         graph, viewModelScope, local, playback, targets, BestMixPreparer(graph, application.cacheDir),
-        showWarning = { showWarning(it) }, openDetail = ::openDetail, station = stationQueue,
+        showWarning = { showWarning(it) }, openDetail = ::openDetail, station = stationQueue, party = party,
     )
     private val accountLinks = AccountLinks(graph, viewModelScope) { showWarning(it) }
 
@@ -409,6 +410,11 @@ class OrchardViewModel(application: Application) : AndroidViewModel(application)
     fun dismissWarning() = warnings.dismiss()
 
     fun handleIncomingLink(rawUrl: String, onNavigateDetail: (String) -> Unit = {}) {
+        // A Fiesta invitation shared or opened into SooFye joins that Fiesta.
+        partyInviteCode(rawUrl)?.let {
+            joinListeningParty(it)
+            return
+        }
         viewModelScope.launch {
             when (val resolution = songLinksCoordinator.resolveLink(rawUrl)) {
                 is LinkResolution.PlayTrack -> play(resolution.track, graph.text(R.string.share_shared_link))

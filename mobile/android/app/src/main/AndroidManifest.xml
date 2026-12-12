@@ -95,6 +95,13 @@
         <data android:host="song.link" />
         <data android:host="album.link" />
       </intent-filter>
+      <!-- Old Fiesta invitations linked the room service; opening one in SooFye joins that Fiesta. -->
+      <intent-filter android:autoVerify="false">
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="party.sfg545.dev" android:pathPrefix="/rooms/" />
+      </intent-filter>
       <intent-filter>
         <action android:name="android.intent.action.SEND" />
         <category android:name="android.intent.category.DEFAULT" />
